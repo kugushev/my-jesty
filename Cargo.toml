@@ -28,8 +28,7 @@ description = "Majesty-like game"
 # for assets/**/*.wav it will be foo/some.wav, if assets contains foo dir
 assets = ["assets/**/*.png", "assets/**/*.aif", "assets/**/*.wav"]
 
-image-path = "img/launch"
-launch-sound-path = "sfx/launch.aif"
+image-path = "assets/img/launch"
 
 build-number = 1
 
