@@ -1,0 +1,43 @@
+[package]
+name = "my-jesty"
+version = "0.1.0"
+
+[lib]
+path = "src/lib.rs"
+crate-type = [
+    "staticlib", # for hardware
+    "dylib", # for simulator
+    "rlib", # to link with bin
+]
+
+[dependencies]
+playdate = "*"
+
+# Playdate Package Info
+# doc: https://github.com/boozook/playdate/blob/main/support/build/README.md#metadata
+# official doc: https://sdk.play.date/#pdxinfo
+[package.metadata.playdate]
+name = "my-jesty"
+author = "Kaw"
+version = "0.1.0"
+bundle-id = "com.kaw.my.jesty"
+description = "Majesty-like game"
+
+# Assets Rules
+# doc: https://github.com/boozook/playdate/blob/main/support/build/README.md#assets
+# for assets/**/*.wav it will be foo/some.wav, if assets contains foo dir
+assets = ["assets/**/*.png", "assets/**/*.aif", "assets/**/*.wav"]
+
+image-path = "img/launch"
+launch-sound-path = "sfx/launch.aif"
+
+build-number = 1
+
+
+
+# Assets Configuration
+[package.metadata.playdate.options.assets]
+dependencies = true    # allow to build assets for dependencies (default is `true`)
+overwrite = true       # overwrite existing (default is `true`)
+method = "link"        # "copy" or "link"   (default is `link`)
+follow-symlinks = true # follow symlinks    (default is `true`)
