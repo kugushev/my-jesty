@@ -1,28 +1,47 @@
-use alloc::boxed::Box;
 use crate::app::app_context::AppContext;
 use crate::app::game::Game;
+use alloc::boxed::Box;
 use crate::app::home::Home;
 
 pub enum AppState {
-    Home(Box<Home>),
+    Home(Box<Option<Home>>),
     Game(Box<Game>),
+}
+
+#[derive(Debug, Copy, Clone)]
+pub enum AppStateIntent {
+    Home,
+    Game,
 }
 
 impl Default for AppState {
     fn default() -> Self {
-        Self::Home(Box::new(Home::new()))
-        // Self::Game(Box::new(Game::new()))
+        Self::home()
     }
 }
 
 impl AppState {
+    pub(super) fn home() -> Self {
+        Self::Home(Box::new(None))
+    }
+
+    pub(super) fn game() -> Self {
+        Self::Game(Box::new(Game::new()))
+    }
+
     pub(super) fn update(&mut self, ctx: &mut AppContext) {
         match self {
             AppState::Game(game) => {
                 game.update(ctx);
             }
             AppState::Home(home) => {
-                home.update(ctx);
+                if home.is_none() {
+                    *home = Box::new(Some(Home::new()));
+                }
+
+                if let Some(home) = home.as_mut() {
+                    home.update(ctx);
+                }
             }
         }
     }

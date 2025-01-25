@@ -8,5 +8,7 @@ impl Encounter {
         Self {}
     }
 
-    pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {}
+    pub(super) fn update(&mut self, _app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {
+        
+    }
 }

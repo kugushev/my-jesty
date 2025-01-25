@@ -4,8 +4,10 @@ pub mod game;
 pub mod home;
 
 use crate::app::app_context::AppContext;
-use crate::app::app_state::AppState;
+use crate::app::app_state::{AppState, AppStateIntent};
 use pd::display::Display;
+use pd::graphics::color::Color;
+use pd::graphics::Graphics;
 use pd::sys::EventLoopCtrl;
 use pd::system::event::SystemEvent;
 use pd::system::prelude::*;
@@ -26,11 +28,8 @@ impl App {
 
     pub(super) fn event(&'static mut self, event: SystemEvent) -> EventLoopCtrl {
         match event {
-            // Initial setup
             SystemEvent::Init => {
-                // Set FPS to 30
-                Display::Default().set_refresh_rate(30.0);
-                // Register our update handler that defined below
+                Display::Default().set_refresh_rate(0.);
                 self.set_update_handler();
                 println!("Game init complete");
             }
@@ -45,8 +44,20 @@ impl Update for App {
     fn update(&mut self) -> UpdateCtrl {
         let ctx = &mut self.context;
         ctx.before_update();
-        
+
         self.state.update(ctx);
+
+        let next_scene = ctx.after_update();
+
+        if let Some(next_scene) = next_scene {
+            let gfx = Graphics::Cached();
+            gfx.clear(Color::WHITE);
+
+            self.state = match next_scene {
+                AppStateIntent::Home => AppState::home(),
+                AppStateIntent::Game => AppState::game(),
+            }
+        }
 
         UpdateCtrl::Continue
     }

@@ -4,10 +4,10 @@ extern crate alloc;
 #[macro_use]
 extern crate playdate as pd;
 pub mod app;
+mod utils;
 
 use app::App;
 use core::ptr::NonNull;
-use pd::display::Display;
 use pd::sys::ffi::*;
 use pd::sys::EventLoopCtrl;
 use pd::system::event::*;
