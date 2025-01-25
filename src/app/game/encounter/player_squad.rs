@@ -15,8 +15,8 @@ impl PlayerSquad {
     pub(super) fn new(app_ctx: &mut AppContext, _game_ctx: &mut GameContext) -> Self {
         const MAP_PADDING: i32 = 10;
         const MAP_WIDTH: i32 = 400;
-        const MAP_HEIGHT: i32 = 240 * 10;
-        const POI_COUNT: usize = 60;
+        const MAP_HEIGHT: i32 = 240 * 100;
+        const POI_COUNT: usize = 600;
 
         let mut characters = vec![];
         for _ in 0..POI_COUNT {
@@ -34,9 +34,14 @@ impl PlayerSquad {
         Self { characters }
     }
 
-    pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
+    pub(super) fn update(
+        &mut self,
+        view_offset: c_float,
+        app_ctx: &mut AppContext,
+        game_ctx: &mut GameContext,
+    ) {
         for character in &mut self.characters {
-            character.update(app_ctx, game_ctx)
+            character.update(view_offset, app_ctx, game_ctx)
         }
     }
 }

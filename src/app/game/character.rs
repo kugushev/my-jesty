@@ -3,11 +3,12 @@ use crate::app::common::Position;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_view::CharacterView;
 use crate::app::game::game_context::GameContext;
+use core::ffi::c_float;
 
-pub mod character_class;
-pub mod character_animations_registry;
 mod character_animations;
+pub mod character_animations_registry;
 mod character_animator;
+pub mod character_class;
 mod character_view;
 
 const CHARACTER_SPEED: f32 = 20.0;
@@ -22,11 +23,16 @@ impl Character {
         Self {
             class,
             position: start_position,
-            view: CharacterView::new(class, start_position),
+            view: CharacterView::new(class),
         }
     }
 
-    pub fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
+    pub fn update(
+        &mut self,
+        view_offset: c_float,
+        app_ctx: &mut AppContext,
+        game_ctx: &mut GameContext,
+    ) {
         // random walk
 
         let mut x = 0f32;
@@ -60,6 +66,6 @@ impl Character {
         self.position.x += x;
         self.position.y += y;
 
-        self.view.update(self.position, attack, app_ctx, game_ctx)
+        self.view.update(self.position, view_offset, attack, app_ctx, game_ctx)
     }
 }

@@ -41,7 +41,7 @@ impl Encounter {
         gfx.set_draw_offset(0, offset as i32);
 
         // todo: self.region.update(app_ctx, game_ctx);
-        self.player_squad.update(app_ctx, game_ctx);
+        self.player_squad.update(self.view_offset, app_ctx, game_ctx);
 
         update_and_draw_sprites();
     }

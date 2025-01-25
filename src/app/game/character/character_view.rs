@@ -6,52 +6,65 @@ use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
 use core::ffi::c_float;
 use libm::{fabsf, sqrtf};
-use pd::graphics::{BitmapDrawMode, BitmapDrawModeExt};
 use pd::sprite::Sprite;
 
 pub(super) struct CharacterView {
     class: CharacterClass,
     animator: CharacterAnimator,
-    sprite: Sprite,
+    sprite: Option<Sprite>,
 }
 
 impl Drop for CharacterView {
     fn drop(&mut self) {
-        self.sprite.remove();
+        if let Some(sprite) = &mut self.sprite {
+            sprite.remove()
+        }
     }
 }
 
 impl CharacterView {
-    pub(super) fn new(class: CharacterClass, start_position: Position) -> Self {
+    pub(super) fn new(class: CharacterClass) -> Self {
         let animator = CharacterAnimator::default();
-
-        let sprite = Sprite::new();
-        sprite.set_draw_mode(BitmapDrawMode::Copy);
-        sprite.move_to(start_position.x, start_position.y);
-        sprite.add();
 
         Self {
             class,
             animator,
-            sprite,
+            sprite: None,
         }
     }
 
     pub(super) fn update(
         &mut self,
         new_position: Position,
+        view_offset: c_float,
         attack: bool,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        let (sprite_x, sprite_y) = self.sprite.position();
+        const SCREEN_HEIGHT_PLUS_PADDING: f32 = 300.0;
+        if new_position.y > -view_offset + SCREEN_HEIGHT_PLUS_PADDING || new_position.y < -view_offset {
+            if let Some(sprite) = self.sprite.take() {
+                game_ctx.return_sprite(sprite);
+            }
+            return;
+        }
+
+        let sprite = if let Some(sprite) = &mut self.sprite {
+            sprite
+        } else {
+            let sprite = game_ctx.get_sprite(new_position.x, new_position.y);
+            self.sprite = Some(sprite);
+            self.sprite.as_mut().unwrap()
+        };
+
+        let (sprite_x, sprite_y) = sprite.position();
 
         let distance = if !sprite_x.eq_eps(new_position.x) || !sprite_y.eq_eps(new_position.y) {
             let (direction, distance) =
                 get_deltas(sprite_x, sprite_y, new_position.x, new_position.y);
             self.animator.update_direction(direction);
 
-            self.sprite.move_to(new_position.x, new_position.y);
+            sprite.move_to(new_position.x, new_position.y);
             distance
         } else {
             0.0
@@ -66,8 +79,7 @@ impl CharacterView {
         self.animator.update();
 
         let animations = game_ctx.character_animations_registry().get(self.class);
-        self.animator
-            .apply_frame(animations, &mut self.sprite);
+        self.animator.apply_frame(animations, sprite);
     }
 }
 
