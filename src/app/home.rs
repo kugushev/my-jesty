@@ -16,39 +16,22 @@ use pd::graphics::{
 use pd::sprite::{update_and_draw_sprites, Sprite};
 
 pub struct Home {
-    background: Sprite,
+    background: Bitmap<bitmap::api::Cache>,
     display: Display<display::api::Cache>,
     selected_button: i8,
 }
 
 const BUTTONS_COUNT: i8 = 3;
 
-impl Drop for Home {
-    fn drop(&mut self) {
-        self.background.remove();
-    }
-}
-
 impl Home {
     pub(super) fn new() -> Self {
         let display = Display::new();
 
-        let home_bitmap = Bitmap::<bitmap::api::Cache>::load("assets/img/background/home.png")
+        let home_bitmap = Bitmap::<bitmap::api::Cache>::load("assets/img/background/home")
             .expect("Missing home.png");
-        let (home_width, _) = home_bitmap.size();
-
-        let background = Sprite::new();
-
-        background.set_draw_mode(BitmapDrawMode::Copy);
-        background.set_image(&home_bitmap, BitmapFlip::Unflipped);
-        background.move_to(
-            (display.width() / 2 - (display.width() - home_width) / 2) as c_float,
-            (display.height() / 2) as c_float,
-        );
-        background.add();
 
         Self {
-            background,
+            background: home_bitmap,
             display,
             selected_button: 0,
         }
@@ -79,8 +62,9 @@ impl Home {
 
     fn draw(&mut self) {
         let gfx = Graphics::Cached();
-
-        update_and_draw_sprites();
+        gfx.clear(Color::WHITE);
+        
+        gfx.draw(&self.background, 0, 0, BitmapFlip::Unflipped);
 
         for i in 0..BUTTONS_COUNT {
             const STEP: i32 = 30;

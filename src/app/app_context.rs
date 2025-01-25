@@ -2,12 +2,14 @@ mod buttons_tracker;
 
 use crate::app::app_context::buttons_tracker::ButtonsTracker;
 use crate::app::app_state::AppStateIntent;
+use crate::utils::SimpleRng;
 use pd::system::System;
 
 pub struct AppContext {
     delta_time: f32,
     next_scene: Option<AppStateIntent>,
     buttons_tracker: ButtonsTracker,
+    random: SimpleRng,
 }
 
 impl AppContext {
@@ -17,6 +19,10 @@ impl AppContext {
 
     pub fn buttons_tracker(&self) -> &ButtonsTracker {
         &self.buttons_tracker
+    }
+
+    pub fn random(&mut self) -> &mut SimpleRng {
+        &mut self.random
     }
 
     pub fn open_scene(&mut self, scene: AppStateIntent) {
@@ -33,19 +39,18 @@ impl AppContext {
             delta_time: 0.0,
             next_scene: None,
             buttons_tracker: Default::default(),
+            random: SimpleRng::new(System::Cached().current_time_ms() as i32),
         }
     }
 
     pub(super) fn before_update(&mut self) {
-        let system = System::Default();
+        let system = System::Cached();
         self.delta_time = system.elapsed_time_secs();
         system.reset_elapsed_time();
 
         self.next_scene = None;
 
         self.buttons_tracker.update();
-
-        system.draw_fps(0, 0);
     }
 
     pub(super) fn after_update(&mut self) -> Option<AppStateIntent> {

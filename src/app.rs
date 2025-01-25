@@ -29,7 +29,7 @@ impl App {
     pub(super) fn event(&'static mut self, event: SystemEvent) -> EventLoopCtrl {
         match event {
             SystemEvent::Init => {
-                Display::Default().set_refresh_rate(0.);
+                Display::Default().set_refresh_rate(50.0);
                 self.set_update_handler();
                 println!("Game init complete");
             }
@@ -37,6 +37,16 @@ impl App {
             _ => {}
         }
         EventLoopCtrl::Continue
+    }
+
+    fn change_scene(&mut self, next_scene: AppStateIntent) {
+        let gfx = Graphics::Cached();
+        gfx.clear(Color::WHITE);
+
+        self.state = match next_scene {
+            AppStateIntent::Home => AppState::home(),
+            AppStateIntent::Game => AppState::game(),
+        }
     }
 }
 
@@ -50,14 +60,10 @@ impl Update for App {
         let next_scene = ctx.after_update();
 
         if let Some(next_scene) = next_scene {
-            let gfx = Graphics::Cached();
-            gfx.clear(Color::WHITE);
-
-            self.state = match next_scene {
-                AppStateIntent::Home => AppState::home(),
-                AppStateIntent::Game => AppState::game(),
-            }
+            self.change_scene(next_scene);
         }
+
+        System::Cached().draw_fps(0, 0);
 
         UpdateCtrl::Continue
     }
