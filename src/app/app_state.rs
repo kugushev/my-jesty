@@ -16,7 +16,7 @@ pub enum AppStateIntent {
 
 impl Default for AppState {
     fn default() -> Self {
-        Self::home()
+        Self::game()
     }
 }
 

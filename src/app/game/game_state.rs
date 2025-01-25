@@ -18,7 +18,7 @@ impl GameState {
         match self {
             GameState::Encounter(encounter) => {
                 if encounter.is_none() {
-                    *encounter = Box::new(Some(Encounter::new(app_ctx)));
+                    *encounter = Box::new(Some(Encounter::new(app_ctx, game_ctx)));
                 }
 
                 if let Some(encounter) = encounter.as_mut() {

@@ -1,7 +1,8 @@
 use crate::app::app_context::AppContext;
-use crate::app::game::encounter::position::Position;
+use crate::app::common::Position;
 use alloc::vec;
 use alloc::vec::Vec;
+use core::ffi::c_float;
 
 pub struct Region {
     poi: Vec<Position>,
@@ -12,15 +13,15 @@ impl Region {
         const MAP_PADDING: i32 = 10;
         const MAP_WIDTH: i32 = 400;
         const MAP_HEIGHT: i32 = 240;
-        const POI_COUNT: usize = 5;
+        const POI_COUNT: usize = 6;
 
         let mut poi = vec![];
         for _ in 0..POI_COUNT {
             let rand_x = app_ctx.random().next();
             let rand_y = app_ctx.random().next();
 
-            let x = (rand_x % (MAP_WIDTH - (MAP_PADDING * 2))) + MAP_PADDING;
-            let y = (rand_y % (MAP_HEIGHT - (MAP_PADDING * 2))) + MAP_PADDING;
+            let x = ((rand_x % (MAP_WIDTH - (MAP_PADDING * 2))) + MAP_PADDING) as c_float;
+            let y = ((rand_y % (MAP_HEIGHT - (MAP_PADDING * 2))) + MAP_PADDING) as c_float;
             poi.push(Position { x, y });
         }
 

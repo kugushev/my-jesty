@@ -1,3 +1,4 @@
+use core::ffi::c_int;
 use core::fmt::Debug;
 
 pub trait ThatIsFine {
@@ -13,21 +14,26 @@ impl<T, E: Debug> ThatIsFine for Result<T, E> {
 }
 
 pub struct SimpleRng {
-    state: i32,
+    state: c_int,
 }
 
 impl SimpleRng {
     // Create a new RNG with a given seed
-    pub fn new(seed: i32) -> Self {
+    pub fn new(seed: c_int) -> Self {
         Self { state: seed }
     }
 
     // Generate the next random number
-    pub fn next(&mut self) -> i32 {
+    pub fn next(&mut self) -> c_int {
         // XOR-Shift Algorithm
         self.state ^= self.state << 13;
         self.state ^= self.state >> 7;
         self.state ^= self.state << 17;
-        self.state & i32::MAX
+        self.state & c_int::MAX
+    }
+
+    pub fn next_range(&mut self, min_incl: c_int, max_excl: c_int) -> c_int {
+        assert!(min_incl <= max_excl);
+        (self.next() % (max_excl - min_incl)) + min_incl
     }
 }

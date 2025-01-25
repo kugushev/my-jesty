@@ -2,9 +2,11 @@ pub mod app_context;
 pub mod app_state;
 pub mod game;
 pub mod home;
+mod common;
 
 use crate::app::app_context::AppContext;
 use crate::app::app_state::{AppState, AppStateIntent};
+use core::ffi::c_float;
 use pd::display::Display;
 use pd::graphics::color::Color;
 use pd::graphics::Graphics;
@@ -12,6 +14,8 @@ use pd::sys::EventLoopCtrl;
 use pd::system::event::SystemEvent;
 use pd::system::prelude::*;
 use pd::system::update::Update;
+
+pub const APP_FPS: i32 = 50;
 
 pub struct App {
     context: AppContext,
@@ -29,7 +33,7 @@ impl App {
     pub(super) fn event(&'static mut self, event: SystemEvent) -> EventLoopCtrl {
         match event {
             SystemEvent::Init => {
-                Display::Default().set_refresh_rate(50.0);
+                Display::Default().set_refresh_rate(APP_FPS as c_float);
                 self.set_update_handler();
                 println!("Game init complete");
             }
