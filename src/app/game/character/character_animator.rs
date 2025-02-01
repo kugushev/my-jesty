@@ -1,10 +1,13 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::v_sprite::VSprite;
 use crate::app::game::character::character_animations::{
     CharacterAnimationDirection, CharacterAnimationKind, CharacterAnimationsSpritesheets,
 };
 use crate::app::game::character::CHARACTER_SPEED;
 use crate::app::APP_FPS;
 use core::ffi::{c_float, c_int};
+use pd::graphics::bitmap::api::Cache;
+use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 use pd::sprite::Sprite;
 use CharacterAnimationDirection::{Down, Left, Right, Up};
@@ -31,7 +34,7 @@ impl CharacterAnimator {
         self.frame_counter += 1;
         if self.frame_counter >= APP_FPS {
             self.frame_counter = 0;
-            
+
             if self.current_kind == Attack {
                 self.current_kind = Idle;
             }
@@ -61,7 +64,7 @@ impl CharacterAnimator {
     pub(crate) fn request_attack(&mut self) {
         self.change_kind(Attack);
     }
-    
+
     pub(super) fn apply_frame(
         &mut self,
         animations: &CharacterAnimationsSpritesheets,
@@ -112,7 +115,7 @@ impl CharacterAnimator {
         if kind == Idle && self.current_kind == Attack {
             return;
         }
-        
+
         if self.current_kind != kind {
             self.current_kind = kind;
             self.frame_counter = 0;

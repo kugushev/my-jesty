@@ -6,6 +6,7 @@ use crate::app::game::game_context::GameContext;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::ffi::c_float;
+use crate::app::common::v_screen::VScreen;
 
 pub(super) struct PlayerSquad {
     characters: Vec<Character>,
@@ -36,12 +37,12 @@ impl PlayerSquad {
 
     pub(super) fn update(
         &mut self,
-        view_offset: c_float,
+        v_screen: &VScreen,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
         for character in &mut self.characters {
-            character.update(view_offset, app_ctx, game_ctx)
+            character.update(v_screen, app_ctx, game_ctx)
         }
     }
 }

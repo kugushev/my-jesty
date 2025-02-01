@@ -3,7 +3,7 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::GameState;
 
 pub mod character;
-pub mod encounter;
+pub mod mission;
 pub mod game_context;
 pub mod game_state;
 

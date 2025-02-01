@@ -1,5 +1,5 @@
 use crate::app::app_context::AppContext;
-use crate::app::game::encounter::Encounter;
+use crate::app::game::mission::Encounter;
 use crate::app::game::game_context::GameContext;
 use alloc::boxed::Box;
 

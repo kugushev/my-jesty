@@ -1,4 +1,6 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::v_screen::VScreen;
+use crate::app::common::v_sprite::VSprite;
 use crate::app::common::{FloatEqEpsilon, Position};
 use crate::app::game::character::character_animations::CharacterAnimationDirection;
 use crate::app::game::character::character_animator::CharacterAnimator;
@@ -6,80 +8,81 @@ use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
 use core::ffi::c_float;
 use libm::{fabsf, sqrtf};
-use pd::sprite::Sprite;
 
 pub(super) struct CharacterView {
     class: CharacterClass,
     animator: CharacterAnimator,
-    sprite: Option<Sprite>,
-}
-
-impl Drop for CharacterView {
-    fn drop(&mut self) {
-        if let Some(sprite) = &mut self.sprite {
-            sprite.remove()
-        }
-    }
+    sprite: VSprite,
 }
 
 impl CharacterView {
-    pub(super) fn new(class: CharacterClass) -> Self {
-        let animator = CharacterAnimator::default();
-
+    pub(super) fn new(class: CharacterClass, start_position: Position) -> Self {
         Self {
             class,
-            animator,
-            sprite: None,
+            animator: CharacterAnimator::default(),
+            sprite: VSprite::new(start_position),
         }
     }
 
     pub(super) fn update(
         &mut self,
         new_position: Position,
-        view_offset: c_float,
-        attack: bool,
+        is_attacking: bool,
+        v_screen: &VScreen,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        const SCREEN_HEIGHT_PLUS_PADDING: f32 = 300.0;
-        if new_position.y > -view_offset + SCREEN_HEIGHT_PLUS_PADDING || new_position.y < -view_offset {
-            if let Some(sprite) = self.sprite.take() {
-                game_ctx.return_sprite(sprite);
-            }
-            return;
-        }
+        // const SCREEN_HEIGHT_PLUS_PADDING: f32 = 300.0;
+        // if new_position.y > -view_offset + SCREEN_HEIGHT_PLUS_PADDING
+        //     || new_position.y < -view_offset
+        // {
+        //     if let Some(sprite) = self.sprite.take() {
+        //         game_ctx.return_sprite(sprite);
+        //     }
+        //     return;
+        // }
+        // let sprite = if let Some(sprite) = &mut self.sprite {
+        //     sprite
+        // } else {
+        //     let sprite = game_ctx.get_sprite(new_position.x, new_position.y);
+        //     self.sprite = Some(sprite);
+        //     self.sprite.as_mut().unwrap()
+        // };
 
-        let sprite = if let Some(sprite) = &mut self.sprite {
-            sprite
-        } else {
-            let sprite = game_ctx.get_sprite(new_position.x, new_position.y);
-            self.sprite = Some(sprite);
-            self.sprite.as_mut().unwrap()
-        };
+        let current_position = self.sprite.position();
 
-        let (sprite_x, sprite_y) = sprite.position();
-
-        let distance = if !sprite_x.eq_eps(new_position.x) || !sprite_y.eq_eps(new_position.y) {
-            let (direction, distance) =
-                get_deltas(sprite_x, sprite_y, new_position.x, new_position.y);
+        let distance = if !current_position.x.eq_eps(new_position.x)
+            || !current_position.y.eq_eps(new_position.y)
+        {
+            let (direction, distance) = get_deltas(
+                current_position.x,
+                current_position.y,
+                new_position.x,
+                new_position.y,
+            );
             self.animator.update_direction(direction);
 
-            sprite.move_to(new_position.x, new_position.y);
             distance
         } else {
             0.0
         };
 
+        self.sprite.move_to(new_position);
+
         self.animator.update_movement(distance, app_ctx);
 
-        if attack {
+        if is_attacking {
             self.animator.request_attack();
         }
 
         self.animator.update();
 
-        let animations = game_ctx.character_animations_registry().get(self.class);
-        self.animator.apply_frame(animations, sprite);
+        let sprite = self.sprite.update(app_ctx.sprites_cache(), v_screen);
+
+        if let Some(sprite) = sprite {
+            let animations = game_ctx.character_animations_registry().get(self.class);
+            self.animator.apply_frame(animations, sprite);
+        }
     }
 }
 

@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::v_screen::VScreen;
 use crate::app::common::Position;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_view::CharacterView;
@@ -23,24 +24,24 @@ impl Character {
         Self {
             class,
             position: start_position,
-            view: CharacterView::new(class),
+            view: CharacterView::new(class, start_position),
         }
     }
 
     pub fn update(
         &mut self,
-        view_offset: c_float,
+        v_screen: &VScreen,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        // random walk
+        // todo: random walk
 
         let mut x = 0f32;
         let mut y = 0f32;
 
         let tracker = app_ctx.buttons_tracker();
 
-        let attack = if tracker.b().pressed_this_frame() {
+        let is_attacking = if tracker.b().pressed_this_frame() {
             true
         } else {
             let delta = app_ctx.delta_time()
@@ -66,6 +67,7 @@ impl Character {
         self.position.x += x;
         self.position.y += y;
 
-        self.view.update(self.position, view_offset, attack, app_ctx, game_ctx)
+        self.view
+            .update(self.position, is_attacking, v_screen, app_ctx, game_ctx)
     }
 }
