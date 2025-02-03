@@ -1,10 +1,9 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
-use crate::app::common::Position;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_view::CharacterView;
 use crate::app::game::game_context::GameContext;
-use core::ffi::c_float;
 
 mod character_animations;
 pub mod character_animations_registry;
@@ -64,8 +63,7 @@ impl Character {
             false
         };
 
-        self.position.x += x;
-        self.position.y += y;
+        self.position.change(self.position.x() + x, y + self.position.y());
 
         self.view
             .update(self.position, is_attacking, v_screen, app_ctx, game_ctx)

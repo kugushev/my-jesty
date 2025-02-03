@@ -1,0 +1,36 @@
+use crate::app::common::map_spec::MapSpec;
+use crate::app::common::v_screen::{SCREEN_HEIGHT, SCREEN_WIDTH};
+
+#[derive(Copy, Clone, Debug)]
+pub struct Position {
+    x: f32,
+    y: f32,
+    map_spec: MapSpec,
+}
+
+impl Position {
+    pub fn new(x: f32, y: f32, map_spec: MapSpec) -> Self {
+        let (x, y) = Self::aligned(x, y, map_spec);
+
+        Position { x, y, map_spec }
+    }
+
+    pub fn x(&self) -> f32 {
+        self.x
+    }
+    pub fn y(&self) -> f32 {
+        self.y
+    }
+
+    pub fn change(&mut self, x: f32, y: f32) {
+        let (x, y) = Self::aligned(x, y, self.map_spec);
+        self.x = x;
+        self.y = y;
+    }
+
+    fn aligned(x: f32, y: f32, map_spec: MapSpec) -> (f32, f32) {
+        let x = x % SCREEN_WIDTH;
+        let y = y % map_spec.height() as f32;
+        (x, y)
+    }
+}

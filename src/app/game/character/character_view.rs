@@ -1,7 +1,8 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
-use crate::app::common::{FloatEqEpsilon, Position};
+use crate::app::common::FloatEqEpsilon;
 use crate::app::game::character::character_animations::CharacterAnimationDirection;
 use crate::app::game::character::character_animator::CharacterAnimator;
 use crate::app::game::character::character_class::CharacterClass;
@@ -51,14 +52,14 @@ impl CharacterView {
 
         let current_position = self.sprite.position();
 
-        let distance = if !current_position.x.eq_eps(new_position.x)
-            || !current_position.y.eq_eps(new_position.y)
+        let distance = if !current_position.x().eq_eps(new_position.x())
+            || !current_position.y().eq_eps(new_position.y())
         {
             let (direction, distance) = get_deltas(
-                current_position.x,
-                current_position.y,
-                new_position.x,
-                new_position.y,
+                current_position.x(),
+                current_position.y(),
+                new_position.x(),
+                new_position.y(),
             );
             self.animator.update_direction(direction);
 

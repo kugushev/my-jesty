@@ -1,6 +1,7 @@
+use crate::app::common::position::Position;
 use crate::app::common::sprites_cache::SpritesCache;
 use crate::app::common::v_screen::VScreen;
-use crate::app::common::{FloatEqEpsilon, Position};
+use crate::app::common::FloatEqEpsilon;
 use pd::sprite::Sprite;
 
 pub struct VSprite {
@@ -33,8 +34,8 @@ impl VSprite {
     }
 
     pub fn update(&mut self, cache: &mut SpritesCache, screen: &VScreen) -> Option<&mut Sprite> {
-        let s_x = self.position.x;
-        let s_y = screen.map_y(self.position.y);
+        let s_x = self.position.x();
+        let s_y = screen.map_y(self.position.y());
 
         match (&mut self.sprite, s_y) {
             (None, None) => {}

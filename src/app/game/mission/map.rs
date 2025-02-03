@@ -1,9 +1,9 @@
 use crate::app::app_context::AppContext;
-use crate::app::common::Position;
 use crate::app::game::game_context::GameContext;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::ffi::c_float;
+use crate::app::common::map_spec::MapSpec;
 // use crate::app::game::mission::foliages::Foliages;
 
 pub struct Map {
@@ -11,7 +11,7 @@ pub struct Map {
 }
 
 impl Map {
-    pub fn new(height_screens: i32, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
+    pub fn new(height_screens: MapSpec, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
         // const MAP_PADDING: i32 = 10;
         // const SCREEN_WIDTH: i32 = 400;
         // const SCREEN_HEIGHT: i32 = 240;
