@@ -33,7 +33,6 @@ impl VScreen {
         } else if c1 <= v_y && v_y < s1 {
             Some(SCREEN_HEIGHT_FOR_CLIPPING - (s1 - v_y))
         } else {
-            println!("Clip {}", v_y);
             None
         }
     }

@@ -40,8 +40,10 @@ impl Character {
 
         let tracker = app_ctx.buttons_tracker();
 
-        let is_attacking = if tracker.b().pressed_this_frame() {
-            true
+        let attacking = if tracker.b().pressed_this_frame() {
+            let attacks = self.class.attacks();
+            let rand_idx = app_ctx.random().next_range(0, attacks.len() as i32);
+            Some(attacks[rand_idx as usize])
         } else {
             let delta = app_ctx.delta_time()
                 * if tracker.a().pressed() {
@@ -60,12 +62,13 @@ impl Character {
             } else if tracker.down().pressed() {
                 y += delta;
             }
-            false
+            None
         };
 
-        self.position.change(self.position.x() + x, y + self.position.y());
-        
+        self.position
+            .change(self.position.x() + x, y + self.position.y());
+
         self.view
-            .update(self.position, is_attacking, v_screen, app_ctx, game_ctx)
+            .update(self.position, attacking, v_screen, app_ctx, game_ctx)
     }
 }

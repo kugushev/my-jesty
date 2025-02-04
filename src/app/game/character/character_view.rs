@@ -4,7 +4,7 @@ use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
 use crate::app::common::FloatEqEpsilon;
-use crate::app::game::character::character_animations::CharacterAnimationDirection;
+use crate::app::game::character::character_animations::{CharacterAnimationDirection, CharacterAttackKind};
 use crate::app::game::character::character_animator::CharacterAnimator;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
@@ -29,7 +29,7 @@ impl CharacterView {
     pub(super) fn update(
         &mut self,
         new_position: Position,
-        is_attacking: bool,
+        attacking: Option<CharacterAttackKind>,
         v_screen: &VScreen,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -57,8 +57,8 @@ impl CharacterView {
 
         self.animator.update_movement(distance, app_ctx);
 
-        if is_attacking {
-            self.animator.request_attack();
+        if let Some(kind) = attacking {
+            self.animator.request_attack(kind);
         }
 
         self.animator.update();

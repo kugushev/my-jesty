@@ -4,12 +4,16 @@ use crate::app::game::character::character_class::CharacterClass;
 #[derive(Default)]
 pub struct CharacterAnimationsRegistry {
     rogue: Option<CharacterAnimationsSpritesheets>,
+    warrior: Option<CharacterAnimationsSpritesheets>,
+    orc: Option<CharacterAnimationsSpritesheets>,
 }
 
 impl CharacterAnimationsRegistry {
     pub(super) fn get(&mut self, class: CharacterClass) -> &mut CharacterAnimationsSpritesheets {
-        let mut field = match class {
+        let field = match class {
             CharacterClass::Rogue => &mut self.rogue,
+            CharacterClass::Warrior => &mut self.warrior,
+            CharacterClass::Orc => &mut self.orc,
         };
 
         if field.is_none() {

@@ -18,15 +18,14 @@ impl PlayerSquad {
         _app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) -> Self {
-        const COUNT: usize = 1;
+        const COUNT: usize = 2;
 
         let mut characters = vec![];
         let mut x = 100f32;
         let mut y = 100f32;
         for _ in 0..COUNT {
-            let c = Character::new(CharacterClass::Rogue, Position::new(x, y, height_screens));
-            x += 20f32;
-            y += 25f32;
+            let c = Character::new(CharacterClass::Warrior, Position::new(x, y, height_screens));
+            x += 30f32;
             characters.push(c);
         }
 

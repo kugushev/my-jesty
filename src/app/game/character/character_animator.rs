@@ -1,6 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::game::character::character_animations::{
     CharacterAnimationDirection, CharacterAnimationKind, CharacterAnimationsSpritesheets,
+    CharacterAttackKind,
 };
 use crate::app::game::character::CHARACTER_SPEED;
 use crate::app::APP_FPS;
@@ -9,6 +10,7 @@ use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 use pd::sprite::Sprite;
 use CharacterAnimationDirection::{Down, Left, Right, Up};
 use CharacterAnimationKind::{Attack, Die, Hurt, Idle, Run, Walk};
+use CharacterAttackKind::{Spell, Stab, Swing};
 
 pub(super) struct CharacterAnimator {
     frame_counter: c_int,
@@ -34,7 +36,7 @@ impl CharacterAnimator {
         if self.frame_counter >= APP_FPS {
             self.frame_counter = 0;
 
-            if self.current_kind == Attack {
+            if self.current_kind.is_one_shot() {
                 self.current_kind = Idle;
             }
         }
@@ -68,8 +70,8 @@ impl CharacterAnimator {
         self.change_kind(kind);
     }
 
-    pub(crate) fn request_attack(&mut self) {
-        self.change_kind(Attack);
+    pub(crate) fn request_attack(&mut self, kind: CharacterAttackKind) {
+        self.change_kind(Attack(kind));
     }
 
     pub(super) fn apply_frame(
@@ -78,33 +80,50 @@ impl CharacterAnimator {
         sprite: &mut Sprite,
     ) {
         let spritesheet = match (self.current_kind, self.current_direction) {
-            (Attack, Down) => &animations.attack_down,
-            (Attack, Up) => &animations.attack_up,
-            (Attack, Left) => &animations.attack_side,
-            (Attack, Right) => &animations.attack_side,
-            (Idle, Down) => &animations.idle_down,
-            (Idle, Up) => &animations.idle_up,
-            (Idle, Left) => &animations.idle_side,
-            (Idle, Right) => &animations.idle_side,
-            (Walk, Down) => &animations.walk_down,
-            (Walk, Up) => &animations.walk_up,
-            (Walk, Left) => &animations.walk_side,
-            (Walk, Right) => &animations.walk_side,
-            (Run, Down) => &animations.run_down,
-            (Run, Up) => &animations.run_up,
-            (Run, Left) => &animations.run_side,
-            (Run, Right) => &animations.run_side,
-            (Hurt, Down) => &animations.hurt_down,
-            (Hurt, Up) => &animations.hurt_up,
-            (Hurt, Left) => &animations.hurt_side,
-            (Hurt, Right) => &animations.hurt_side,
-            (Die, Down) => &animations.die_down,
-            (Die, Up) => &animations.die_up,
-            (Die, Left) => &animations.die_side,
-            (Die, Right) => &animations.die_side,
+            (Attack(Stab), Down) => animations.stab_down.as_ref(),
+            (Attack(Stab), Up) => animations.stab_up.as_ref(),
+            (Attack(Stab), Left) => animations.stab_side.as_ref(),
+            (Attack(Stab), Right) => animations.stab_side.as_ref(),
+            (Attack(Swing), Down) => animations.swing_down.as_ref(),
+            (Attack(Swing), Up) => animations.swing_up.as_ref(),
+            (Attack(Swing), Left) => animations.swing_side.as_ref(),
+            (Attack(Swing), Right) => animations.swing_side.as_ref(),
+            (Attack(Spell), Down) => animations.spell_down.as_ref(),
+            (Attack(Spell), Up) => animations.spell_up.as_ref(),
+            (Attack(Spell), Left) => animations.spell_side.as_ref(),
+            (Attack(Spell), Right) => animations.spell_side.as_ref(),
+            (Idle, Down) => Some(&animations.idle_down),
+            (Idle, Up) => Some(&animations.idle_up),
+            (Idle, Left) => Some(&animations.idle_side),
+            (Idle, Right) => Some(&animations.idle_side),
+            (Walk, Down) => Some(&animations.walk_down),
+            (Walk, Up) => Some(&animations.walk_up),
+            (Walk, Left) => Some(&animations.walk_side),
+            (Walk, Right) => Some(&animations.walk_side),
+            (Run, Down) => Some(&animations.run_down),
+            (Run, Up) => Some(&animations.run_up),
+            (Run, Left) => Some(&animations.run_side),
+            (Run, Right) => Some(&animations.run_side),
+            (Hurt, Down) => Some(&animations.hurt_down),
+            (Hurt, Up) => Some(&animations.hurt_up),
+            (Hurt, Left) => Some(&animations.hurt_side),
+            (Hurt, Right) => Some(&animations.hurt_side),
+            (Die, Down) => Some(&animations.die_down),
+            (Die, Up) => Some(&animations.die_up),
+            (Die, Left) => Some(&animations.die_side),
+            (Die, Right) => Some(&animations.die_side),
         };
 
+        if spritesheet.is_none() {
+            println!(
+                "Missing spritesheet {:?}, {:?}",
+                self.current_kind, self.current_direction
+            );
+            return;
+        }
+
         let bitmap = spritesheet
+            .unwrap()
             .get::<bitmap::api::Cache>(self.frame_counter)
             .expect("Missing frame in spritesheet");
 
@@ -119,7 +138,7 @@ impl CharacterAnimator {
 
     fn change_kind(&mut self, kind: CharacterAnimationKind) {
         // don't interrupt one-shot with Idle
-        if kind == Idle && self.current_kind == Attack {
+        if kind == Idle && self.current_kind.is_one_shot() {
             return;
         }
 

@@ -3,12 +3,9 @@ use alloc::format;
 use pd::graphics::bitmap;
 use pd::graphics::bitmap::table::BitmapTable;
 
-pub const CHARACTER_ANIMATIONS_FPS: usize = 50;
-pub const CHARACTER_ANIMATIONS_DURATION: f32 = 1.;
-
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CharacterAnimationKind {
-    Attack,
+    Attack(CharacterAttackKind),
     Idle,
     Walk,
     Run,
@@ -16,18 +13,35 @@ pub enum CharacterAnimationKind {
     Die,
 }
 
+impl CharacterAnimationKind {
+    pub fn is_one_shot(&self) -> bool {
+        match self {
+            CharacterAnimationKind::Attack(_) => true,
+            CharacterAnimationKind::Idle => false,
+            CharacterAnimationKind::Walk => false,
+            CharacterAnimationKind::Run => false,
+            CharacterAnimationKind::Hurt => true,
+            CharacterAnimationKind::Die => true,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CharacterAnimationDirection {
     Down,
     Up,
     Left,
-    Right
+    Right,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CharacterAttackKind {
+    Stab,
+    Swing,
+    Spell,
 }
 
 pub struct CharacterAnimationsSpritesheets {
-    pub attack_up: BitmapTable<bitmap::api::Cache>,
-    pub attack_down: BitmapTable<bitmap::api::Cache>,
-    pub attack_side: BitmapTable<bitmap::api::Cache>,
     pub idle_up: BitmapTable<bitmap::api::Cache>,
     pub idle_down: BitmapTable<bitmap::api::Cache>,
     pub idle_side: BitmapTable<bitmap::api::Cache>,
@@ -43,12 +57,23 @@ pub struct CharacterAnimationsSpritesheets {
     pub die_up: BitmapTable<bitmap::api::Cache>,
     pub die_down: BitmapTable<bitmap::api::Cache>,
     pub die_side: BitmapTable<bitmap::api::Cache>,
+    pub stab_up: Option<BitmapTable<bitmap::api::Cache>>,
+    pub stab_down: Option<BitmapTable<bitmap::api::Cache>>,
+    pub stab_side: Option<BitmapTable<bitmap::api::Cache>>,
+    pub swing_up: Option<BitmapTable<bitmap::api::Cache>>,
+    pub swing_down: Option<BitmapTable<bitmap::api::Cache>>,
+    pub swing_side: Option<BitmapTable<bitmap::api::Cache>>,
+    pub spell_up: Option<BitmapTable<bitmap::api::Cache>>,
+    pub spell_down: Option<BitmapTable<bitmap::api::Cache>>,
+    pub spell_side: Option<BitmapTable<bitmap::api::Cache>>,
 }
 
 impl CharacterAnimationsSpritesheets {
     pub fn new(class: CharacterClass) -> Self {
         let prefix = match class {
             CharacterClass::Rogue => "rogue",
+            CharacterClass::Warrior => "warrior",
+            CharacterClass::Orc => "orc",
         };
 
         create(prefix)
@@ -57,9 +82,6 @@ impl CharacterAnimationsSpritesheets {
 
 fn create(folder: &str) -> CharacterAnimationsSpritesheets {
     CharacterAnimationsSpritesheets {
-        attack_up: load_bitmap_table(folder, "Attack Up Sheet001"),
-        attack_down: load_bitmap_table(folder, "Attack Down Sheet001"),
-        attack_side: load_bitmap_table(folder, "Attack Side Sheet001"),
         idle_up: load_bitmap_table(folder, "Weapon Idle Up Sheet001"),
         idle_down: load_bitmap_table(folder, "Weapon Idle Down Sheet001"),
         idle_side: load_bitmap_table(folder, "Weapon Idle Side Sheet001"),
@@ -75,10 +97,27 @@ fn create(folder: &str) -> CharacterAnimationsSpritesheets {
         die_up: load_bitmap_table(folder, "Die Up Sheet001"),
         die_down: load_bitmap_table(folder, "Die Down Sheet001"),
         die_side: load_bitmap_table(folder, "Die Side Sheet001"),
+        stab_up: load_bitmap_table_safe(folder, "Stab Up Sheet001"),
+        stab_down: load_bitmap_table_safe(folder, "Stab Down Sheet001"),
+        stab_side: load_bitmap_table_safe(folder, "Stab Side Sheet001"),
+        swing_up: load_bitmap_table_safe(folder, "Swing Up Sheet001"),
+        swing_down: load_bitmap_table_safe(folder, "Swing Down Sheet001"),
+        swing_side: load_bitmap_table_safe(folder, "Swing Side Sheet001"),
+        spell_up: load_bitmap_table_safe(folder, "Spell Up Sheet001"),
+        spell_down: load_bitmap_table_safe(folder, "Spell Down Sheet001"),
+        spell_side: load_bitmap_table_safe(folder, "Spell Side Sheet001"),
+    }
+}
+
+fn load_bitmap_table_safe(folder: &str, file: &str) -> Option<BitmapTable<bitmap::api::Cache>> {
+    let path = format!("assets/img/chars/spritesheets/{folder}/{file}");
+    let tbl = BitmapTable::<bitmap::api::Cache>::load(path);
+    match tbl {
+        Ok(result) => Some(result),
+        Err(_) => None,
     }
 }
 
 fn load_bitmap_table(folder: &str, file: &str) -> BitmapTable<bitmap::api::Cache> {
-    let path = format!("assets/img/chars/spritesheets/{folder}/{file}");
-    BitmapTable::<bitmap::api::Cache>::load(path).expect("Failed to load bitmap")
+    load_bitmap_table_safe(folder, file).expect(folder)
 }
