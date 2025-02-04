@@ -45,7 +45,7 @@ impl Character {
         } else {
             let delta = app_ctx.delta_time()
                 * if tracker.a().pressed() {
-                    CHARACTER_SPEED * 2.0
+                    CHARACTER_SPEED * 3.0
                 } else {
                     CHARACTER_SPEED
                 };
@@ -64,7 +64,7 @@ impl Character {
         };
 
         self.position.change(self.position.x() + x, y + self.position.y());
-
+        
         self.view
             .update(self.position, is_attacking, v_screen, app_ctx, game_ctx)
     }

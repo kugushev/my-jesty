@@ -1,5 +1,5 @@
 use crate::app::common::map_spec::MapSpec;
-use crate::app::common::v_screen::{SCREEN_HEIGHT, SCREEN_WIDTH};
+use crate::app::common::v_screen::SCREEN_WIDTH;
 
 #[derive(Copy, Clone, Debug)]
 pub struct Position {
@@ -29,8 +29,16 @@ impl Position {
     }
 
     fn aligned(x: f32, y: f32, map_spec: MapSpec) -> (f32, f32) {
-        let x = x % SCREEN_WIDTH;
-        let y = y % map_spec.height() as f32;
-        (x, y)
+        let new_x = if x >= 0.0 {
+            x % SCREEN_WIDTH
+        } else {
+            SCREEN_WIDTH + x
+        };
+        let new_y = if y >= 0.0 {
+            y % map_spec.end()
+        } else {
+            map_spec.end() + y
+        };
+        (new_x, new_y)
     }
 }

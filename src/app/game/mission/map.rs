@@ -1,17 +1,15 @@
 use crate::app::app_context::AppContext;
-use crate::app::game::game_context::GameContext;
-use alloc::vec;
-use alloc::vec::Vec;
-use core::ffi::c_float;
 use crate::app::common::map_spec::MapSpec;
-// use crate::app::game::mission::foliages::Foliages;
+use crate::app::common::v_screen::VScreen;
+use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::foliages::Foliages;
 
 pub struct Map {
-    // foliages: Foliages
+    foliages: Foliages,
 }
 
 impl Map {
-    pub fn new(height_screens: MapSpec, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
+    pub fn new(map_spec: MapSpec, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
         // const MAP_PADDING: i32 = 10;
         // const SCREEN_WIDTH: i32 = 400;
         // const SCREEN_HEIGHT: i32 = 240;
@@ -30,10 +28,17 @@ impl Map {
         // }
 
         // Self { foliages: Foliages::new(app_ctx, game_ctx) }
-        Self {}
+        Self {
+            foliages: Foliages::new(map_spec, app_ctx, game_ctx),
+        }
     }
 
-    pub fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
-        // todo: draw foliage
+    pub fn update(
+        &mut self,
+        v_screen: &VScreen,
+        app_ctx: &mut AppContext,
+        game_ctx: &mut GameContext,
+    ) {
+        self.foliages.update(v_screen, app_ctx, game_ctx);
     }
 }

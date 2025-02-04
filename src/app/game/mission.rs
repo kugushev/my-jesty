@@ -19,19 +19,16 @@ pub struct Encounter {
 impl Encounter {
     pub(super) fn new(app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
         let height = MapSpec::new(2);
-
-        let map = Map::new(height, app_ctx, game_ctx);
-
         Self {
-            map,
-            player_squad: PlayerSquad::new(height, app_ctx, game_ctx),
             v_screen: VScreen::new(height),
+            map: Map::new(height, app_ctx, game_ctx),
+            player_squad: PlayerSquad::new(height, app_ctx, game_ctx),
         }
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         self.v_screen.update();
-        self.map.update(app_ctx, game_ctx);
+        self.map.update(&self.v_screen, app_ctx, game_ctx);
         self.player_squad.update(&self.v_screen, app_ctx, game_ctx);
 
         update_and_draw_sprites();

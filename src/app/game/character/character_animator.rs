@@ -1,13 +1,10 @@
 use crate::app::app_context::AppContext;
-use crate::app::common::v_sprite::VSprite;
 use crate::app::game::character::character_animations::{
     CharacterAnimationDirection, CharacterAnimationKind, CharacterAnimationsSpritesheets,
 };
 use crate::app::game::character::CHARACTER_SPEED;
 use crate::app::APP_FPS;
 use core::ffi::{c_float, c_int};
-use pd::graphics::bitmap::api::Cache;
-use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 use pd::sprite::Sprite;
 use CharacterAnimationDirection::{Down, Left, Right, Up};
@@ -17,6 +14,7 @@ pub(super) struct CharacterAnimator {
     frame_counter: c_int,
     current_kind: CharacterAnimationKind,
     current_direction: CharacterAnimationDirection,
+    last_frame_direction_change_requested: bool,
 }
 
 impl Default for CharacterAnimator {
@@ -25,6 +23,7 @@ impl Default for CharacterAnimator {
             frame_counter: 0,
             current_kind: Idle,
             current_direction: Down,
+            last_frame_direction_change_requested: false,
         }
     }
 }
@@ -43,13 +42,21 @@ impl CharacterAnimator {
 
     pub(super) fn update_direction(&mut self, direction: CharacterAnimationDirection) {
         if self.current_direction != direction {
-            self.current_direction = direction;
-            self.frame_counter = 0;
+            // anti shake
+            if self.last_frame_direction_change_requested {
+                self.current_direction = direction;
+                self.frame_counter = 0;
+                self.last_frame_direction_change_requested = false;
+            } else {
+                self.last_frame_direction_change_requested = true;
+            }
+        } else {
+            self.last_frame_direction_change_requested = false;
         }
     }
 
     pub(super) fn update_movement(&mut self, distance: c_float, app_ctx: &mut AppContext) {
-        let walk_distance = app_ctx.delta_time() * (CHARACTER_SPEED / 2.0);
+        let walk_distance = 0.0;
         let run_distance = app_ctx.delta_time() * CHARACTER_SPEED * 1.5;
         let kind = if distance > run_distance {
             Run

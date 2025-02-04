@@ -33,31 +33,36 @@ impl VSprite {
         self.position = position;
     }
 
-    pub fn update(&mut self, cache: &mut SpritesCache, screen: &VScreen) -> Option<&mut Sprite> {
+    pub fn update(
+        &mut self,
+        cache: &mut SpritesCache,
+        screen: &VScreen,
+    ) -> (Option<&mut Sprite>, bool) {
         let s_x = self.position.x();
         let s_y = screen.map_y(self.position.y());
 
-        match (&mut self.sprite, s_y) {
-            (None, None) => {}
+        let is_new = match (&mut self.sprite, s_y) {
+            (None, None) => false,
             (Some(_), None) => {
                 cache.return_sprite(self.sprite.take().unwrap());
+                false
             }
             (None, Some(s_y)) => {
                 let sprite = cache.get_sprite();
                 sprite.move_to(s_x, s_y);
+                sprite.set_z_index(s_y as i16);
                 self.sprite = Some(sprite);
+                true
             }
             (Some(sprite), Some(s_y)) => {
                 let (sprite_x, sprite_y) = sprite.position();
                 if !sprite_x.eq_eps(s_x) || !sprite_y.eq_eps(s_y) {
                     sprite.move_to(s_x, s_y);
+                    sprite.set_z_index(s_y as i16);
                 }
+                false
             }
-        }
-        self.sprite.as_mut()
+        };
+        (self.sprite.as_mut(), is_new)
     }
-
-    // pub fn set_image(&mut self, bitmap: &Bitmap<bitmap::api::Cache>) {
-    //     self.sprite.set_image(&bitmap, flip);
-    // }
 }

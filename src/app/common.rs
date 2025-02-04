@@ -1,10 +1,10 @@
+pub mod lazy_bitmap;
 pub mod map_spec;
 pub mod position;
 pub mod sprites_cache;
 pub mod v_screen;
 pub mod v_sprite;
 
-use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT};
 use core::ffi::c_float;
 
 pub trait FloatEqEpsilon {

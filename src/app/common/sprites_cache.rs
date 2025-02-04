@@ -29,6 +29,7 @@ impl SpritesCache {
 
     pub(super) fn return_sprite(&mut self, sprite: Sprite) {
         sprite.move_to(-100.0, 0.0);
+        sprite.set_draw_mode(BitmapDrawMode::Copy);
         self.cache.push(sprite);
     }
 }

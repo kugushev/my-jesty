@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
@@ -33,23 +34,6 @@ impl CharacterView {
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        // const SCREEN_HEIGHT_PLUS_PADDING: f32 = 300.0;
-        // if new_position.y > -view_offset + SCREEN_HEIGHT_PLUS_PADDING
-        //     || new_position.y < -view_offset
-        // {
-        //     if let Some(sprite) = self.sprite.take() {
-        //         game_ctx.return_sprite(sprite);
-        //     }
-        //     return;
-        // }
-        // let sprite = if let Some(sprite) = &mut self.sprite {
-        //     sprite
-        // } else {
-        //     let sprite = game_ctx.get_sprite(new_position.x, new_position.y);
-        //     self.sprite = Some(sprite);
-        //     self.sprite.as_mut().unwrap()
-        // };
-
         let current_position = self.sprite.position();
 
         let distance = if !current_position.x().eq_eps(new_position.x())
@@ -60,6 +44,7 @@ impl CharacterView {
                 current_position.y(),
                 new_position.x(),
                 new_position.y(),
+                v_screen.map_spec(),
             );
             self.animator.update_direction(direction);
 
@@ -78,7 +63,7 @@ impl CharacterView {
 
         self.animator.update();
 
-        let sprite = self.sprite.update(app_ctx.sprites_cache(), v_screen);
+        let (sprite, _) = self.sprite.update(app_ctx.sprites_cache(), v_screen);
 
         if let Some(sprite) = sprite {
             let animations = game_ctx.character_animations_registry().get(self.class);
@@ -92,9 +77,18 @@ fn get_deltas(
     prev_y: c_float,
     new_x: c_float,
     new_y: c_float,
+    spec: MapSpec,
 ) -> (CharacterAnimationDirection, c_float) {
     let delta_x = prev_x - new_x;
-    let delta_y = prev_y - new_y;
+
+    let mut delta_y = prev_y - new_y;
+    if fabsf(delta_y) >= spec.end() / 2.0 {
+        // it's cross border
+        delta_y = spec.end() - prev_y - new_y;
+        if prev_y < new_y { 
+            delta_y *= -1.0;
+        }
+    }
 
     let abs_x = fabsf(delta_x);
     let abs_y = fabsf(delta_y);

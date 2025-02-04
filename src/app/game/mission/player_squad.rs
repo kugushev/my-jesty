@@ -7,7 +7,6 @@ use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::ffi::c_float;
 
 pub(super) struct PlayerSquad {
     characters: Vec<Character>,
@@ -19,12 +18,12 @@ impl PlayerSquad {
         _app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) -> Self {
-        const POI_COUNT: usize = 19;
+        const COUNT: usize = 1;
 
         let mut characters = vec![];
-        let mut x = 20f32;
-        let mut y = 0f32;
-        for _ in 0..POI_COUNT {
+        let mut x = 100f32;
+        let mut y = 100f32;
+        for _ in 0..COUNT {
             // let rand_x = app_ctx.random().next();
             // let rand_y = app_ctx.random().next();
 
