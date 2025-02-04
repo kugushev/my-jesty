@@ -24,13 +24,6 @@ impl PlayerSquad {
         let mut x = 100f32;
         let mut y = 100f32;
         for _ in 0..COUNT {
-            // let rand_x = app_ctx.random().next();
-            // let rand_y = app_ctx.random().next();
-
-            // let x = ((rand_x % (MAP_WIDTH - (MAP_PADDING * 2))) + MAP_PADDING) as c_float;
-            // let y = (((rand_y % (MAP_HEIGHT - (MAP_PADDING * 2))) + MAP_PADDING) - MAP_HEIGHT / 2)
-            //     as c_float;
-
             let c = Character::new(CharacterClass::Rogue, Position::new(x, y, height_screens));
             x += 20f32;
             y += 25f32;

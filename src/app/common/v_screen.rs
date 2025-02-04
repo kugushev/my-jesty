@@ -7,8 +7,10 @@ pub struct VScreen {
     map_spec: MapSpec,
 }
 pub const MAP_PADDING: i32 = 10;
+pub const MAP_PADDING_F32: f32 = 10.0;
 pub const SCREEN_WIDTH: f32 = 400.0;
 pub const SCREEN_HEIGHT: f32 = 240.0;
+const SCREEN_HEIGHT_FOR_CLIPPING: f32 = SCREEN_HEIGHT + 64.0;
 
 impl VScreen {
     pub fn new(height: MapSpec) -> Self {
@@ -21,16 +23,17 @@ impl VScreen {
     pub(super) fn map_y(&self, v_y: f32) -> Option<c_float> {
         let end = self.map_spec.end();
         let s0 = (end - self.view_offset) % end;
-        let s1 = (s0 + SCREEN_HEIGHT) % end;
+        let s1 = (s0 + SCREEN_HEIGHT_FOR_CLIPPING) % end;
 
-        let c0 = libm::fminf(end, s0 + SCREEN_HEIGHT);
-        let c1 = libm::fmaxf(s1 - SCREEN_HEIGHT, self.map_spec.start());
+        let c0 = libm::fminf(end, s0 + SCREEN_HEIGHT_FOR_CLIPPING);
+        let c1 = libm::fmaxf(s1 - SCREEN_HEIGHT_FOR_CLIPPING, self.map_spec.start());
 
         if s0 <= v_y && v_y < c0 {
             Some(v_y - s0)
         } else if c1 <= v_y && v_y < s1 {
-            Some(SCREEN_HEIGHT - (s1 - v_y))
+            Some(SCREEN_HEIGHT_FOR_CLIPPING - (s1 - v_y))
         } else {
+            println!("Clip {}", v_y);
             None
         }
     }
