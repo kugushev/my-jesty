@@ -1,4 +1,5 @@
 use crate::app::common::map_spec::MapSpec;
+use crate::app::common::{max, min};
 use core::ffi::c_float;
 use pd::controls;
 
@@ -25,8 +26,8 @@ impl VScreen {
         let s0 = (end - self.view_offset) % end;
         let s1 = (s0 + SCREEN_HEIGHT_FOR_CLIPPING) % end;
 
-        let c0 = libm::fminf(end, s0 + SCREEN_HEIGHT_FOR_CLIPPING);
-        let c1 = libm::fmaxf(s1 - SCREEN_HEIGHT_FOR_CLIPPING, self.map_spec.start());
+        let c0 = min(end, s0 + SCREEN_HEIGHT_FOR_CLIPPING);
+        let c1 = max(s1 - SCREEN_HEIGHT_FOR_CLIPPING, self.map_spec.start());
 
         if s0 <= v_y && v_y < c0 {
             Some(v_y - s0)

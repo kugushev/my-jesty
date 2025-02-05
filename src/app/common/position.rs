@@ -1,5 +1,6 @@
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::{MAP_PADDING_F32, SCREEN_WIDTH};
+use micromath::vector::F32x2;
 
 #[derive(Copy, Clone, Debug)]
 pub struct Position {
@@ -20,6 +21,13 @@ impl Position {
     }
     pub fn y(&self) -> f32 {
         self.y
+    }
+
+    pub fn vec(&self) -> F32x2 {
+        F32x2 {
+            x: self.x,
+            y: self.y,
+        }
     }
 
     pub fn change(&mut self, x: f32, y: f32) {

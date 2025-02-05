@@ -13,11 +13,11 @@ impl<T, E: Debug> ThatIsFine for Result<T, E> {
     }
 }
 
-pub struct SimpleRng {
+pub struct SimpleRand {
     state: c_int,
 }
 
-impl SimpleRng {
+impl SimpleRand {
     // Create a new RNG with a given seed
     pub fn new(seed: c_int) -> Self {
         Self { state: seed }

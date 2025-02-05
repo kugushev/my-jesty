@@ -4,12 +4,14 @@ use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
 use crate::app::common::FloatEqEpsilon;
-use crate::app::game::character::character_animations::{CharacterAnimationDirection, CharacterAttackKind};
+use crate::app::game::character::character_animations::{
+    CharacterAnimationDirection, CharacterAttackKind,
+};
 use crate::app::game::character::character_animator::CharacterAnimator;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
 use core::ffi::c_float;
-use libm::{fabsf, sqrtf};
+use micromath::F32Ext;
 
 pub(super) struct CharacterView {
     class: CharacterClass,
@@ -29,7 +31,7 @@ impl CharacterView {
     pub(super) fn update(
         &mut self,
         new_position: Position,
-        attacking: Option<CharacterAttackKind>,
+        attacking: Option<(CharacterAttackKind, Position)>,
         v_screen: &VScreen,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -57,7 +59,16 @@ impl CharacterView {
 
         self.animator.update_movement(distance, app_ctx);
 
-        if let Some(kind) = attacking {
+        if let Some((kind, victim_position)) = attacking {
+            let (direction, _) = get_deltas(
+                current_position.x(),
+                current_position.y(),
+                victim_position.x(),
+                victim_position.y(),
+                v_screen.map_spec(),
+            );
+            self.animator.update_direction(direction);
+
             self.animator.request_attack(kind);
         }
 
@@ -82,16 +93,16 @@ fn get_deltas(
     let delta_x = prev_x - new_x;
 
     let mut delta_y = prev_y - new_y;
-    if fabsf(delta_y) >= spec.end() / 2.0 {
+    if delta_y.abs() >= spec.end() / 2.0 {
         // it's cross border
         delta_y = spec.end() - prev_y - new_y;
-        if prev_y < new_y { 
+        if prev_y < new_y {
             delta_y *= -1.0;
         }
     }
 
-    let abs_x = fabsf(delta_x);
-    let abs_y = fabsf(delta_y);
+    let abs_x = delta_x.abs();
+    let abs_y = delta_y.abs();
 
     let direction = if abs_x > abs_y {
         if delta_x < 0.0 {
@@ -107,7 +118,7 @@ fn get_deltas(
         }
     };
 
-    let length = sqrtf(delta_x * delta_x + delta_y * delta_y);
+    let length = (delta_x * delta_x + delta_y * delta_y).sqrt();
 
     (direction, length)
 }

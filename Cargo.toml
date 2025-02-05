@@ -13,7 +13,7 @@ crate-type = [
 
 [dependencies]
 playdate = "*"
-libm = "0.2.11"
+micromath = { version = "2.1.0", features = ["vector"] }
 
 # Playdate Package Info
 # doc: https://github.com/boozook/playdate/blob/main/support/build/README.md#metadata

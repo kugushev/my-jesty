@@ -2,20 +2,28 @@ use crate::app::app_context::AppContext;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::character_view::CharacterView;
 use crate::app::game::game_context::GameContext;
+use core::ops::Mul;
+use micromath::vector::Vector;
 
 mod character_animations;
 pub mod character_animations_registry;
 mod character_animator;
 pub mod character_class;
+pub mod character_task;
 mod character_view;
 
 const CHARACTER_SPEED: f32 = 20.0;
+const ATTACK_COOLDOWN: f32 = 1.0;
+pub const MELEE_DISTANCE: f32 = 32.0;
+
 pub struct Character {
     class: CharacterClass,
     position: Position,
     view: CharacterView,
+    current_task: CharacterTask,
 }
 
 impl Character {
@@ -24,7 +32,20 @@ impl Character {
             class,
             position: start_position,
             view: CharacterView::new(class, start_position),
+            current_task: CharacterTask::None,
         }
+    }
+
+    pub fn position(&self) -> Position {
+        self.position
+    }
+
+    pub fn task(&self) -> &CharacterTask {
+        &self.current_task
+    }
+
+    pub fn set_task(&mut self, task: CharacterTask) {
+        self.current_task = task;
     }
 
     pub fn update(
@@ -33,42 +54,54 @@ impl Character {
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        // todo: random walk
+        let mut attacking = None;
 
-        let mut x = 0f32;
-        let mut y = 0f32;
+        match &mut self.current_task {
+            CharacterTask::None => {}
+            CharacterTask::MoveTo { target, running } => {
+                let delta = app_ctx.delta_time()
+                    * if *running {
+                        CHARACTER_SPEED * 3.0
+                    } else {
+                        CHARACTER_SPEED
+                    };
 
-        let tracker = app_ctx.buttons_tracker();
-
-        let attacking = if tracker.b().pressed_this_frame() {
-            let attacks = self.class.attacks();
-            let rand_idx = app_ctx.random().next_range(0, attacks.len() as i32);
-            Some(attacks[rand_idx as usize])
-        } else {
-            let delta = app_ctx.delta_time()
-                * if tracker.a().pressed() {
-                    CHARACTER_SPEED * 3.0
+                let current = self.position.vec();
+                let target = target.vec();
+                let direction = target - current;
+                let magnitude = direction.magnitude();
+                let steering = if magnitude > delta {
+                    let normalized = direction.mul(1.0 / magnitude);
+                    normalized.mul(delta)
                 } else {
-                    CHARACTER_SPEED
+                    self.complete_task();
+                    direction
                 };
+                let new_position = current + steering;
 
-            if tracker.left().pressed() {
-                x -= delta;
-            } else if tracker.right().pressed() {
-                x += delta;
+                self.position.change(new_position.x, new_position.y);
             }
-            if tracker.up().pressed() {
-                y -= delta;
-            } else if tracker.down().pressed() {
-                y += delta;
+            CharacterTask::Attack { target, cooldown } => {
+                if let Some(current_cooldown) = cooldown {
+                    *current_cooldown = *current_cooldown - app_ctx.delta_time();
+                    if *current_cooldown <= 0.0 {
+                        self.complete_task();
+                    }
+                } else {
+                    let attacks = self.class.attacks();
+                    let rand_idx = app_ctx.random().next_range(0, attacks.len() as i32);
+                    let kind = attacks[rand_idx as usize];
+                    attacking = Some((kind, *target));
+                    *cooldown = Some(ATTACK_COOLDOWN)
+                }
             }
-            None
-        };
-
-        self.position
-            .change(self.position.x() + x, y + self.position.y());
+        }
 
         self.view
             .update(self.position, attacking, v_screen, app_ctx, game_ctx)
+    }
+
+    fn complete_task(&mut self) {
+        self.current_task = CharacterTask::None;
     }
 }

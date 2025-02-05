@@ -3,14 +3,14 @@ mod buttons_tracker;
 use crate::app::app_context::buttons_tracker::ButtonsTracker;
 use crate::app::app_state::AppStateIntent;
 use crate::app::common::sprites_cache::SpritesCache;
-use crate::utils::SimpleRng;
+use crate::utils::SimpleRand;
 use pd::system::System;
 
 pub struct AppContext {
     delta_time: f32,
     next_scene: Option<AppStateIntent>,
     buttons_tracker: ButtonsTracker,
-    random: SimpleRng,
+    random: SimpleRand,
     sprites_cache: SpritesCache,
 }
 
@@ -23,7 +23,7 @@ impl AppContext {
         &self.buttons_tracker
     }
 
-    pub fn random(&mut self) -> &mut SimpleRng {
+    pub fn random(&mut self) -> &mut SimpleRand {
         &mut self.random
     }
 
@@ -45,7 +45,7 @@ impl AppContext {
             delta_time: 0.0,
             next_scene: None,
             buttons_tracker: Default::default(),
-            random: SimpleRng::new(System::Cached().current_time_ms() as i32),
+            random: SimpleRand::new(System::Cached().current_time_ms() as i32),
             sprites_cache: Default::default(),
         }
     }

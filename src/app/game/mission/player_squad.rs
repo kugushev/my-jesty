@@ -1,3 +1,5 @@
+mod hero;
+
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
@@ -5,41 +7,46 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::player_squad::hero::Hero;
 use alloc::vec;
 use alloc::vec::Vec;
 
 pub(super) struct PlayerSquad {
-    characters: Vec<Character>,
+    heroes: Vec<Hero>,
 }
 
 impl PlayerSquad {
     pub(super) fn new(
-        height_screens: MapSpec,
+        map_spec: MapSpec,
         _app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) -> Self {
-        const COUNT: usize = 2;
+        let mut heroes = vec![];
 
-        let mut characters = vec![];
-        let mut x = 100f32;
-        let mut y = 100f32;
-        for _ in 0..COUNT {
-            let c = Character::new(CharacterClass::Warrior, Position::new(x, y, height_screens));
-            x += 30f32;
-            characters.push(c);
-        }
+        const START_Y: f32 = 100.0;
 
-        Self { characters }
+        heroes.push(Hero::new(
+            CharacterClass::Warrior,
+            Position::new(150.0, START_Y, map_spec),
+        ));
+        heroes.push(Hero::new(
+            CharacterClass::Rogue,
+            Position::new(250.0, START_Y, map_spec),
+        ));
+
+        Self { heroes }
     }
 
     pub(super) fn update(
         &mut self,
         v_screen: &VScreen,
+        enemies: &mut Enemies,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        for character in &mut self.characters {
-            character.update(v_screen, app_ctx, game_ctx)
+        for hero in &mut self.heroes {
+            hero.update(v_screen, enemies, app_ctx, game_ctx)
         }
     }
 }

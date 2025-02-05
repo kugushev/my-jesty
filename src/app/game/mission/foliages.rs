@@ -24,14 +24,10 @@ impl Foliages {
     ) -> Self {
         let mut items = vec![];
         for _ in 0..(map_spec.height() / ANTI_DENSITY) {
-            let x = app_ctx
-                .random()
-                .next_range(MAP_PADDING, SCREEN_WIDTH as i32 - MAP_PADDING);
-            let y = app_ctx.random().next_range(0, map_spec.height());
-            let p = Position::new(x as f32, y as f32, map_spec);
-
+            
+            let position = map_spec.get_random_position(app_ctx.random());
             items.push(Foliage {
-                sprite: VSprite::new(p),
+                sprite: VSprite::new(position),
             })
         }
 
