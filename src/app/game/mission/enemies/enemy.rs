@@ -9,27 +9,16 @@ use crate::app::game::mission::player_squad::PlayerSquad;
 
 pub struct Enemy {
     character: Character,
-    is_dead: bool,
-    hitpoints: i32,
 }
 
 impl Enemy {
     pub(super) fn new(class: CharacterClass, start_position: Position) -> Self {
         let character = Character::new(class, start_position);
-        Self {
-            character,
-            is_dead: false,
-            hitpoints: 5,
-        }
+        Self { character }
     }
 
-    pub fn character(&self) -> &Character {
-        &self.character
-    }
-
-    pub fn is_dead(&self) -> bool {
-        // todo: run death animation
-        self.is_dead
+    pub fn character(&mut self) -> &mut Character {
+        &mut self.character
     }
 
     pub(super) fn update(
@@ -42,12 +31,5 @@ impl Enemy {
         // todo: handle reaction to heroes, random walk, etc.
 
         self.character.update(v_screen, app_ctx, game_ctx);
-    }
-
-    pub(crate) fn apply_damage(&mut self) {
-        self.hitpoints -= 1;
-        if self.hitpoints <= 0 {
-            self.is_dead = true;
-        }
     }
 }

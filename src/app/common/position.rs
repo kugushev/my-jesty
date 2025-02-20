@@ -22,6 +22,9 @@ impl Position {
     pub fn y(&self) -> f32 {
         self.y
     }
+    pub fn map_spec(&self) -> &MapSpec {
+        &self.map_spec
+    }
 
     pub fn vec(&self) -> F32x2 {
         F32x2 {

@@ -1,10 +1,7 @@
-use alloc::boxed::Box;
-use crate::app::game::character::character_animations::CharacterAttackKind;
+use crate::app::game::character::attack_kind::AttackKind;
+use crate::app::game::character::attack_kind::AttackKind::{Spell, Stab, Swing};
 use alloc::vec;
 use alloc::vec::Vec;
-use CharacterAttackKind::Spell;
-use CharacterAttackKind::Stab;
-use CharacterAttackKind::Swing;
 
 #[derive(Copy, Clone, Debug)]
 pub enum CharacterClass {
@@ -16,7 +13,7 @@ pub enum CharacterClass {
 }
 
 impl CharacterClass {
-    pub fn attacks(&self) -> Vec<CharacterAttackKind> {
+    pub fn attacks(&self) -> Vec<AttackKind> {
         match self {
             CharacterClass::Rogue => vec![Stab],
             CharacterClass::Warrior => vec![Stab, Swing],

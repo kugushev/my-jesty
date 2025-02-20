@@ -4,19 +4,24 @@ use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
 use crate::app::common::FloatEqEpsilon;
-use crate::app::game::character::character_animations::{
-    CharacterAnimationDirection, CharacterAttackKind,
-};
+use crate::app::game::character::attack_kind::AttackKind;
+use crate::app::game::character::character_animations::CharacterAnimationDirection;
 use crate::app::game::character::character_animator::CharacterAnimator;
 use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::character::character_view::character_hp_bar::CharacterHpBar;
 use crate::app::game::game_context::GameContext;
 use core::ffi::c_float;
 use micromath::F32Ext;
+use crate::app::game::character::character_state::CharacterState;
+
+mod character_hp_bar;
+pub mod character_view_registry;
 
 pub(super) struct CharacterView {
     class: CharacterClass,
     animator: CharacterAnimator,
     sprite: VSprite,
+    hp_bar: CharacterHpBar,
 }
 
 impl CharacterView {
@@ -25,13 +30,15 @@ impl CharacterView {
             class,
             animator: CharacterAnimator::default(),
             sprite: VSprite::new(start_position),
+            hp_bar: CharacterHpBar::new(start_position),
         }
     }
 
     pub(super) fn update(
         &mut self,
+        state: &mut CharacterState,
         new_position: Position,
-        attacking: Option<(CharacterAttackKind, Position)>,
+        attacking: Option<(AttackKind, Position)>,
         v_screen: &VScreen,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -77,9 +84,15 @@ impl CharacterView {
         let (sprite, _) = self.sprite.update(app_ctx.sprites_cache(), v_screen);
 
         if let Some(sprite) = sprite {
-            let animations = game_ctx.character_animations_registry().get(self.class);
+            let animations = game_ctx
+                .character_view_registry()
+                .animations_registry()
+                .get(self.class);
             self.animator.apply_frame(animations, sprite);
         }
+
+        self.hp_bar
+            .update(state, current_position, v_screen, app_ctx, game_ctx);
     }
 }
 

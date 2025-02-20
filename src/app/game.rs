@@ -6,6 +6,7 @@ pub mod character;
 pub mod mission;
 pub mod game_context;
 pub mod game_state;
+mod damage;
 
 pub struct Game {
     context: GameContext,

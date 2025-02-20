@@ -1,7 +1,6 @@
 use crate::app::app_context::AppContext;
 use crate::app::game::character::character_animations::{
-    CharacterAnimationDirection, CharacterAnimationKind, CharacterAnimationsSpritesheets,
-    CharacterAttackKind,
+    CharacterAnimationDirection, CharacterAnimationKind, CharacterAnimationsSpritesheets
 };
 use crate::app::game::character::CHARACTER_SPEED;
 use crate::app::APP_FPS;
@@ -10,7 +9,8 @@ use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 use pd::sprite::Sprite;
 use CharacterAnimationDirection::{Down, Left, Right, Up};
 use CharacterAnimationKind::{Attack, Die, Hurt, Idle, Run, Walk};
-use CharacterAttackKind::{Spell, Stab, Swing};
+use AttackKind::{Spell, Stab, Swing};
+use crate::app::game::character::attack_kind::AttackKind;
 
 pub(super) struct CharacterAnimator {
     frame_counter: c_int,
@@ -70,7 +70,7 @@ impl CharacterAnimator {
         self.change_kind(kind);
     }
 
-    pub(crate) fn request_attack(&mut self, kind: CharacterAttackKind) {
+    pub(crate) fn request_attack(&mut self, kind: AttackKind) {
         self.change_kind(Attack(kind));
     }
 

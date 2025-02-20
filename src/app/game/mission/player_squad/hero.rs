@@ -1,21 +1,24 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::position::Position;
-use crate::app::common::v_screen::{VScreen, MAP_PADDING, SCREEN_WIDTH};
+use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::{Character, MELEE_DISTANCE};
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::enemies::enemy::Enemy;
 use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::player_squad::hero_id::HeroID;
 use micromath::vector::Vector;
 
 pub(super) struct Hero {
+    id: HeroID,
     character: Character,
 }
 
 impl Hero {
-    pub(super) fn new(class: CharacterClass, start_position: Position) -> Self {
+    pub(super) fn new(id: HeroID, class: CharacterClass, start_position: Position) -> Self {
         let character = Character::new(class, start_position);
-        Self { character }
+        Self { id, character }
     }
 
     pub(super) fn update(
@@ -42,8 +45,7 @@ impl Hero {
                 let distance = enemy_position.vec().distance(my_position);
                 if distance < AGGRO_DISTANCE {
                     if distance <= MELEE_DISTANCE {
-                        self.character.set_task(CharacterTask::attack(enemy_position));
-                        enemy.apply_damage();
+                        self.do_attack(enemy, app_ctx);
                     } else {
                         self.character.set_task(CharacterTask::MoveTo {
                             target: enemy_position,
@@ -56,5 +58,14 @@ impl Hero {
         }
 
         self.character.update(v_screen, app_ctx, game_ctx);
+    }
+
+    fn do_attack(&mut self, enemy: &mut Enemy, app_ctx: &mut AppContext) {
+        let damage = self.character.state().get_damage(app_ctx.random());
+
+        let attack_task = CharacterTask::attack(damage.kind(), enemy.character().position());
+        self.character.set_task(attack_task);
+
+        enemy.character().state().apply_damage(damage);
     }
 }

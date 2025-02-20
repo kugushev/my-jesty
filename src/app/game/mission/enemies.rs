@@ -43,7 +43,7 @@ impl Enemies {
         let mut i = 0;
         for enemy in &mut self.enemies {
             enemy.update(v_screen, player_squad, app_ctx, game_ctx);
-            if enemy.is_dead() { 
+            if enemy.character().state().is_dead() {
                 dead.push(i)
             }
             i += 1;

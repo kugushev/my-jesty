@@ -1,3 +1,4 @@
+use crate::app::game::character::attack_kind::AttackKind;
 use crate::app::game::character::character_class::CharacterClass;
 use alloc::format;
 use pd::graphics::bitmap;
@@ -5,7 +6,7 @@ use pd::graphics::bitmap::table::BitmapTable;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CharacterAnimationKind {
-    Attack(CharacterAttackKind),
+    Attack(AttackKind),
     Idle,
     Walk,
     Run,
@@ -32,13 +33,6 @@ pub enum CharacterAnimationDirection {
     Up,
     Left,
     Right,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum CharacterAttackKind {
-    Stab,
-    Swing,
-    Spell,
 }
 
 pub struct CharacterAnimationsSpritesheets {

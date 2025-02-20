@@ -1,4 +1,7 @@
+use crate::app::app_context::AppContext;
 use crate::app::common::position::Position;
+use crate::app::game::character::attack_kind::AttackKind;
+use crate::app::game::character::character_class::CharacterClass;
 
 #[derive(Debug)]
 pub enum CharacterTask {
@@ -9,15 +12,20 @@ pub enum CharacterTask {
     },
     Attack {
         target: Position,
-        cooldown: Option<f32>
+        kind: AttackKind,
+        cooldown: Option<f32>,
     },
 }
 
 impl CharacterTask {
-    pub fn attack(target: Position) -> Self {
+    pub fn attack(
+        kind: AttackKind,
+        target: Position,
+    ) -> Self {
         Self::Attack {
             target,
-            cooldown: None
+            kind,
+            cooldown: None,
         }
     }
 }

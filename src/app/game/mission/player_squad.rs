@@ -1,14 +1,15 @@
 mod hero;
+pub mod hero_id;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
-use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::player_squad::hero::Hero;
+use crate::app::game::mission::player_squad::hero_id::HeroID;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -20,17 +21,19 @@ impl PlayerSquad {
     pub(super) fn new(
         map_spec: MapSpec,
         _app_ctx: &mut AppContext,
-        _game_ctx: &mut GameContext,
+        game_ctx: &mut GameContext,
     ) -> Self {
         let mut heroes = vec![];
 
         const START_Y: f32 = 100.0;
 
         heroes.push(Hero::new(
+            HeroID::new(game_ctx),
             CharacterClass::Warrior,
             Position::new(150.0, START_Y, map_spec),
         ));
         heroes.push(Hero::new(
+            HeroID::new(game_ctx),
             CharacterClass::Rogue,
             Position::new(250.0, START_Y, map_spec),
         ));

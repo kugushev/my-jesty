@@ -3,7 +3,6 @@ use crate::app::app_state::AppStateIntent;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use alloc::string::String;
-use core::ffi::c_float;
 use pd::controls::buttons::PDButtonsExt;
 use pd::display;
 use pd::display::Display;
@@ -11,9 +10,8 @@ use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{
-    bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt, Graphics,
+    bitmap, BitmapFlip, BitmapFlipExt, Graphics,
 };
-use pd::sprite::{update_and_draw_sprites, Sprite};
 
 pub struct Home {
     background: Bitmap<bitmap::api::Cache>,
