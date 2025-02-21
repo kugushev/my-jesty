@@ -45,8 +45,7 @@ impl CharacterState {
 
     pub(crate) fn get_damage(&self, random: &mut SimpleRand) -> Damage {
         let attacks = self.class.attacks();
-        let rand_idx = random.next_range(0, attacks.len() as i32);
-        let kind = attacks[rand_idx as usize];
-        Damage::new(kind, 1)
+        let kind = random.next_item(&attacks).expect("No attack kind 0_o");
+        Damage::new(*kind, 1)
     }
 }

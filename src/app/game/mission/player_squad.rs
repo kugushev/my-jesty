@@ -48,8 +48,12 @@ impl PlayerSquad {
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        for hero in &mut self.heroes {
-            hero.update(v_screen, enemies, app_ctx, game_ctx)
+        for i in 0..self.heroes.len() {
+            let (left, right) = self.heroes.split_at_mut(i);
+            if let Some((hero, right)) = right.split_first_mut() {
+                let others = left.iter().chain(right.iter()).collect();
+                hero.update(v_screen, enemies, app_ctx, game_ctx, others)
+            }
         }
     }
 }

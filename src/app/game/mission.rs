@@ -30,7 +30,8 @@ pub struct Mission {
 
 impl Mission {
     pub(super) fn new(app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
-        let map_spec = MapSpec::new(2);
+        const ZONES: i32 = 10;
+        let map_spec = MapSpec::new(ZONES);
         Self {
             context: Default::default(),
             player_cursor: Default::default(),

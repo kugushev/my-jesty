@@ -1,3 +1,4 @@
+use alloc::vec::Vec;
 use core::ffi::c_int;
 use core::fmt::Debug;
 
@@ -35,5 +36,13 @@ impl SimpleRand {
     pub fn next_range(&mut self, min_incl: c_int, max_excl: c_int) -> c_int {
         assert!(min_incl <= max_excl);
         (self.next() % (max_excl - min_incl)) + min_incl
+    }
+
+    pub fn next_item<'a, T>(&mut self, vec: &'a Vec<T>) -> Option<&'a T> {
+        if vec.is_empty() {
+            return None;
+        }
+        let rand_idx = self.next_range(0, vec.len() as i32);
+        Some(&vec[rand_idx as usize])
     }
 }
