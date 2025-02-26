@@ -6,6 +6,8 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::enemy::Enemy;
+use crate::app::game::mission::map::Map;
+use crate::app::game::mission::npc::NpcBound;
 use crate::app::game::mission::player_squad::PlayerSquad;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -16,13 +18,18 @@ pub struct Enemies {
 }
 
 impl Enemies {
-    pub fn new(map_spec: MapSpec, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Enemies {
-        const COUNT: i32 = 10;
+    pub fn new(map: &Map, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Enemies {
+        const COUNT_PER_ZONE: i32 = 4;
+
         let mut enemies = vec![];
-        for _ in 0..COUNT {
-            let position = map_spec.get_random_position(app_ctx.random());
-            let enemy = Enemy::new(CharacterClass::Orc, position);
-            enemies.push(enemy);
+
+        for zone in map.enemies_zones() {
+            for _ in 0..COUNT_PER_ZONE {
+                let position = zone.get_random_position(app_ctx.random());
+                let bound = NpcBound::Zone(*zone);
+                let enemy = Enemy::new(CharacterClass::Orc, position, bound);
+                enemies.push(enemy);
+            }
         }
 
         Self { enemies }

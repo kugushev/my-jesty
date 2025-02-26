@@ -1,4 +1,6 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::map_spec::MapSpec;
+use crate::app::common::math_ex::VectorEx;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
@@ -9,17 +11,12 @@ use crate::app::game::mission::enemies::enemy::Enemy;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::player_squad::hero_id::HeroID;
 use alloc::vec::Vec;
-use core::iter::FlatMap;
-use core::slice::Iter;
-use micromath::vector::Vector;
+use core::ops::Mul;
+use micromath::vector::{F32x2, Vector};
 
 pub(super) struct Hero {
     id: HeroID,
     character: Character,
-}
-
-impl Hero {
-    pub(crate) fn update2<'a>(&self, heroes: impl Iterator<Item = &'a Hero>) {}
 }
 
 impl Hero {
@@ -46,33 +43,31 @@ impl Hero {
         self.character.update(v_screen, app_ctx, game_ctx);
     }
 
-    fn while_idle(
-        &mut self,
-        v_screen: &VScreen,
-        app_ctx: &mut AppContext,
-        others: &Vec<&Hero>,
-    ) {
+    fn while_idle(&mut self, v_screen: &VScreen, app_ctx: &mut AppContext, others: &Vec<&Hero>) {
         let another = app_ctx.random().next_item(&others);
 
+        let my_point = self.character.position().vec();
+
         if let Some(another) = another {
-            // todo: add real relation check
-
             // let's make all "friends"
-            let my_position = self.character.position().vec();
-            let another_position = another.character.position();
+            let friend_point = another.character.position().vec();
 
-            if my_position.distance(another_position.vec()) < 300.0 {
+            const FRIENDSHIP_AREA: f32 = 300.0;
+            if my_point.distance(friend_point) > FRIENDSHIP_AREA {
+                let target = step_to(my_point, friend_point, v_screen.map_spec());
                 self.character.set_task(CharacterTask::MoveTo {
-                    target: another_position,
+                    target,
                     running: false,
                 });
+                return;
             }
         }
 
         // random walk
-        let position = v_screen.map_spec().get_random_position(app_ctx.random());
+        let random_point = v_screen.map_spec().get_random_position(app_ctx.random());
+        let target = step_to(my_point, random_point.vec(), v_screen.map_spec());
         self.character.set_task(CharacterTask::MoveTo {
-            target: position,
+            target,
             running: false,
         })
     }
@@ -96,7 +91,7 @@ impl Hero {
                 return;
             }
         }
-        
+
         // todo: add "is my crush in vicinity" check
     }
 
@@ -108,4 +103,13 @@ impl Hero {
 
         enemy.character().state().apply_damage(damage);
     }
+}
+
+fn step_to(from: F32x2, to: F32x2, map_spec: MapSpec) -> Position {
+    let direction = to - from;
+    const STEP_SIZE: f32 = 100.0;
+    let step = direction.normalized().mul(STEP_SIZE);
+    let target = from + step;
+
+    Position::new(target.x, target.y, map_spec)
 }

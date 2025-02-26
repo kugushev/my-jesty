@@ -1,11 +1,14 @@
 use crate::app::game::game_context::GameContext;
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
-pub struct HeroID(i32);
+pub struct HeroID(&'static str);
 
 impl HeroID {
-    pub fn new(game_ctx: &mut GameContext) -> Self {
-        let id = game_ctx.next_id();
+    pub fn new(id: &'static str) -> Self {
         Self(id)
+    }
+
+    pub fn id(&self) -> &'static str {
+        self.0
     }
 }

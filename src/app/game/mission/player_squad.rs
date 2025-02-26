@@ -12,6 +12,7 @@ use crate::app::game::mission::player_squad::hero::Hero;
 use crate::app::game::mission::player_squad::hero_id::HeroID;
 use alloc::vec;
 use alloc::vec::Vec;
+use crate::app::game::mission::map::Map;
 
 pub(super) struct PlayerSquad {
     heroes: Vec<Hero>,
@@ -19,23 +20,23 @@ pub(super) struct PlayerSquad {
 
 impl PlayerSquad {
     pub(super) fn new(
-        map_spec: MapSpec,
-        _app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
+        map: &Map,
+        app_ctx: &mut AppContext,
+        _game_ctx: &mut GameContext,
     ) -> Self {
         let mut heroes = vec![];
-
-        const START_Y: f32 = 100.0;
+        
+        let zone = map.heroes_zone();
 
         heroes.push(Hero::new(
-            HeroID::new(game_ctx),
+            HeroID::new("Warrior"),
             CharacterClass::Warrior,
-            Position::new(150.0, START_Y, map_spec),
+            zone.get_random_position(app_ctx.random()),
         ));
         heroes.push(Hero::new(
-            HeroID::new(game_ctx),
+            HeroID::new("Rogue"),
             CharacterClass::Rogue,
-            Position::new(250.0, START_Y, map_spec),
+            zone.get_random_position(app_ctx.random()),
         ));
 
         Self { heroes }

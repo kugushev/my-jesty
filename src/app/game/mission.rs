@@ -5,6 +5,7 @@ mod main_menu;
 mod map;
 pub mod mission_context;
 mod player_squad;
+mod npc;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
@@ -32,13 +33,16 @@ impl Mission {
     pub(super) fn new(app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
         const ZONES: i32 = 10;
         let map_spec = MapSpec::new(ZONES);
+        let map = Map::new(map_spec, app_ctx, game_ctx);
+        let player_squad = PlayerSquad::new(&map, app_ctx, game_ctx);
+        let enemies = Enemies::new(&map, app_ctx, game_ctx);
         Self {
             context: Default::default(),
             player_cursor: Default::default(),
             v_screen: VScreen::new(map_spec),
-            map: Map::new(map_spec, app_ctx, game_ctx),
-            player_squad: PlayerSquad::new(map_spec, app_ctx, game_ctx),
-            enemies: Enemies::new(map_spec, app_ctx, game_ctx),
+            map,
+            player_squad,
+            enemies: enemies,
             main_menu: MainMenu::None,
         }
     }

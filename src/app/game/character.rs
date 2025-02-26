@@ -8,6 +8,7 @@ use crate::app::game::character::character_view::CharacterView;
 use crate::app::game::game_context::GameContext;
 use core::ops::Mul;
 use micromath::vector::Vector;
+use crate::app::common::math_ex::VectorEx;
 
 pub mod attack_kind;
 mod character_animations;
@@ -85,8 +86,7 @@ impl Character {
                 let direction = target - current;
                 let magnitude = direction.magnitude();
                 let steering = if magnitude > delta {
-                    let normalized = direction.mul(1.0 / magnitude);
-                    normalized.mul(delta)
+                    direction.normalized().mul(delta)
                 } else {
                     self.complete_task();
                     direction
