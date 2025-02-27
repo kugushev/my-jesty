@@ -1,5 +1,3 @@
-use crate::app::game::game_context::GameContext;
-
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub struct HeroID(&'static str);
 

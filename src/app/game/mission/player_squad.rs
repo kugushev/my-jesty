@@ -1,15 +1,12 @@
-mod hero;
-pub mod hero_id;
+pub mod hero;
 
 use crate::app::app_context::AppContext;
-use crate::app::common::map_spec::MapSpec;
-use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::player_squad::hero::Hero;
-use crate::app::game::mission::player_squad::hero_id::HeroID;
+use hero::hero_id::HeroID;
 use alloc::vec;
 use alloc::vec::Vec;
 use crate::app::game::mission::map::Map;
@@ -41,6 +38,8 @@ impl PlayerSquad {
 
         Self { heroes }
     }
+
+    pub fn heroes_mut(&mut self) -> &mut [Hero] { self.heroes.as_mut_slice() }
 
     pub(super) fn update(
         &mut self,

@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::math_ex::VectorEx;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
@@ -8,9 +9,8 @@ use crate::app::game::character::character_view::CharacterView;
 use crate::app::game::game_context::GameContext;
 use core::ops::Mul;
 use micromath::vector::Vector;
-use crate::app::common::math_ex::VectorEx;
 
-pub mod attack_kind;
+pub mod character_aggregator;
 mod character_animations;
 pub mod character_animations_registry;
 mod character_animator;
@@ -43,7 +43,11 @@ impl Character {
         }
     }
 
-    pub fn state(&mut self) -> &mut CharacterState {
+    pub fn state(&self) -> &CharacterState {
+        &self.state
+    }
+
+    pub fn state_mut(&mut self) -> &mut CharacterState {
         &mut self.state
     }
 

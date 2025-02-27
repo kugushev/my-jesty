@@ -1,8 +1,6 @@
-use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
-use crate::app::common::v_screen::{MAP_PADDING, SCREEN_HEIGHT, SCREEN_WIDTH};
-use crate::app::game::mission::player_squad::hero_id::HeroID;
+use crate::app::common::v_screen::SCREEN_HEIGHT;
 use crate::utils::SimpleRand;
 
 #[derive(Copy, Clone, Debug)]

@@ -10,7 +10,7 @@ use pd::sprite::Sprite;
 use CharacterAnimationDirection::{Down, Left, Right, Up};
 use CharacterAnimationKind::{Attack, Die, Hurt, Idle, Run, Walk};
 use AttackKind::{Spell, Stab, Swing};
-use crate::app::game::character::attack_kind::AttackKind;
+use crate::app::game::attack::attack_kind::AttackKind;
 
 pub(super) struct CharacterAnimator {
     frame_counter: c_int,

@@ -4,7 +4,7 @@ use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
 use crate::app::common::FloatEqEpsilon;
-use crate::app::game::character::attack_kind::AttackKind;
+use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::character::character_animations::CharacterAnimationDirection;
 use crate::app::game::character::character_animator::CharacterAnimator;
 use crate::app::game::character::character_class::CharacterClass;

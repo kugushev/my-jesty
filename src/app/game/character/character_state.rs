@@ -1,6 +1,6 @@
+use crate::app::game::attack::attack_kind::AttackKind;
+use crate::app::game::attack::damage::Damage;
 use crate::app::game::character::character_class::CharacterClass;
-use crate::app::game::character::character_task::CharacterTask;
-use crate::app::game::damage::Damage;
 use crate::utils::SimpleRand;
 
 pub struct CharacterState {
@@ -43,9 +43,12 @@ impl CharacterState {
         }
     }
 
-    pub(crate) fn get_damage(&self, random: &mut SimpleRand) -> Damage {
+    pub fn get_damage(&self, kind: AttackKind) -> Damage {
+        Damage::new(kind, 1)
+    }
+
+    pub fn next_attack_kind(&self, random: &mut SimpleRand) -> AttackKind {
         let attacks = self.class.attacks();
-        let kind = random.next_item(&attacks).expect("No attack kind 0_o");
-        Damage::new(*kind, 1)
+        *random.next_item(&attacks).expect("No attack kind 0_o")
     }
 }
