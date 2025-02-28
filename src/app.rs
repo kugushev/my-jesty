@@ -1,8 +1,8 @@
 pub mod app_context;
 pub mod app_state;
+mod common;
 pub mod game;
 pub mod home;
-mod common;
 
 use crate::app::app_context::AppContext;
 use crate::app::app_state::{AppState, AppStateIntent};
@@ -10,6 +10,7 @@ use core::ffi::c_float;
 use pd::display::Display;
 use pd::graphics::color::Color;
 use pd::graphics::Graphics;
+use pd::sprite::update_and_draw_sprites;
 use pd::sys::EventLoopCtrl;
 use pd::system::event::SystemEvent;
 use pd::system::prelude::*;
@@ -61,6 +62,8 @@ impl Update for App {
 
         self.state.update(ctx);
 
+        update_and_draw_sprites();
+        
         let next_scene = ctx.after_update();
 
         if let Some(next_scene) = next_scene {

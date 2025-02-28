@@ -1,6 +1,8 @@
 mod buttons_tracker;
+mod deferred_gfx_tasks;
 
 use crate::app::app_context::buttons_tracker::ButtonsTracker;
+use crate::app::app_context::deferred_gfx_tasks::DeferredGfxTasks;
 use crate::app::app_state::AppStateIntent;
 use crate::app::common::sprites_cache::SpritesCache;
 use crate::utils::SimpleRand;
@@ -12,6 +14,7 @@ pub struct AppContext {
     buttons_tracker: ButtonsTracker,
     random: SimpleRand,
     sprites_cache: SpritesCache,
+    deferred_gfx_tasks: DeferredGfxTasks,
 }
 
 impl AppContext {
@@ -40,6 +43,10 @@ impl AppContext {
         &mut self.sprites_cache
     }
 
+    pub fn gfx(&mut self) -> &mut DeferredGfxTasks {
+        &mut self.deferred_gfx_tasks
+    }
+
     pub(super) fn new() -> Self {
         Self {
             delta_time: 0.0,
@@ -47,6 +54,7 @@ impl AppContext {
             buttons_tracker: Default::default(),
             random: SimpleRand::new(System::Cached().current_time_ms() as i32),
             sprites_cache: Default::default(),
+            deferred_gfx_tasks: Default::default(),
         }
     }
 
@@ -61,6 +69,8 @@ impl AppContext {
     }
 
     pub(super) fn after_update(&mut self) -> Option<AppStateIntent> {
+        self.deferred_gfx_tasks.process_deferred();
+
         self.next_scene
     }
 }

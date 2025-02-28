@@ -10,6 +10,7 @@ pub struct VScreen {
 pub const MAP_PADDING: i32 = 10;
 pub const MAP_PADDING_F32: f32 = 10.0;
 pub const SCREEN_WIDTH: f32 = 400.0;
+pub const SCREEN_WIDTH_I32: i32 = 400;
 pub const SCREEN_HEIGHT: f32 = 240.0;
 const SCREEN_HEIGHT_FOR_CLIPPING: f32 = SCREEN_HEIGHT + 64.0;
 
@@ -21,7 +22,7 @@ impl VScreen {
         }
     }
 
-    pub(super) fn map_y(&self, v_y: f32) -> Option<c_float> {
+    pub fn map_y(&self, v_y: f32) -> Option<c_float> {
         let end = self.map_spec.end();
         let s0 = (end - self.view_offset) % end;
         let s1 = (s0 + SCREEN_HEIGHT_FOR_CLIPPING) % end;

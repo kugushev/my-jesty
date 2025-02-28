@@ -10,6 +10,7 @@ use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::player_squad::hero::hero_ai::{Decision, HeroAI};
+use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
 use core::ops::Mul;
 use hero_id::HeroID;
@@ -67,6 +68,30 @@ impl Hero {
         }
 
         self.character.update(v_screen, app_ctx, game_ctx);
+
+        self.draw_mood(v_screen, app_ctx);
+    }
+
+    fn draw_mood(&mut self, v_screen: &VScreen, app_ctx: &mut AppContext) {
+        let state = self.character.state();
+        let hp_left = state.hp() as f32 / state.max_hp() as f32;
+        let mood = match hp_left {
+            0.8.. => "😎",
+            0.5..0.8 => "😃",
+            0.3..0.5 => "😬",
+            ..0.3 => "👎",
+            _ => "😺",
+        };
+
+        let mut text_position = self.character.position();
+        text_position.change(text_position.x(), text_position.y());
+        let s_y = v_screen.map_y(text_position.y() - 64.0);
+        if let Some(screen_y) = s_y {
+            app_ctx.gfx().defer(move |gfx| {
+                gfx.draw_text(mood, text_position.x() as i32 - 10, screen_y as i32)
+                    .fine();
+            });
+        }
     }
 }
 

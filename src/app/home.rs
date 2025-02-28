@@ -1,7 +1,9 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
+use crate::app::common::v_screen::{SCREEN_WIDTH, SCREEN_WIDTH_I32};
 use crate::utils::ThatIsFine;
 use alloc::format;
+use alloc::rc::Rc;
 use alloc::string::String;
 use pd::controls::buttons::PDButtonsExt;
 use pd::display;
@@ -9,12 +11,10 @@ use pd::display::Display;
 use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
-use pd::graphics::{
-    bitmap, BitmapFlip, BitmapFlipExt, Graphics,
-};
+use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt, Graphics};
 
 pub struct Home {
-    background: Bitmap<bitmap::api::Cache>,
+    background: Rc<Bitmap<bitmap::api::Cache>>,
     display: Display<display::api::Cache>,
     selected_button: i8,
 }
@@ -29,7 +29,7 @@ impl Home {
             .expect("Missing home.png");
 
         Self {
-            background: home_bitmap,
+            background: Rc::new(home_bitmap),
             display,
             selected_button: 0,
         }
@@ -37,7 +37,7 @@ impl Home {
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext) {
         self.handle_input(app_ctx);
-        self.draw();
+        self.draw(app_ctx);
     }
 
     fn handle_input(&mut self, app_ctx: &mut AppContext) {
@@ -58,42 +58,47 @@ impl Home {
         }
     }
 
-    fn draw(&mut self) {
-        let gfx = Graphics::Cached();
-        gfx.clear(Color::WHITE);
-        
-        gfx.draw(&self.background, 0, 0, BitmapFlip::Unflipped);
+    fn draw(&mut self, app_ctx: &mut AppContext) {
+        let background = Rc::downgrade(&self.background);
+        let selected_button = self.selected_button;
+        app_ctx.gfx().defer(move |gfx| {
+            gfx.clear(Color::WHITE);
 
-        for i in 0..BUTTONS_COUNT {
-            const STEP: i32 = 30;
-            self.draw_button(
-                &gfx,
-                STEP + (STEP * (i as i32)),
-                format!("New Game {}", i + 1),
-                i == self.selected_button,
-            );
-        }
+            if let Some(background) = background.upgrade() {
+                gfx.draw(background.as_ref(), 0, 0, BitmapFlip::Unflipped);
+            }
+
+            for i in 0..BUTTONS_COUNT {
+                const STEP: i32 = 30;
+                draw_button(
+                    gfx,
+                    STEP + (STEP * (i as i32)),
+                    format!("New Game {}", i + 1),
+                    i == selected_button,
+                );
+            }
+        });
+    }
+}
+
+fn draw_button(gfx: &Graphics<Cache>, start_y: i32, text: String, is_selected: bool) {
+    let button_width = 100;
+    let button_height = 20;
+    let padding = 10;
+    let margin_x = 5;
+    let margin_y = 2;
+    let start_x = SCREEN_WIDTH_I32 - button_width - padding;
+
+    if is_selected {
+        gfx.draw_rect(
+            start_x,
+            start_y,
+            button_width,
+            button_height,
+            Color::BLACK.into(),
+        );
     }
 
-    fn draw_button(&self, gfx: &Graphics<Cache>, start_y: i32, text: String, is_selected: bool) {
-        let button_width = 100;
-        let button_height = 20;
-        let padding = 10;
-        let margin_x = 5;
-        let margin_y = 2;
-        let start_x = self.display.width() - button_width - padding;
-
-        if is_selected {
-            gfx.draw_rect(
-                start_x,
-                start_y,
-                button_width,
-                button_height,
-                Color::BLACK.into(),
-            );
-        }
-
-        gfx.draw_text(text, start_x + margin_x, start_y + margin_y)
-            .fine();
-    }
+    gfx.draw_text(text, start_x + margin_x, start_y + margin_y)
+        .fine();
 }

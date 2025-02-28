@@ -4,8 +4,8 @@ mod foliages;
 mod main_menu;
 mod map;
 pub mod mission_context;
-mod player_squad;
 mod npc;
+mod player_squad;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
@@ -17,6 +17,10 @@ use crate::app::game::mission::main_menu::MainMenu;
 use crate::app::game::mission::map::Map;
 use crate::app::game::mission::mission_context::MissionContext;
 use crate::app::game::mission::player_squad::PlayerSquad;
+use crate::utils::ThatIsFine;
+use alloc::boxed::Box;
+use alloc::format;
+use pd::graphics::Graphics;
 use pd::sprite::update_and_draw_sprites;
 
 pub struct Mission {
@@ -57,8 +61,6 @@ impl Mission {
                 .update(&self.v_screen, &mut self.enemies, app_ctx, game_ctx);
             self.enemies
                 .update(&self.v_screen, &mut self.player_squad, app_ctx, game_ctx);
-
-            update_and_draw_sprites();
 
             self.player_cursor.update(
                 &self.player_squad,
