@@ -42,7 +42,7 @@ impl HeroAI {
         match me.task() {
             CharacterTask::None => HeroAI::while_idle(me, others, v_screen, app_ctx),
             CharacterTask::MoveTo { .. } => HeroAI::while_move(me, &others, enemies, app_ctx),
-            CharacterTask::Attack { .. } => Decision::Nothing,
+            CharacterTask::Attack { .. } => Self::while_attack(me, v_screen, app_ctx),
         }
     }
 
@@ -71,12 +71,7 @@ impl HeroAI {
         }
 
         // random walk
-        let random_point = v_screen.map_spec().get_random_position(app_ctx.random());
-        let target = step_to(my_point, random_point.vec(), v_screen.map_spec());
-        Decision::Move {
-            target,
-            running: false,
-        }
+        random_walk(v_screen, app_ctx, my_point)
     }
 
     fn while_move<'lt_enemies>(
@@ -85,13 +80,22 @@ impl HeroAI {
         enemies: &'lt_enemies mut Enemies,
         app_ctx: &mut AppContext,
     ) -> Decision<'lt_enemies> {
-        let my_position = me.position().vec();
+        let my_point = me.position().vec();
 
         for enemy in enemies.enemies() {
-            const AGGRO_DISTANCE: f32 = 100.0;
+            const REACT_DISTANCE: f32 = 100.0;
             let enemy_position = enemy.character().position();
-            let distance = enemy_position.vec().distance(my_position);
-            if distance < AGGRO_DISTANCE {
+            let distance = enemy_position.vec().distance(my_point);
+
+            let target = if is_healthy(me) {
+                enemy_position
+            } else {
+                let to_me = my_point - enemy_position.vec();
+                let flee_point = my_point + to_me;
+                Position::new(flee_point.x, flee_point.y, *enemy_position.map_spec())
+            };
+
+            if distance < REACT_DISTANCE {
                 return if distance <= MELEE_DISTANCE {
                     Decision::Attack {
                         kind: me.state().next_attack_kind(app_ctx.random()),
@@ -99,7 +103,7 @@ impl HeroAI {
                     }
                 } else {
                     Decision::Move {
-                        target: enemy_position,
+                        target,
                         running: true,
                     }
                 };
@@ -107,8 +111,37 @@ impl HeroAI {
         }
 
         Decision::Nothing
+    }
 
-        // todo: add "is my crush in vicinity" check
+    fn while_attack<'lt_enemies>(
+        me: &Character,
+        v_screen: &VScreen,
+        app_ctx: &mut AppContext,
+    ) -> Decision<'lt_enemies> {
+        if is_healthy(me) {
+            Decision::Nothing
+        } else {
+            random_walk(v_screen, app_ctx, me.position().vec())
+        }
+    }
+}
+
+fn is_healthy(me: &Character) -> bool {
+    let state = me.state();
+    let hp_left = state.hp() as f32 / state.max_hp() as f32;
+    hp_left > 0.3
+}
+
+fn random_walk<'lt_enemies>(
+    v_screen: &VScreen,
+    app_ctx: &mut AppContext,
+    my_point: F32x2,
+) -> Decision<'lt_enemies> {
+    let random_point = v_screen.map_spec().get_random_position(app_ctx.random());
+    let target = step_to(my_point, random_point.vec(), v_screen.map_spec());
+    Decision::Move {
+        target,
+        running: false,
     }
 }
 
