@@ -7,8 +7,8 @@ use crate::utils::SimpleRand;
 
 pub struct CharacterState {
     class: CharacterClass,
-    hp: i32,
-    max_hp: i32,
+    hp: f32,
+    max_hp: f32,
     dead_counter: Option<f32>,
     attack_cooldown: f32,
 }
@@ -16,9 +16,9 @@ pub struct CharacterState {
 impl CharacterState {
     pub fn new(class: CharacterClass) -> Self {
         let hitpoints = match class {
-            CharacterClass::Rogue => 10,
-            CharacterClass::Warrior => 20,
-            CharacterClass::Orc => 5,
+            CharacterClass::Rogue => 50.0,
+            CharacterClass::Warrior => 50.0,
+            CharacterClass::Orc => 5.0,
         };
         Self {
             class,
@@ -38,11 +38,11 @@ impl CharacterState {
     }
 
     pub fn hp(&self) -> i32 {
-        self.hp
+        self.hp as i32
     }
 
     pub fn max_hp(&self) -> i32 {
-        self.max_hp
+        self.max_hp as i32
     }
 
     pub fn is_dying(&self) -> bool {
@@ -57,9 +57,26 @@ impl CharacterState {
         }
     }
 
+    pub fn resurrect(&mut self, app_ctx: &mut AppContext) {
+        if self.dead_counter.is_none() {
+            return;
+        }
+
+        const RESURRECTION_SECONDS: f32 = 5.0;
+
+        let hp_increment = (self.max_hp / RESURRECTION_SECONDS) * app_ctx.delta_time();
+        self.hp += hp_increment;
+        println!("Resurrect {}+{} / {}", self.hp, hp_increment, self.max_hp);
+
+        if self.hp >= self.max_hp {
+            self.hp = self.max_hp;
+            self.dead_counter = None;
+        }
+    }
+
     pub fn apply_damage(&mut self, damage: Damage) {
         self.hp -= damage.amount();
-        if self.hp <= 0 {
+        if self.hp <= 0.0 {
             const DYING_TIME: f32 = 2.0;
             self.dead_counter = Some(DYING_TIME);
         }
@@ -69,7 +86,7 @@ impl CharacterState {
         if !self.is_dying() && self.attack_cooldown <= 0.0 {
             const ATTACK_COOLDOWN: f32 = 1.0;
             self.attack_cooldown = ATTACK_COOLDOWN;
-            Some(Damage::new(kind, 1))
+            Some(Damage::new(kind, 1.0))
         } else {
             None
         }

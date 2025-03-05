@@ -9,6 +9,7 @@ use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::{Character, MELEE_DISTANCE};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::player_squad::hero::hero_mood::HeroMood;
 use crate::app::game::mission::player_squad::hero::Hero;
 use alloc::vec::Vec;
 use core::ops::Mul;
@@ -26,6 +27,7 @@ pub(super) enum Decision<'lt_target> {
     Move {
         target: Position,
         running: bool,
+        mood: HeroMood,
     },
 }
 
@@ -35,7 +37,7 @@ impl HeroAI {
     pub(super) fn think<'lt_enemies>(
         &mut self,
         me: &Character,
-        others: Vec<&Hero>,
+        others: &Vec<&Hero>,
         v_screen: &VScreen,
         enemies: &'lt_enemies mut Enemies,
         app_ctx: &mut AppContext,
@@ -54,17 +56,26 @@ impl HeroAI {
 
     fn while_idle<'lt_enemies>(
         me: &Character,
-        others: Vec<&Hero>,
+        others: &Vec<&Hero>,
         v_screen: &VScreen,
         app_ctx: &mut AppContext,
     ) -> Decision<'lt_enemies> {
-        let another = app_ctx.random().next_item(&others);
+        let another = app_ctx.random().next_item(others);
 
         let my_point = me.position().vec();
 
         if let Some(another) = another {
             // let's make all "friends"
-            let friend_point = another.character.position().vec();
+            let friend_position = another.character.position();
+            let friend_point = friend_position.vec();
+
+            if another.character.state().is_dead() {
+                return Decision::Move {
+                    target: friend_position,
+                    running: true,
+                    mood: HeroMood::Love,
+                };
+            }
 
             const FRIENDSHIP_AREA: f32 = 300.0;
             if my_point.distance(friend_point) > FRIENDSHIP_AREA {
@@ -72,6 +83,7 @@ impl HeroAI {
                 return Decision::Move {
                     target,
                     running: false,
+                    mood: HeroMood::Love,
                 };
             }
         }
@@ -98,12 +110,15 @@ impl HeroAI {
             let enemy_position = enemy.character().position();
             let distance = enemy_position.vec().distance(my_point);
 
-            let target = if is_healthy(me) {
-                enemy_position
+            let (target, mood) = if is_healthy(me) {
+                (enemy_position, HeroMood::Normal)
             } else {
                 let to_me = my_point - enemy_position.vec();
                 let flee_point = my_point + to_me;
-                Position::new(flee_point.x, flee_point.y, *enemy_position.map_spec())
+                (
+                    Position::new(flee_point.x, flee_point.y, *enemy_position.map_spec()),
+                    HeroMood::Oops,
+                )
             };
 
             if distance < REACT_DISTANCE {
@@ -116,6 +131,7 @@ impl HeroAI {
                     Decision::Move {
                         target,
                         running: true,
+                        mood,
                     }
                 };
             }
@@ -147,13 +163,18 @@ fn random_walk<'lt_enemies>(
     v_screen: &VScreen,
     app_ctx: &mut AppContext,
     my_point: F32x2,
-    running: bool,
+    flee: bool,
 ) -> Decision<'lt_enemies> {
     let random_point = v_screen.map_spec().get_random_position(app_ctx.random());
     let target = step_to(my_point, random_point.vec(), v_screen.map_spec());
     Decision::Move {
         target,
-        running: running,
+        running: flee,
+        mood: if flee {
+            HeroMood::Oops
+        } else {
+            HeroMood::Normal
+        },
     }
 }
 

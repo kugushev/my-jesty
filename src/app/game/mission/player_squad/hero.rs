@@ -10,6 +10,7 @@ use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::player_squad::hero::hero_ai::{Decision, HeroAI};
+use crate::app::game::mission::player_squad::hero::hero_mood::HeroMood;
 use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
 use core::ops::Mul;
@@ -18,12 +19,16 @@ use micromath::vector::Vector;
 
 mod hero_ai;
 pub mod hero_id;
+mod hero_mood;
 
 pub struct Hero {
     id: HeroID,
     character: Character,
     ai: HeroAI,
+    mood: HeroMood,
 }
+
+const HEAL_DISTANCE: f32 = 10.0;
 
 impl Hero {
     pub(super) fn new(id: HeroID, class: CharacterClass, start_position: Position) -> Self {
@@ -32,6 +37,7 @@ impl Hero {
             id,
             character,
             ai: Default::default(),
+            mood: HeroMood::Normal,
         }
     }
 
@@ -51,47 +57,70 @@ impl Hero {
 
         let decision = self.ai.think(
             &mut self.character,
-            others,
+            &others,
             v_screen,
             enemies,
             app_ctx,
             game_ctx,
         );
 
-        match decision {
-            Decision::Nothing => {}
+        self.mood = match decision {
+            Decision::Nothing => self.mood,
             Decision::Attack { target, kind, .. } => {
                 attack(self, target, kind);
+                HeroMood::Normal
             }
-            Decision::Move { target, running } => {
+            Decision::Move {
+                target,
+                running,
+                mood,
+            } => {
                 self.character
                     .set_task(CharacterTask::MoveTo { target, running });
+                mood
             }
-        }
+        };
 
+        self.handle_dead_status(app_ctx, others);
         self.character.update(v_screen, app_ctx, game_ctx);
-
         self.draw_mood(v_screen, app_ctx);
     }
 
+    fn handle_dead_status(
+        &mut self,
+        app_ctx: &mut AppContext,
+        others: Vec<&Hero>,
+    ) {
+        if self.character.state().is_dead() {
+            self.mood = HeroMood::Bad;
+            let my_point = self.character.position().vec();
+            for other in others {
+                if other.character.position().vec().distance(my_point) <= HEAL_DISTANCE {
+                    self.character.state_mut().resurrect(app_ctx);
+                    self.mood = HeroMood::Better;
+                }
+            }
+        }
+    }
+
     fn draw_mood(&mut self, v_screen: &VScreen, app_ctx: &mut AppContext) {
-        let state = self.character.state();
-        let hp_left = state.hp() as f32 / state.max_hp() as f32;
-        let mood = match hp_left {
-            0.8.. => "😎",
-            0.5..0.8 => "😃",
-            0.3..0.5 => "😬",
-            ..0.3 => "👎",
-            _ => "😺",
-        };
+        if matches!(self.mood, HeroMood::Normal) {
+            return;
+        }
 
         let mut text_position = self.character.position();
         text_position.change(text_position.x(), text_position.y());
+
         let s_y = v_screen.map_y(text_position.y() - 64.0);
         if let Some(screen_y) = s_y {
+            let mood = self.mood;
             app_ctx.gfx().defer(move |gfx| {
-                gfx.draw_text(mood, text_position.x() as i32 - 10, screen_y as i32)
-                    .fine();
+                gfx.draw_text(
+                    mood.as_emoji(),
+                    text_position.x() as i32 - 10,
+                    screen_y as i32,
+                )
+                .fine();
             });
         }
     }
