@@ -18,7 +18,7 @@ pub struct Enemies {
 }
 
 impl Enemies {
-    pub fn new(map: &Map, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Enemies {
+    pub fn new(map: &Map, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) -> Enemies {
         const COUNT_PER_ZONE: i32 = 4;
 
         let mut enemies = vec![];

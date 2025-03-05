@@ -11,6 +11,7 @@ use crate::app::game::mission::npc::NpcBound;
 use crate::app::game::mission::player_squad::PlayerSquad;
 use micromath::vector::Vector;
 
+#[derive(Default)]
 pub(super) struct EnemyAI;
 
 pub(super) enum Decision<'a> {
@@ -26,6 +27,8 @@ pub(super) enum Decision<'a> {
 }
 
 impl EnemyAI {
+    pub(super) fn update(&mut self, _app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {}
+
     pub(super) fn think<'a>(
         &mut self,
         bound: NpcBound,
@@ -35,6 +38,10 @@ impl EnemyAI {
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) -> Decision<'a> {
+        if me.state().is_dying() {
+            return Decision::Nothing;
+        }
+
         match bound {
             NpcBound::Zone(zone) => self.update_in_zone(me, zone, player_squad, app_ctx),
             NpcBound::Position(_) => {
@@ -61,13 +68,21 @@ impl EnemyAI {
     fn handle_aggro<'a>(
         &mut self,
         me: &Character,
-        _zone: Zone,
+        zone: Zone,
         player_squad: &'a mut PlayerSquad,
         app_ctx: &mut AppContext,
     ) -> Decision<'a> {
         let my_point = me.position().vec();
         for hero in player_squad.heroes_mut() {
+            if hero.character().state().is_dying() {
+                continue;
+            }
+
             let hero_position = hero.character().position();
+            if !zone.is_in_zone(hero_position) {
+                continue;
+            }
+
             let hero_point = hero_position.vec();
             const AGGRO_DISTANCE: f32 = 100.0;
             let distance = my_point.distance(hero_point);

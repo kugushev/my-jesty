@@ -30,6 +30,8 @@ pub(super) enum Decision<'lt_target> {
 }
 
 impl HeroAI {
+    pub(super) fn update(&mut self, _app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {}
+
     pub(super) fn think<'lt_enemies>(
         &mut self,
         me: &Character,
@@ -39,9 +41,13 @@ impl HeroAI {
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) -> Decision<'lt_enemies> {
+        if me.state().is_dying() {
+            return Decision::Nothing;
+        }
+
         match me.task() {
             CharacterTask::None => HeroAI::while_idle(me, others, v_screen, app_ctx),
-            CharacterTask::MoveTo { .. } => HeroAI::while_move(me, &others, enemies, app_ctx),
+            CharacterTask::MoveTo { .. } => self.while_move(me, &others, enemies, app_ctx),
             CharacterTask::Attack { .. } => Self::while_attack(me, v_screen, app_ctx),
         }
     }
@@ -71,10 +77,11 @@ impl HeroAI {
         }
 
         // random walk
-        random_walk(v_screen, app_ctx, my_point)
+        random_walk(v_screen, app_ctx, my_point, false)
     }
 
     fn while_move<'lt_enemies>(
+        &mut self,
         me: &Character,
         _others: &Vec<&Hero>,
         enemies: &'lt_enemies mut Enemies,
@@ -83,6 +90,10 @@ impl HeroAI {
         let my_point = me.position().vec();
 
         for enemy in enemies.enemies() {
+            if enemy.character().state().is_dying() {
+                continue;
+            }
+
             const REACT_DISTANCE: f32 = 100.0;
             let enemy_position = enemy.character().position();
             let distance = enemy_position.vec().distance(my_point);
@@ -121,7 +132,7 @@ impl HeroAI {
         if is_healthy(me) {
             Decision::Nothing
         } else {
-            random_walk(v_screen, app_ctx, me.position().vec())
+            random_walk(v_screen, app_ctx, me.position().vec(), true)
         }
     }
 }
@@ -136,12 +147,13 @@ fn random_walk<'lt_enemies>(
     v_screen: &VScreen,
     app_ctx: &mut AppContext,
     my_point: F32x2,
+    running: bool,
 ) -> Decision<'lt_enemies> {
     let random_point = v_screen.map_spec().get_random_position(app_ctx.random());
     let target = step_to(my_point, random_point.vec(), v_screen.map_spec());
     Decision::Move {
         target,
-        running: false,
+        running: running,
     }
 }
 

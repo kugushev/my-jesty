@@ -5,7 +5,7 @@ use crate::app::game::character::character_aggregator::CharacterAggregator;
 use crate::app::game::character::character_task::CharacterTask;
 
 pub trait Attacker {
-    fn attack(&mut self, target_position: Position, kind: AttackKind) -> Damage;
+    fn attack(&mut self, target_position: Position, kind: AttackKind) -> Option<Damage>;
 }
 
 pub trait Attackable {
@@ -14,13 +14,13 @@ pub trait Attackable {
 }
 
 impl<T: CharacterAggregator> Attacker for T {
-    fn attack(&mut self, target_position: Position, kind: AttackKind) -> Damage {
-        let damage = self.character().state().get_damage(kind);
+    fn attack(&mut self, target_position: Position, kind: AttackKind) -> Option<Damage> {
+        let damage = self.character_mut().state_mut().issue_attack(kind)?;
 
         let attack_task = CharacterTask::attack(damage.kind(), target_position);
         self.character_mut().set_task(attack_task);
 
-        damage
+        Some(damage)
     }
 }
 

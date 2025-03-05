@@ -47,6 +47,8 @@ impl Hero {
         game_ctx: &mut GameContext,
         others: Vec<&Hero>,
     ) {
+        self.ai.update(app_ctx, game_ctx);
+
         let decision = self.ai.think(
             &mut self.character,
             others,

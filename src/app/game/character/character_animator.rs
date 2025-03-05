@@ -1,16 +1,16 @@
 use crate::app::app_context::AppContext;
+use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::character::character_animations::{
-    CharacterAnimationDirection, CharacterAnimationKind, CharacterAnimationsSpritesheets
+    CharacterAnimationDirection, CharacterAnimationKind, CharacterAnimationsSpritesheets,
 };
 use crate::app::game::character::CHARACTER_SPEED;
 use crate::app::APP_FPS;
 use core::ffi::{c_float, c_int};
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 use pd::sprite::Sprite;
+use AttackKind::{Spell, Stab, Swing};
 use CharacterAnimationDirection::{Down, Left, Right, Up};
 use CharacterAnimationKind::{Attack, Die, Hurt, Idle, Run, Walk};
-use AttackKind::{Spell, Stab, Swing};
-use crate::app::game::attack::attack_kind::AttackKind;
 
 pub(super) struct CharacterAnimator {
     frame_counter: c_int,
@@ -34,6 +34,11 @@ impl CharacterAnimator {
     pub(super) fn update(&mut self) {
         self.frame_counter += 1;
         if self.frame_counter >= APP_FPS {
+            if matches!(self.current_kind, Die) {
+                self.frame_counter = APP_FPS - 1;
+                return;
+            }
+
             self.frame_counter = 0;
 
             if self.current_kind.is_one_shot() {
@@ -68,6 +73,10 @@ impl CharacterAnimator {
             Idle
         };
         self.change_kind(kind);
+    }
+
+    pub(crate) fn request_death(&mut self) {
+        self.change_kind(Die);
     }
 
     pub(crate) fn request_attack(&mut self, kind: AttackKind) {

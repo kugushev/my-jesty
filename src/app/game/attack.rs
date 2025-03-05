@@ -13,7 +13,10 @@ pub fn attack(
     let target_position = to.position();
     let damage = from.attack(target_position, kind);
 
-    to.suffer(damage);
-
-    Some(damage.kind())
+    if let Some(damage) = damage {
+        to.suffer(damage);
+        Some(damage.kind())
+    } else {
+        None
+    }
 }

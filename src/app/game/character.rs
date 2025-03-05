@@ -2,6 +2,7 @@ use crate::app::app_context::AppContext;
 use crate::app::common::math_ex::VectorEx;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
+use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_state::CharacterState;
 use crate::app::game::character::character_task::CharacterTask;
@@ -74,7 +75,27 @@ impl Character {
         game_ctx: &mut GameContext,
     ) {
         let mut attacking = None;
+        if !self.state.is_dying() {
+            self.handle_tasks(app_ctx, &mut attacking);
+        }
 
+        self.state.update(app_ctx, game_ctx);
+
+        self.view.update(
+            &mut self.state,
+            self.position,
+            attacking,
+            v_screen,
+            app_ctx,
+            game_ctx,
+        )
+    }
+
+    fn handle_tasks(
+        &mut self,
+        app_ctx: &mut AppContext,
+        attacking: &mut Option<(AttackKind, Position)>,
+    ) {
         match &mut self.current_task {
             CharacterTask::None => {}
             CharacterTask::MoveTo { target, running } => {
@@ -110,20 +131,11 @@ impl Character {
                         self.complete_task();
                     }
                 } else {
-                    attacking = Some((*kind, *target));
+                    *attacking = Some((*kind, *target));
                     *cooldown = Some(ATTACK_COOLDOWN)
                 }
             }
         }
-
-        self.view.update(
-            &mut self.state,
-            self.position,
-            attacking,
-            v_screen,
-            app_ctx,
-            game_ctx,
-        )
     }
 
     fn complete_task(&mut self) {

@@ -26,7 +26,7 @@ impl Enemy {
         Self {
             character,
             bound,
-            ai: EnemyAI,
+            ai: Default::default(),
         }
     }
 
@@ -41,6 +41,8 @@ impl Enemy {
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
+        self.ai.update(app_ctx, game_ctx);
+
         let decision = self.ai.think(
             self.bound,
             &self.character,

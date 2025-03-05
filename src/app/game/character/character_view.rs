@@ -8,11 +8,11 @@ use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::character::character_animations::CharacterAnimationDirection;
 use crate::app::game::character::character_animator::CharacterAnimator;
 use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::character::character_state::CharacterState;
 use crate::app::game::character::character_view::character_hp_bar::CharacterHpBar;
 use crate::app::game::game_context::GameContext;
 use core::ffi::c_float;
 use micromath::F32Ext;
-use crate::app::game::character::character_state::CharacterState;
 
 mod character_hp_bar;
 pub mod character_view_registry;
@@ -44,6 +44,10 @@ impl CharacterView {
         game_ctx: &mut GameContext,
     ) {
         let current_position = self.sprite.position();
+
+        if state.is_dying() {
+            self.animator.request_death()
+        }
 
         let distance = if !current_position.x().eq_eps(new_position.x())
             || !current_position.y().eq_eps(new_position.y())
