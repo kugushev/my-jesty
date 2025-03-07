@@ -68,6 +68,8 @@ impl CharacterAnimationsSpritesheets {
             CharacterClass::Rogue => "rogue",
             CharacterClass::Warrior => "warrior",
             CharacterClass::Orc => "orc",
+            CharacterClass::Mage => "mage",
+            CharacterClass::Militia => "militia",
         };
 
         create(prefix)

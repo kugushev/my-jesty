@@ -8,13 +8,16 @@ use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::{Character, MELEE_DISTANCE};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::player_squad::hero::hero_id::HeroID;
 use crate::app::game::mission::player_squad::hero::hero_mood::HeroMood;
 use crate::app::game::mission::player_squad::hero::Hero;
 use alloc::vec::Vec;
 use core::ops::Mul;
 
 #[derive(Default)]
-pub(super) struct HeroAI;
+pub(super) struct HeroAI {
+    crush: Option<Option<HeroID>>,
+}
 
 pub(super) enum Decision<'lt_target> {
     Nothing,
@@ -45,13 +48,14 @@ impl HeroAI {
         }
 
         match me.task() {
-            CharacterTask::None => HeroAI::while_idle(me, others, enemies, app_ctx),
+            CharacterTask::None => self.while_idle(me, others, enemies, app_ctx),
             CharacterTask::MoveTo { .. } => self.while_move(me, &others, enemies, app_ctx),
             CharacterTask::Attack { .. } => Self::while_attack(me, app_ctx),
         }
     }
 
     fn while_idle<'lt_enemies>(
+        &mut self,
         me: &Character,
         others: &Vec<&Hero>,
         enemies: &'lt_enemies mut Enemies,
@@ -63,7 +67,7 @@ impl HeroAI {
             return value;
         }
 
-        if let Some(value) = lfg(others, app_ctx, my_position) {
+        if let Some(value) = self.crush_stalking(others, app_ctx, my_position) {
             return value;
         }
 
@@ -84,7 +88,7 @@ impl HeroAI {
             return value;
         }
 
-        if let Some(value) = lfg(others, app_ctx, my_position) {
+        if let Some(value) = self.crush_stalking(others, app_ctx, my_position) {
             return value;
         }
 
@@ -102,43 +106,63 @@ impl HeroAI {
             random_walk(app_ctx, me.position(), true)
         }
     }
-}
 
-fn is_healthy(me: &Character) -> bool {
-    let state = me.state();
-    let hp_left = state.hp() as f32 / state.max_hp() as f32;
-    hp_left > 0.3
-}
+    fn crush_stalking<'lt_enemies>(
+        &mut self,
+        others: &Vec<&Hero>,
+        app_ctx: &mut AppContext,
+        my_position: Position,
+    ) -> Option<Decision<'lt_enemies>> {
+        let crush = if let Some(crush) = self.crush {
+            crush
+        } else {
+            // init
+            self.init_crush(others, app_ctx)
+        };
 
-fn lfg<'lt_enemies>(
-    others: &Vec<&Hero>,
-    app_ctx: &mut AppContext,
-    my_position: Position,
-) -> Option<Decision<'lt_enemies>> {
-    let another = app_ctx.random().next_item(others);
-    if let Some(another) = another {
-        // let's make all "friends"
-        let friend_position = another.character.position();
+        let crush = crush?;
+        let crush = others.iter().find(|other| other.id == crush)?;
 
-        if another.character.state().is_dead() {
+        let crush_position = crush.character.position();
+
+        if crush.character.state().is_dead() {
             return Some(Decision::Move {
-                target: friend_position,
+                target: crush_position,
                 running: true,
                 mood: HeroMood::Love,
             });
         }
 
-        const FRIENDSHIP_AREA: f32 = 300.0;
-        if my_position.best_distance(friend_position) > FRIENDSHIP_AREA {
-            let target = step_to(my_position, friend_position, 50.0);
+        const FRIENDSHIP_AREA: f32 = 100.0;
+        if my_position.best_distance(crush_position) > FRIENDSHIP_AREA {
+            let target = step_to(my_position, crush_position, 16.0);
             return Some(Decision::Move {
                 target,
                 running: false,
                 mood: HeroMood::Love,
             });
         }
+
+        None
     }
-    None
+
+    fn init_crush(&mut self, others: &Vec<&Hero>, app_ctx: &mut AppContext) -> Option<HeroID> {
+        let is_standalone = app_ctx.random().next_range(0, 2) == 1;
+        let crush = if is_standalone {
+            None
+        } else {
+            let crush = app_ctx.random().next_item(others)?;
+            Some(crush.id)
+        };
+        self.crush = Some(crush);
+        crush
+    }
+}
+
+fn is_healthy(me: &Character) -> bool {
+    let state = me.state();
+    let hp_left = state.hp() as f32 / state.max_hp() as f32;
+    hp_left > 0.3
 }
 
 fn aggro<'lt_enemies>(

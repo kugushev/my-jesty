@@ -18,6 +18,8 @@ impl CharacterState {
         let hitpoints = match class {
             CharacterClass::Rogue => 50.0,
             CharacterClass::Warrior => 50.0,
+            CharacterClass::Mage => 50.0,
+            CharacterClass::Militia => 50.0,
             CharacterClass::Orc => 5.0,
         };
         Self {

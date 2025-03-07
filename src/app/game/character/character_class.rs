@@ -1,5 +1,5 @@
 use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::attack::attack_kind::AttackKind::{Stab, Swing};
+use crate::app::game::attack::attack_kind::AttackKind::{Spell, Stab, Swing};
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -7,6 +7,8 @@ use alloc::vec::Vec;
 pub enum CharacterClass {
     Rogue,
     Warrior,
+    Mage,
+    Militia,
 
     // enemies
     Orc,
@@ -17,6 +19,10 @@ impl CharacterClass {
         match self {
             CharacterClass::Rogue => vec![Stab],
             CharacterClass::Warrior => vec![Stab, Swing],
+            CharacterClass::Mage => vec![Spell],
+            CharacterClass::Militia => vec![Stab],
+
+            // enemies
             CharacterClass::Orc => vec![Swing],
         }
     }

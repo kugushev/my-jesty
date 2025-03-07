@@ -5,6 +5,10 @@ use crate::app::game::character::character_class::CharacterClass;
 pub struct CharacterAnimationsRegistry {
     rogue: Option<CharacterAnimationsSpritesheets>,
     warrior: Option<CharacterAnimationsSpritesheets>,
+    mage: Option<CharacterAnimationsSpritesheets>,
+    militia: Option<CharacterAnimationsSpritesheets>,
+
+    // enemies
     orc: Option<CharacterAnimationsSpritesheets>,
 }
 
@@ -13,6 +17,10 @@ impl CharacterAnimationsRegistry {
         let field = match class {
             CharacterClass::Rogue => &mut self.rogue,
             CharacterClass::Warrior => &mut self.warrior,
+            CharacterClass::Mage => &mut self.mage,
+            CharacterClass::Militia => &mut self.militia,
+
+            // enemies
             CharacterClass::Orc => &mut self.orc,
         };
 

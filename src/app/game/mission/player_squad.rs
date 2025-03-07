@@ -5,24 +5,20 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::map::Map;
 use crate::app::game::mission::player_squad::hero::Hero;
-use hero::hero_id::HeroID;
 use alloc::vec;
 use alloc::vec::Vec;
-use crate::app::game::mission::map::Map;
+use hero::hero_id::HeroID;
 
 pub(super) struct PlayerSquad {
     heroes: Vec<Hero>,
 }
 
 impl PlayerSquad {
-    pub(super) fn new(
-        map: &Map,
-        app_ctx: &mut AppContext,
-        _game_ctx: &mut GameContext,
-    ) -> Self {
+    pub(super) fn new(map: &Map, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) -> Self {
         let mut heroes = vec![];
-        
+
         let zone = map.heroes_zone();
 
         heroes.push(Hero::new(
@@ -35,11 +31,23 @@ impl PlayerSquad {
             CharacterClass::Rogue,
             zone.get_random_position(app_ctx.random()),
         ));
+        heroes.push(Hero::new(
+            HeroID::new("Mage"),
+            CharacterClass::Mage,
+            zone.get_random_position(app_ctx.random()),
+        ));
+        heroes.push(Hero::new(
+            HeroID::new("Militia"),
+            CharacterClass::Militia,
+            zone.get_random_position(app_ctx.random()),
+        ));
 
         Self { heroes }
     }
 
-    pub fn heroes_mut(&mut self) -> &mut [Hero] { self.heroes.as_mut_slice() }
+    pub fn heroes_mut(&mut self) -> &mut [Hero] {
+        self.heroes.as_mut_slice()
+    }
 
     pub(super) fn update(
         &mut self,
