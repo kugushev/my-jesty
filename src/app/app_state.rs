@@ -1,7 +1,8 @@
 use crate::app::app_context::AppContext;
 use crate::app::game::Game;
-use alloc::boxed::Box;
 use crate::app::home::Home;
+use alloc::boxed::Box;
+use pd::sys::ffi::PDSystemEvent;
 
 pub enum AppState {
     Home(Box<Option<Home>>),
@@ -43,6 +44,15 @@ impl AppState {
                     home.update(ctx);
                 }
             }
+        }
+    }
+
+    pub(super) fn on_event(&mut self, event: PDSystemEvent, ctx: &mut AppContext) {
+        match self {
+            AppState::Game(game) => {
+                game.on_event(event, ctx);
+            }
+            AppState::Home(home) => {}
         }
     }
 }

@@ -2,6 +2,7 @@ use crate::app::app_context::AppContext;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::Mission;
 use alloc::boxed::Box;
+use pd::system::prelude::SystemEvent;
 
 pub enum GameState {
     Mission(Box<Option<Mission>>),
@@ -23,6 +24,16 @@ impl GameState {
 
                 if let Some(mission) = mission.as_mut() {
                     mission.update(app_ctx, game_ctx);
+                }
+            }
+        }
+    }
+
+    pub(super) fn on_event(&mut self, event: SystemEvent, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
+        match self {
+            GameState::Mission(mission) => {
+                if let Some(mission) = mission.as_mut() {
+                    mission.on_event(event, app_ctx, game_ctx);
                 }
             }
         }

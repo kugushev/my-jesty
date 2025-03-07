@@ -6,6 +6,7 @@ mod map;
 pub mod mission_context;
 mod npc;
 mod player_squad;
+mod deck;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
@@ -22,6 +23,9 @@ use alloc::boxed::Box;
 use alloc::format;
 use pd::graphics::Graphics;
 use pd::sprite::update_and_draw_sprites;
+use pd::sys::ffi::PDSystemEvent;
+use pd::system::prelude::{SystemEvent, SystemEventExt};
+use crate::app::game::mission::deck::Deck;
 
 pub struct Mission {
     context: MissionContext,
@@ -31,6 +35,7 @@ pub struct Mission {
     player_squad: PlayerSquad,
     enemies: Enemies,
     main_menu: MainMenu,
+    deck: Deck,
 }
 
 impl Mission {
@@ -48,6 +53,18 @@ impl Mission {
             player_squad,
             enemies: enemies,
             main_menu: MainMenu::None,
+            deck: Deck::default(),
+        }
+    }
+
+    pub(super) fn on_event(
+        &mut self,
+        event: SystemEvent,
+        app_ctx: &mut AppContext,
+        game_ctx: &mut GameContext,
+    ) {
+        if matches!(event, SystemEvent::Pause) {
+            self.deck.on_pause(app_ctx, game_ctx);
         }
     }
 
@@ -61,6 +78,7 @@ impl Mission {
                 .update(&self.v_screen, &mut self.enemies, app_ctx, game_ctx);
             self.enemies
                 .update(&self.v_screen, &mut self.player_squad, app_ctx, game_ctx);
+            self.deck.update(app_ctx, game_ctx);
 
             self.player_cursor.update(
                 &self.player_squad,

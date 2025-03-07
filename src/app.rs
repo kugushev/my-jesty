@@ -11,6 +11,7 @@ use pd::display::Display;
 use pd::graphics::color::Color;
 use pd::graphics::Graphics;
 use pd::sprite::update_and_draw_sprites;
+use pd::sys::ffi::PDSystemEvent;
 use pd::sys::EventLoopCtrl;
 use pd::system::event::SystemEvent;
 use pd::system::prelude::*;
@@ -38,8 +39,7 @@ impl App {
                 self.set_update_handler();
                 println!("Game init complete");
             }
-            // TODO: React to other events
-            _ => {}
+            _ => self.on_event(event),
         }
         EventLoopCtrl::Continue
     }
@@ -53,6 +53,11 @@ impl App {
             AppStateIntent::Game => AppState::game(),
         }
     }
+
+    fn on_event(&mut self, event: SystemEvent) {
+        let ctx = &mut self.context;
+        self.state.on_event(event, ctx);
+    }
 }
 
 impl Update for App {
@@ -63,7 +68,7 @@ impl Update for App {
         self.state.update(ctx);
 
         update_and_draw_sprites();
-        
+
         let next_scene = ctx.after_update();
 
         if let Some(next_scene) = next_scene {
