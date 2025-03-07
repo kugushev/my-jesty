@@ -107,8 +107,7 @@ impl Character {
                     };
 
                 let current = self.position.vec();
-                let target = target.vec();
-                let direction = target - current;
+                let direction = self.position.best_direction(*target);
                 let magnitude = direction.magnitude();
                 let steering = if magnitude > delta {
                     direction.normalized().mul(delta)

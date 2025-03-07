@@ -12,6 +12,7 @@ use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::player_squad::hero::hero_ai::{Decision, HeroAI};
 use crate::app::game::mission::player_squad::hero::hero_mood::HeroMood;
 use crate::utils::ThatIsFine;
+use alloc::string::ToString;
 use alloc::vec::Vec;
 use core::ops::Mul;
 use hero_id::HeroID;
@@ -58,7 +59,6 @@ impl Hero {
         let decision = self.ai.think(
             &mut self.character,
             &others,
-            v_screen,
             enemies,
             app_ctx,
             game_ctx,
@@ -86,11 +86,7 @@ impl Hero {
         self.draw_mood(v_screen, app_ctx);
     }
 
-    fn handle_dead_status(
-        &mut self,
-        app_ctx: &mut AppContext,
-        others: Vec<&Hero>,
-    ) {
+    fn handle_dead_status(&mut self, app_ctx: &mut AppContext, others: Vec<&Hero>) {
         if self.character.state().is_dead() {
             self.mood = HeroMood::Bad;
             let my_point = self.character.position().vec();

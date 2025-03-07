@@ -1,8 +1,7 @@
 use crate::app::app_context::AppContext;
-use crate::app::common::map_spec::MapSpec;
 use crate::app::common::math_ex::VectorEx;
 use crate::app::common::position::Position;
-use crate::app::common::v_screen::VScreen;
+use crate::app::common::v_screen::SCREEN_WIDTH;
 use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::attack::attacker::Attackable;
 use crate::app::game::character::character_task::CharacterTask;
@@ -13,7 +12,6 @@ use crate::app::game::mission::player_squad::hero::hero_mood::HeroMood;
 use crate::app::game::mission::player_squad::hero::Hero;
 use alloc::vec::Vec;
 use core::ops::Mul;
-use micromath::vector::{F32x2, Vector};
 
 #[derive(Default)]
 pub(super) struct HeroAI;
@@ -38,7 +36,6 @@ impl HeroAI {
         &mut self,
         me: &Character,
         others: &Vec<&Hero>,
-        v_screen: &VScreen,
         enemies: &'lt_enemies mut Enemies,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
@@ -48,107 +45,61 @@ impl HeroAI {
         }
 
         match me.task() {
-            CharacterTask::None => HeroAI::while_idle(me, others, v_screen, app_ctx),
+            CharacterTask::None => HeroAI::while_idle(me, others, enemies, app_ctx),
             CharacterTask::MoveTo { .. } => self.while_move(me, &others, enemies, app_ctx),
-            CharacterTask::Attack { .. } => Self::while_attack(me, v_screen, app_ctx),
+            CharacterTask::Attack { .. } => Self::while_attack(me, app_ctx),
         }
     }
 
     fn while_idle<'lt_enemies>(
         me: &Character,
         others: &Vec<&Hero>,
-        v_screen: &VScreen,
+        enemies: &'lt_enemies mut Enemies,
         app_ctx: &mut AppContext,
     ) -> Decision<'lt_enemies> {
-        let another = app_ctx.random().next_item(others);
+        let my_position = me.position();
 
-        let my_point = me.position().vec();
+        if let Some(value) = aggro(me, enemies, app_ctx, my_position) {
+            return value;
+        }
 
-        if let Some(another) = another {
-            // let's make all "friends"
-            let friend_position = another.character.position();
-            let friend_point = friend_position.vec();
-
-            if another.character.state().is_dead() {
-                return Decision::Move {
-                    target: friend_position,
-                    running: true,
-                    mood: HeroMood::Love,
-                };
-            }
-
-            const FRIENDSHIP_AREA: f32 = 300.0;
-            if my_point.distance(friend_point) > FRIENDSHIP_AREA {
-                let target = step_to(my_point, friend_point, v_screen.map_spec());
-                return Decision::Move {
-                    target,
-                    running: false,
-                    mood: HeroMood::Love,
-                };
-            }
+        if let Some(value) = lfg(others, app_ctx, my_position) {
+            return value;
         }
 
         // random walk
-        random_walk(v_screen, app_ctx, my_point, false)
+        random_walk(app_ctx, my_position, false)
     }
 
     fn while_move<'lt_enemies>(
         &mut self,
         me: &Character,
-        _others: &Vec<&Hero>,
+        others: &Vec<&Hero>,
         enemies: &'lt_enemies mut Enemies,
         app_ctx: &mut AppContext,
     ) -> Decision<'lt_enemies> {
-        let my_point = me.position().vec();
+        let my_position = me.position();
 
-        for enemy in enemies.enemies() {
-            if enemy.character().state().is_dying() {
-                continue;
-            }
-
-            const REACT_DISTANCE: f32 = 100.0;
-            let enemy_position = enemy.character().position();
-            let distance = enemy_position.vec().distance(my_point);
-
-            let (target, mood) = if is_healthy(me) {
-                (enemy_position, HeroMood::Normal)
-            } else {
-                let to_me = my_point - enemy_position.vec();
-                let flee_point = my_point + to_me;
-                (
-                    Position::new(flee_point.x, flee_point.y, *enemy_position.map_spec()),
-                    HeroMood::Oops,
-                )
-            };
-
-            if distance < REACT_DISTANCE {
-                return if distance <= MELEE_DISTANCE {
-                    Decision::Attack {
-                        kind: me.state().next_attack_kind(app_ctx.random()),
-                        target: enemy,
-                    }
-                } else {
-                    Decision::Move {
-                        target,
-                        running: true,
-                        mood,
-                    }
-                };
-            }
+        if let Some(value) = aggro(me, enemies, app_ctx, my_position) {
+            return value;
         }
 
+        if let Some(value) = lfg(others, app_ctx, my_position) {
+            return value;
+        }
+
+        // don't interrupt the current moving
         Decision::Nothing
     }
 
     fn while_attack<'lt_enemies>(
         me: &Character,
-        v_screen: &VScreen,
         app_ctx: &mut AppContext,
     ) -> Decision<'lt_enemies> {
         if is_healthy(me) {
             Decision::Nothing
         } else {
-            random_walk(v_screen, app_ctx, me.position().vec(), true)
+            random_walk(app_ctx, me.position(), true)
         }
     }
 }
@@ -159,14 +110,90 @@ fn is_healthy(me: &Character) -> bool {
     hp_left > 0.3
 }
 
-fn random_walk<'lt_enemies>(
-    v_screen: &VScreen,
+fn lfg<'lt_enemies>(
+    others: &Vec<&Hero>,
     app_ctx: &mut AppContext,
-    my_point: F32x2,
+    my_position: Position,
+) -> Option<Decision<'lt_enemies>> {
+    let another = app_ctx.random().next_item(others);
+    if let Some(another) = another {
+        // let's make all "friends"
+        let friend_position = another.character.position();
+
+        if another.character.state().is_dead() {
+            return Some(Decision::Move {
+                target: friend_position,
+                running: true,
+                mood: HeroMood::Love,
+            });
+        }
+
+        const FRIENDSHIP_AREA: f32 = 300.0;
+        if my_position.best_distance(friend_position) > FRIENDSHIP_AREA {
+            let target = step_to(my_position, friend_position, 50.0);
+            return Some(Decision::Move {
+                target,
+                running: false,
+                mood: HeroMood::Love,
+            });
+        }
+    }
+    None
+}
+
+fn aggro<'lt_enemies>(
+    me: &Character,
+    enemies: &'lt_enemies mut Enemies,
+    app_ctx: &mut AppContext,
+    my_position: Position,
+) -> Option<Decision<'lt_enemies>> {
+    for enemy in enemies.enemies() {
+        if enemy.character().state().is_dying() {
+            continue;
+        }
+
+        const REACT_DISTANCE: f32 = 100.0;
+        let enemy_position = enemy.character().position();
+        let distance = enemy_position.best_distance(my_position);
+
+        let (target, mood) = if is_healthy(me) {
+            (enemy_position, HeroMood::Normal)
+        } else {
+            let my_point = my_position.vec();
+            let to_me = my_point - enemy_position.vec();
+            let flee_point = my_point + to_me;
+            (
+                Position::new(flee_point.x, flee_point.y, *my_position.map_spec()),
+                HeroMood::Oops,
+            )
+        };
+
+        if distance < REACT_DISTANCE {
+            return Some(if distance <= MELEE_DISTANCE {
+                Decision::Attack {
+                    kind: me.state().next_attack_kind(app_ctx.random()),
+                    target: enemy,
+                }
+            } else {
+                Decision::Move {
+                    target,
+                    running: true,
+                    mood,
+                }
+            });
+        }
+    }
+    None
+}
+
+fn random_walk<'lt_enemies>(
+    app_ctx: &mut AppContext,
+    my_position: Position,
     flee: bool,
 ) -> Decision<'lt_enemies> {
-    let random_point = v_screen.map_spec().get_random_position(app_ctx.random());
-    let target = step_to(my_point, random_point.vec(), v_screen.map_spec());
+    let random_position = my_position.map_spec().get_random_position(app_ctx.random());
+
+    let target = step_to(my_position, random_position, SCREEN_WIDTH);
     Decision::Move {
         target,
         running: flee,
@@ -178,11 +205,10 @@ fn random_walk<'lt_enemies>(
     }
 }
 
-fn step_to(from: F32x2, to: F32x2, map_spec: MapSpec) -> Position {
-    let direction = to - from;
-    const STEP_SIZE: f32 = 100.0;
-    let step = direction.normalized().mul(STEP_SIZE);
-    let target = from + step;
+fn step_to(from: Position, to: Position, step_size: f32) -> Position {
+    let direction = from.best_direction(to);
+    let step = direction.normalized().mul(step_size);
+    let target = from.vec() + step;
 
-    Position::new(target.x, target.y, map_spec)
+    Position::new(target.x, target.y, *from.map_spec())
 }
