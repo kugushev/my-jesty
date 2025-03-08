@@ -12,6 +12,7 @@ pub const MAP_PADDING_F32: f32 = 10.0;
 pub const SCREEN_WIDTH: f32 = 400.0;
 pub const SCREEN_WIDTH_I32: i32 = 400;
 pub const SCREEN_HEIGHT: f32 = 240.0;
+pub const SCREEN_HEIGHT_I32: i32 = 240;
 const SCREEN_HEIGHT_FOR_CLIPPING: f32 = SCREEN_HEIGHT + 64.0;
 
 impl VScreen {

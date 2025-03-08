@@ -1,21 +1,107 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::v_screen::{
+    SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32,
+};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::mission_context::MissionContext;
 use crate::app::game::mission::player_squad::PlayerSquad;
+use pd::graphics::color::Color;
 
-#[derive(Default)]
-pub(super) struct PlayerCursor {}
+pub(super) struct PlayerCursor {
+    pub x: i32,
+    pub y: i32,
+}
+
+impl Default for PlayerCursor {
+    fn default() -> Self {
+        Self {
+            x: SCREEN_WIDTH_I32 / 2,
+            y: SCREEN_HEIGHT_I32 / 2,
+        }
+    }
+}
+
+const STEP_SIZE: i32 = 16;
 
 impl PlayerCursor {
     pub(crate) fn update(
         &mut self,
-        player_squad: &PlayerSquad,
-        enemies: &Enemies,
-        mission_ctx: &mut MissionContext,
+        _player_squad: &PlayerSquad,
+        _enemies: &Enemies,
+        _mission_ctx: &mut MissionContext,
         app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
+        _game_ctx: &mut GameContext,
     ) {
-       
+        self.handle_input(app_ctx);
+        self.clip();
+
+        let (x, y) = (self.x, self.y);
+        app_ctx.gfx().defer(move |gfx| {
+            let color = Color::BLACK.into();
+            gfx.draw_ellipse(
+                x - STEP_SIZE / 2,
+                y - STEP_SIZE / 2,
+                STEP_SIZE,
+                STEP_SIZE,
+                1,
+                0.0,
+                0.0,
+                color,
+            );
+
+            let white_size = STEP_SIZE - 2;
+            gfx.draw_ellipse(
+                x - white_size / 2,
+                y - white_size / 2,
+                white_size,
+                white_size,
+                white_size,
+                0.0,
+                0.0,
+                Color::WHITE.into(),
+            );
+
+            let mid_size = STEP_SIZE / 4;
+            gfx.draw_ellipse(
+                x - mid_size / 2,
+                y - mid_size / 2,
+                mid_size,
+                mid_size,
+                mid_size,
+                0.0,
+                0.0,
+                color,
+            );
+        });
+    }
+
+    fn clip(&mut self) {
+        if self.x > SCREEN_WIDTH_I32 {
+            self.x = SCREEN_WIDTH_I32;
+        } else if self.x < 0 {
+            self.x = 0;
+        }
+
+        if self.y > SCREEN_HEIGHT_I32 {
+            self.y = SCREEN_HEIGHT_I32;
+        } else if self.y < 0 {
+            self.y = 0;
+        }
+    }
+
+    fn handle_input(&mut self, app_ctx: &mut AppContext) {
+        if app_ctx.buttons_tracker().up().pressed_this_frame() {
+            self.y -= STEP_SIZE;
+        }
+        if app_ctx.buttons_tracker().down().pressed_this_frame() {
+            self.y += STEP_SIZE;
+        }
+        if app_ctx.buttons_tracker().right().pressed_this_frame() {
+            self.x += STEP_SIZE;
+        }
+        if app_ctx.buttons_tracker().left().pressed_this_frame() {
+            self.x -= STEP_SIZE;
+        }
     }
 }
