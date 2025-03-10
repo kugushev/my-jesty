@@ -8,7 +8,7 @@ use crate::app::game::character::{Character, MELEE_DISTANCE};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::map::zone::Zone;
 use crate::app::game::mission::npc::NpcBound;
-use crate::app::game::mission::player_squad::PlayerSquad;
+use crate::app::game::mission::heroes::Heroes;
 use micromath::vector::Vector;
 
 #[derive(Default)]
@@ -34,7 +34,7 @@ impl EnemyAI {
         bound: NpcBound,
         me: &Character,
         _v_screen: &VScreen,
-        player_squad: &'a mut PlayerSquad,
+        player_squad: &'a mut Heroes,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) -> Decision<'a> {
@@ -55,7 +55,7 @@ impl EnemyAI {
         &mut self,
         me: &Character,
         zone: Zone,
-        player_squad: &'a mut PlayerSquad,
+        player_squad: &'a mut Heroes,
         app_ctx: &mut AppContext,
     ) -> Decision<'a> {
         match me.task() {
@@ -69,7 +69,7 @@ impl EnemyAI {
         &mut self,
         me: &Character,
         zone: Zone,
-        player_squad: &'a mut PlayerSquad,
+        player_squad: &'a mut Heroes,
         app_ctx: &mut AppContext,
     ) -> Decision<'a> {
         let my_point = me.position().vec();

@@ -9,14 +9,15 @@ use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
-use crate::app::game::mission::player_squad::hero::hero_ai::{Decision, HeroAI};
-use crate::app::game::mission::player_squad::hero::hero_mood::HeroMood;
+use crate::app::game::mission::heroes::hero::hero_ai::{Decision, HeroAI};
+use crate::app::game::mission::heroes::hero::hero_mood::HeroMood;
 use crate::utils::ThatIsFine;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 use core::ops::Mul;
 use hero_id::HeroID;
 use micromath::vector::Vector;
+use crate::app::game::mission::map::Map;
 
 mod hero_ai;
 pub mod hero_id;
@@ -50,6 +51,7 @@ impl Hero {
         &mut self,
         v_screen: &VScreen,
         enemies: &mut Enemies,
+        map: &mut Map,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
         others: Vec<&Hero>,
@@ -60,6 +62,7 @@ impl Hero {
             &mut self.character,
             &others,
             enemies,
+            map,
             app_ctx,
             game_ctx,
         );
@@ -107,7 +110,7 @@ impl Hero {
         let mut text_position = self.character.position();
         text_position.change(text_position.x(), text_position.y());
 
-        let s_y = v_screen.map_y(text_position.y() - 64.0);
+        let s_y = v_screen.map_y_to_screen(text_position.y() - 64.0);
         if let Some(screen_y) = s_y {
             let mood = self.mood;
             app_ctx.gfx().defer(move |gfx| {

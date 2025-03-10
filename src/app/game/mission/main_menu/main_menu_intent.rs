@@ -1,4 +1,4 @@
-use crate::app::game::mission::player_squad::hero::hero_id::HeroID;
+use crate::app::game::mission::heroes::hero::hero_id::HeroID;
 
 #[derive(Default, Copy, Clone)]
 pub enum MainMenuIntent {

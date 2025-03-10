@@ -1,7 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::game::game_context::GameContext;
-use crate::app::game::mission::player_squad::hero::hero_id::HeroID;
-use crate::app::game::mission::player_squad::PlayerSquad;
+use crate::app::game::mission::heroes::hero::hero_id::HeroID;
+use crate::app::game::mission::heroes::Heroes;
 
 pub(super) struct Inventory {
     hero_id: HeroID,
@@ -16,7 +16,7 @@ impl Inventory {
 
     pub(super) fn update(
         &mut self,
-        _player_squad: &mut PlayerSquad,
+        _player_squad: &mut Heroes,
         _app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) {

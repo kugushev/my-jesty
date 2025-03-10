@@ -6,7 +6,7 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::main_menu::inventory::Inventory;
 use crate::app::game::mission::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::mission::mission_context::MissionContext;
-use crate::app::game::mission::player_squad::PlayerSquad;
+use crate::app::game::mission::heroes::Heroes;
 use alloc::boxed::Box;
 
 pub(super) enum MainMenu {
@@ -30,7 +30,7 @@ impl MainMenu {
 
     pub(crate) fn update(
         &mut self,
-        player_squad: &mut PlayerSquad,
+        player_squad: &mut Heroes,
         mission_ctx: &mut MissionContext,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,

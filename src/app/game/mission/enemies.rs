@@ -1,17 +1,16 @@
 pub mod enemy;
 
 use crate::app::app_context::AppContext;
-use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::enemy::Enemy;
+use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::map::Map;
 use crate::app::game::mission::npc::NpcBound;
-use crate::app::game::mission::player_squad::PlayerSquad;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::slice::{Iter, IterMut};
+use core::slice::IterMut;
 
 pub struct Enemies {
     enemies: Vec<Enemy>,
@@ -42,7 +41,7 @@ impl Enemies {
     pub(super) fn update(
         &mut self,
         v_screen: &VScreen,
-        player_squad: &mut PlayerSquad,
+        player_squad: &mut Heroes,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {

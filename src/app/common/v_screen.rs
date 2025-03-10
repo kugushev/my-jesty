@@ -1,6 +1,6 @@
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::{max, min};
-use core::ffi::c_float;
+use core::ffi::{c_float, c_int};
 use pd::controls;
 
 pub struct VScreen {
@@ -23,7 +23,7 @@ impl VScreen {
         }
     }
 
-    pub fn map_y(&self, v_y: f32) -> Option<c_float> {
+    pub fn map_y_to_screen(&self, v_y: f32) -> Option<c_float> {
         let end = self.map_spec.end();
         let s0 = (end - self.view_offset) % end;
         let s1 = (s0 + SCREEN_HEIGHT_FOR_CLIPPING) % end;
@@ -38,6 +38,10 @@ impl VScreen {
         } else {
             None
         }
+    }
+
+    pub fn screen_y_to_map(&self, s_y: c_int) -> f32 {
+        (s_y as f32 - self.view_offset) % self.map_spec.end()
     }
 
     pub fn map_spec(&self) -> MapSpec {

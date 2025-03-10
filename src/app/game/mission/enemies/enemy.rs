@@ -11,7 +11,7 @@ use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::enemy::enemy_ai::{Decision, EnemyAI};
 use crate::app::game::mission::npc::{Npc, NpcBound};
-use crate::app::game::mission::player_squad::PlayerSquad;
+use crate::app::game::mission::heroes::Heroes;
 use micromath::vector::Vector;
 
 pub struct Enemy {
@@ -37,7 +37,7 @@ impl Enemy {
     pub(super) fn update(
         &mut self,
         v_screen: &VScreen,
-        player_squad: &mut PlayerSquad,
+        player_squad: &mut Heroes,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {

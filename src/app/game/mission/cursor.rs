@@ -1,33 +1,40 @@
 use crate::app::app_context::AppContext;
-use crate::app::common::v_screen::{
-    SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32,
-};
+use crate::app::common::map_spec::MapSpec;
+use crate::app::common::position::Position;
+use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::mission_context::MissionContext;
-use crate::app::game::mission::player_squad::PlayerSquad;
 use pd::graphics::color::Color;
 
 pub(super) struct PlayerCursor {
-    pub x: i32,
-    pub y: i32,
-}
-
-impl Default for PlayerCursor {
-    fn default() -> Self {
-        Self {
-            x: SCREEN_WIDTH_I32 / 2,
-            y: SCREEN_HEIGHT_I32 / 2,
-        }
-    }
+    x: i32,
+    y: i32,
+    position: Position,
 }
 
 const STEP_SIZE: i32 = 16;
 
 impl PlayerCursor {
+    pub fn new(map_spec: MapSpec) -> Self {
+        let x = SCREEN_WIDTH_I32 / 2;
+        let y = SCREEN_HEIGHT_I32 / 2;
+        Self {
+            x,
+            y,
+            position: Position::new(x as f32, y as f32, map_spec),
+        }
+    }
+
+    pub fn position(&self) -> Position {
+        self.position
+    }
+
     pub(crate) fn update(
         &mut self,
-        _player_squad: &PlayerSquad,
+        v_screen: &VScreen,
+        _player_squad: &Heroes,
         _enemies: &Enemies,
         _mission_ctx: &mut MissionContext,
         app_ctx: &mut AppContext,
@@ -35,7 +42,46 @@ impl PlayerCursor {
     ) {
         self.handle_input(app_ctx);
         self.clip();
+        self.update_position(v_screen);
+        self.draw(app_ctx);
+    }
 
+    fn handle_input(&mut self, app_ctx: &mut AppContext) {
+        let buttons = app_ctx.buttons_tracker();
+        if buttons.up().pressed_this_frame() {
+            self.y -= STEP_SIZE;
+        }
+        if buttons.down().pressed_this_frame() {
+            self.y += STEP_SIZE;
+        }
+        if buttons.right().pressed_this_frame() {
+            self.x += STEP_SIZE;
+        }
+        if buttons.left().pressed_this_frame() {
+            self.x -= STEP_SIZE;
+        }
+    }
+
+    fn clip(&mut self) {
+        if self.x > SCREEN_WIDTH_I32 {
+            self.x = SCREEN_WIDTH_I32;
+        } else if self.x < 0 {
+            self.x = 0;
+        }
+
+        if self.y > SCREEN_HEIGHT_I32 {
+            self.y = SCREEN_HEIGHT_I32;
+        } else if self.y < 0 {
+            self.y = 0;
+        }
+    }
+
+    fn update_position(&mut self, v_screen: &VScreen) {
+        let y = v_screen.screen_y_to_map(self.y);
+        self.position = Position::new(self.x as f32, y, v_screen.map_spec());
+    }
+
+    fn draw(&mut self, app_ctx: &mut AppContext) {
         let (x, y) = (self.x, self.y);
         app_ctx.gfx().defer(move |gfx| {
             let color = Color::BLACK.into();
@@ -74,34 +120,5 @@ impl PlayerCursor {
                 color,
             );
         });
-    }
-
-    fn clip(&mut self) {
-        if self.x > SCREEN_WIDTH_I32 {
-            self.x = SCREEN_WIDTH_I32;
-        } else if self.x < 0 {
-            self.x = 0;
-        }
-
-        if self.y > SCREEN_HEIGHT_I32 {
-            self.y = SCREEN_HEIGHT_I32;
-        } else if self.y < 0 {
-            self.y = 0;
-        }
-    }
-
-    fn handle_input(&mut self, app_ctx: &mut AppContext) {
-        if app_ctx.buttons_tracker().up().pressed_this_frame() {
-            self.y -= STEP_SIZE;
-        }
-        if app_ctx.buttons_tracker().down().pressed_this_frame() {
-            self.y += STEP_SIZE;
-        }
-        if app_ctx.buttons_tracker().right().pressed_this_frame() {
-            self.x += STEP_SIZE;
-        }
-        if app_ctx.buttons_tracker().left().pressed_this_frame() {
-            self.x -= STEP_SIZE;
-        }
     }
 }

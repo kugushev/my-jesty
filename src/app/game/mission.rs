@@ -1,38 +1,36 @@
 mod cursor;
+mod deck;
 mod enemies;
 mod foliages;
+mod heroes;
 mod main_menu;
 mod map;
 pub mod mission_context;
 mod npc;
-mod player_squad;
-mod deck;
+mod player;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::cursor::PlayerCursor;
+use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::main_menu::MainMenu;
 use crate::app::game::mission::map::Map;
 use crate::app::game::mission::mission_context::MissionContext;
-use crate::app::game::mission::player_squad::PlayerSquad;
+use crate::app::game::mission::player::Player;
 use crate::utils::ThatIsFine;
-use alloc::boxed::Box;
-use alloc::format;
-use pd::graphics::Graphics;
-use pd::sprite::update_and_draw_sprites;
-use pd::sys::ffi::PDSystemEvent;
 use pd::system::prelude::{SystemEvent, SystemEventExt};
-use crate::app::game::mission::deck::Deck;
 
 pub struct Mission {
     context: MissionContext,
     player_cursor: PlayerCursor,
     v_screen: VScreen,
     map: Map,
-    player_squad: PlayerSquad,
+    player: Player,
+    heroes: Heroes,
     enemies: Enemies,
     main_menu: MainMenu,
     deck: Deck,
@@ -43,15 +41,16 @@ impl Mission {
         const ZONES: i32 = 10;
         let map_spec = MapSpec::new(ZONES);
         let map = Map::new(map_spec, app_ctx, game_ctx);
-        let player_squad = PlayerSquad::new(&map, app_ctx, game_ctx);
+        let player_squad = Heroes::new(&map, app_ctx, game_ctx);
         let enemies = Enemies::new(&map, app_ctx, game_ctx);
         Self {
             context: Default::default(),
-            player_cursor: Default::default(),
+            player_cursor: PlayerCursor::new(map_spec),
             v_screen: VScreen::new(map_spec),
             map,
-            player_squad,
-            enemies: enemies,
+            player: Default::default(),
+            heroes: player_squad,
+            enemies,
             main_menu: MainMenu::None,
             deck: Deck::default(),
         }
@@ -73,23 +72,30 @@ impl Mission {
 
         if matches!(self.main_menu, MainMenu::None) {
             self.v_screen.update();
-            self.map.update(&self.v_screen, app_ctx, game_ctx);
-            self.player_squad
-                .update(&self.v_screen, &mut self.enemies, app_ctx, game_ctx);
-            self.enemies
-                .update(&self.v_screen, &mut self.player_squad, app_ctx, game_ctx);
-            self.deck.update(app_ctx, game_ctx);
-
             self.player_cursor.update(
-                &self.player_squad,
+                &self.v_screen,
+                &self.heroes,
                 &self.enemies,
                 &mut self.context,
                 app_ctx,
                 game_ctx,
             );
+            self.player.update(
+                &mut self.map,
+                &self.player_cursor,
+                &self.v_screen,
+                app_ctx,
+                game_ctx,
+            );
+            self.map.update(&self.v_screen, app_ctx, game_ctx);
+            self.heroes
+                .update(&self.v_screen, &mut self.enemies, &mut self.map, app_ctx, game_ctx);
+            self.enemies
+                .update(&self.v_screen, &mut self.heroes, app_ctx, game_ctx);
+            self.deck.update(app_ctx, game_ctx);
         } else {
             self.main_menu
-                .update(&mut self.player_squad, &mut self.context, app_ctx, game_ctx);
+                .update(&mut self.heroes, &mut self.context, app_ctx, game_ctx);
         }
     }
 }

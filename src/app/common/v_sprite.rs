@@ -39,7 +39,7 @@ impl VSprite {
         screen: &VScreen,
     ) -> (Option<&mut Sprite>, bool) {
         let s_x = self.position.x();
-        let s_y = screen.map_y(self.position.y());
+        let s_y = screen.map_y_to_screen(self.position.y());
 
         let is_new = match (&mut self.sprite, s_y) {
             (None, None) => false,

@@ -8,9 +8,10 @@ use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::{Character, MELEE_DISTANCE};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
-use crate::app::game::mission::player_squad::hero::hero_id::HeroID;
-use crate::app::game::mission::player_squad::hero::hero_mood::HeroMood;
-use crate::app::game::mission::player_squad::hero::Hero;
+use crate::app::game::mission::heroes::hero::hero_id::HeroID;
+use crate::app::game::mission::heroes::hero::hero_mood::HeroMood;
+use crate::app::game::mission::heroes::hero::Hero;
+use crate::app::game::mission::map::Map;
 use alloc::vec::Vec;
 use core::ops::Mul;
 
@@ -40,6 +41,7 @@ impl HeroAI {
         me: &Character,
         others: &Vec<&Hero>,
         enemies: &'lt_enemies mut Enemies,
+        map: &mut Map,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) -> Decision<'lt_enemies> {
@@ -48,7 +50,7 @@ impl HeroAI {
         }
 
         match me.task() {
-            CharacterTask::None => self.while_idle(me, others, enemies, app_ctx),
+            CharacterTask::None => self.while_idle(me, others, enemies, map, app_ctx),
             CharacterTask::MoveTo { .. } => self.while_move(me, &others, enemies, app_ctx),
             CharacterTask::Attack { .. } => Self::while_attack(me, app_ctx),
         }
@@ -59,6 +61,7 @@ impl HeroAI {
         me: &Character,
         others: &Vec<&Hero>,
         enemies: &'lt_enemies mut Enemies,
+        map: &mut Map,
         app_ctx: &mut AppContext,
     ) -> Decision<'lt_enemies> {
         let my_position = me.position();
@@ -71,8 +74,12 @@ impl HeroAI {
             return value;
         }
 
+        if let Some(value) = mana_drops(map, my_position) {
+            return value;
+        }
+
         // random walk
-        random_walk(app_ctx, my_position, false)
+        random_walk(app_ctx, my_position)
     }
 
     fn while_move<'lt_enemies>(
@@ -103,7 +110,7 @@ impl HeroAI {
         if is_healthy(me) {
             Decision::Nothing
         } else {
-            random_walk(app_ctx, me.position(), true)
+            flee(app_ctx, me.position())
         }
     }
 
@@ -213,19 +220,43 @@ fn aggro<'lt_enemies>(
 fn random_walk<'lt_enemies>(
     app_ctx: &mut AppContext,
     my_position: Position,
-    flee: bool,
 ) -> Decision<'lt_enemies> {
     let random_position = my_position.map_spec().get_random_position(app_ctx.random());
 
     let target = step_to(my_position, random_position, SCREEN_WIDTH);
     Decision::Move {
         target,
-        running: flee,
-        mood: if flee {
-            HeroMood::Oops
-        } else {
-            HeroMood::Normal
-        },
+        running: false,
+        mood: HeroMood::Normal,
+    }
+}
+
+fn mana_drops<'lt_enemies>(map: &mut Map, my_position: Position) -> Option<Decision<'lt_enemies>> {
+    let mana_drops = map.mana_drops_mut();
+    if let Some((drop, distance)) = mana_drops.find_nearest(my_position) {
+        const MANA_DROPS_REACTION: f32 = 400.0;
+        const MANA_COLLECTION_DISTANCE: f32 = 16.0;
+        if distance < MANA_COLLECTION_DISTANCE {
+            mana_drops.collect(drop);
+        } else if distance < MANA_DROPS_REACTION {
+            return Some(Decision::Move {
+                target: drop.position(),
+                running: false,
+                mood: HeroMood::Searching,
+            });
+        }
+    }
+    None
+}
+
+fn flee<'lt_enemies>(app_ctx: &mut AppContext, my_position: Position) -> Decision<'lt_enemies> {
+    let random_position = my_position.map_spec().get_random_position(app_ctx.random());
+
+    let target = step_to(my_position, random_position, SCREEN_WIDTH);
+    Decision::Move {
+        target,
+        running: true,
+        mood: HeroMood::Oops,
     }
 }
 
