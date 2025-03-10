@@ -41,14 +41,14 @@ impl Enemies {
     pub(super) fn update(
         &mut self,
         v_screen: &VScreen,
-        player_squad: &mut Heroes,
+        heroes: &mut Heroes,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
         let mut dead = vec![];
         let mut i = 0;
         for enemy in &mut self.enemies {
-            enemy.update(v_screen, player_squad, app_ctx, game_ctx);
+            enemy.update(v_screen, heroes, app_ctx, game_ctx);
             if enemy.character().state().is_dead() {
                 dead.push(i)
             }

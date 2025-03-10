@@ -1,11 +1,11 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32};
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::cursor::PlayerCursor;
+use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use pd::graphics::color::Color;
-use crate::app::game::mission::cursor::PlayerCursor;
-use crate::app::game::mission::map::Map;
 
 #[derive(Default)]
 pub struct Player {
@@ -37,7 +37,7 @@ impl Player {
     }
 
     fn handle_income(&mut self, app_ctx: &mut AppContext) {
-        const INCOME: f32 = 1.0;
+        const INCOME: f32 = 0.1;
         self.mana += app_ctx.delta_time() * INCOME;
     }
 

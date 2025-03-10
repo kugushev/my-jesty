@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::min;
 use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::attack::damage::Damage;
 use crate::app::game::character::character_class::CharacterClass;
@@ -45,6 +46,9 @@ impl CharacterState {
 
     pub fn max_hp(&self) -> i32 {
         self.max_hp as i32
+    }
+    pub fn heal(&mut self, amount: i32) {
+        self.hp = min(self.hp + amount as f32, self.max_hp)
     }
 
     pub fn is_dying(&self) -> bool {

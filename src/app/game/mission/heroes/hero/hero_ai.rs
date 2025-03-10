@@ -11,6 +11,7 @@ use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::hero::hero_id::HeroID;
 use crate::app::game::mission::heroes::hero::hero_mood::HeroMood;
 use crate::app::game::mission::heroes::hero::Hero;
+use crate::app::game::mission::map::mana_drops::ManaDropDescriptor;
 use crate::app::game::mission::map::Map;
 use alloc::vec::Vec;
 use core::ops::Mul;
@@ -30,6 +31,9 @@ pub(super) enum Decision<'lt_target> {
         target: Position,
         running: bool,
         mood: HeroMood,
+    },
+    Collect {
+        target: ManaDropDescriptor,
     },
 }
 
@@ -237,7 +241,9 @@ fn mana_drops<'lt_enemies>(map: &mut Map, my_position: Position) -> Option<Decis
         const MANA_DROPS_REACTION: f32 = 400.0;
         const MANA_COLLECTION_DISTANCE: f32 = 16.0;
         if distance < MANA_COLLECTION_DISTANCE {
-            mana_drops.collect(drop);
+            return Some(Decision::Collect {
+                target: drop,
+            })
         } else if distance < MANA_DROPS_REACTION {
             return Some(Decision::Move {
                 target: drop.position(),

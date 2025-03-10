@@ -88,11 +88,17 @@ impl Mission {
                 game_ctx,
             );
             self.map.update(&self.v_screen, app_ctx, game_ctx);
-            self.heroes
-                .update(&self.v_screen, &mut self.enemies, &mut self.map, app_ctx, game_ctx);
+            self.heroes.update(
+                &self.v_screen,
+                &mut self.enemies,
+                &mut self.map,
+                &mut self.deck,
+                app_ctx,
+                game_ctx,
+            );
             self.enemies
                 .update(&self.v_screen, &mut self.heroes, app_ctx, game_ctx);
-            self.deck.update(app_ctx, game_ctx);
+            self.deck.update(&mut self.heroes, app_ctx, game_ctx);
         } else {
             self.main_menu
                 .update(&mut self.heroes, &mut self.context, app_ctx, game_ctx);

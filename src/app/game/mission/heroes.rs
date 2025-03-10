@@ -4,6 +4,7 @@ use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::hero::Hero;
 use crate::app::game::mission::map::Map;
@@ -54,6 +55,7 @@ impl Heroes {
         v_screen: &VScreen,
         enemies: &mut Enemies,
         map: &mut Map,
+        deck: &mut Deck,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
@@ -61,7 +63,7 @@ impl Heroes {
             let (left, right) = self.heroes.split_at_mut(i);
             if let Some((hero, right)) = right.split_first_mut() {
                 let others = left.iter().chain(right.iter()).collect();
-                hero.update(v_screen, enemies, map, app_ctx, game_ctx, others)
+                hero.update(v_screen, enemies, map, deck, app_ctx, game_ctx, others)
             }
         }
     }

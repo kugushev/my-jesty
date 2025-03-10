@@ -1,4 +1,4 @@
-mod mana_drops;
+pub mod mana_drops;
 pub mod zone;
 
 use crate::app::app_context::AppContext;

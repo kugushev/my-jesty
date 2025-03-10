@@ -34,7 +34,7 @@ impl PlayerCursor {
     pub(crate) fn update(
         &mut self,
         v_screen: &VScreen,
-        _player_squad: &Heroes,
+        _heroes: &Heroes,
         _enemies: &Enemies,
         _mission_ctx: &mut MissionContext,
         app_ctx: &mut AppContext,

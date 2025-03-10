@@ -8,20 +8,21 @@ use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::hero::hero_ai::{Decision, HeroAI};
 use crate::app::game::mission::heroes::hero::hero_mood::HeroMood;
+use crate::app::game::mission::heroes::hero::hero_skill::HeroSkill;
+use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
-use alloc::string::ToString;
 use alloc::vec::Vec;
-use core::ops::Mul;
 use hero_id::HeroID;
 use micromath::vector::Vector;
-use crate::app::game::mission::map::Map;
 
 mod hero_ai;
 pub mod hero_id;
 mod hero_mood;
+pub mod hero_skill;
 
 pub struct Hero {
     id: HeroID,
@@ -43,8 +44,21 @@ impl Hero {
         }
     }
 
+    pub fn id(&self) -> HeroID {
+        self.id
+    }
+
     pub fn character(&self) -> &Character {
         &self.character
+    }
+
+    pub fn apply(&mut self, skill: HeroSkill) {
+        match skill {
+            HeroSkill::Heal => {
+                let amount = self.character.state().max_hp();
+                self.character.state_mut().heal(amount);
+            }
+        }
     }
 
     pub(super) fn update(
@@ -52,6 +66,7 @@ impl Hero {
         v_screen: &VScreen,
         enemies: &mut Enemies,
         map: &mut Map,
+        deck: &mut Deck,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
         others: Vec<&Hero>,
@@ -81,6 +96,11 @@ impl Hero {
                 self.character
                     .set_task(CharacterTask::MoveTo { target, running });
                 mood
+            }
+            Decision::Collect { target } => {
+                map.mana_drops_mut().collect(target);
+                deck.push(self.id, HeroSkill::Heal);
+                HeroMood::Normal
             }
         };
 
