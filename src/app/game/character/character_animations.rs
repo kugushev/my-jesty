@@ -67,9 +67,13 @@ impl CharacterAnimationsSpritesheets {
         let prefix = match class {
             CharacterClass::Rogue => "rogue",
             CharacterClass::Warrior => "warrior",
-            CharacterClass::Orc => "orc",
             CharacterClass::Mage => "mage",
             CharacterClass::Militia => "militia",
+
+            // enemies
+            CharacterClass::Orc => "orc",
+            CharacterClass::Goblin => "goblin",
+            CharacterClass::DarkKnight => "dark_knight",
         };
 
         create(prefix)

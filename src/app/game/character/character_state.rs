@@ -17,11 +17,13 @@ pub struct CharacterState {
 impl CharacterState {
     pub fn new(class: CharacterClass) -> Self {
         let hitpoints = match class {
-            CharacterClass::Rogue => 50.0,
-            CharacterClass::Warrior => 50.0,
-            CharacterClass::Mage => 50.0,
-            CharacterClass::Militia => 50.0,
+            CharacterClass::Rogue => 15.0,
+            CharacterClass::Warrior => 15.0,
+            CharacterClass::Mage => 15.0,
+            CharacterClass::Militia => 15.0,
             CharacterClass::Orc => 5.0,
+            CharacterClass::Goblin => 5.0,
+            CharacterClass::DarkKnight => 5.0
         };
         Self {
             class,

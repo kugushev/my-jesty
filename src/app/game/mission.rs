@@ -98,7 +98,7 @@ impl Mission {
             );
             self.enemies
                 .update(&self.v_screen, &mut self.heroes, app_ctx, game_ctx);
-            self.deck.update(&mut self.heroes, app_ctx, game_ctx);
+            self.deck.update(&mut self.heroes, &mut self.player, app_ctx, game_ctx);
         } else {
             self.main_menu
                 .update(&mut self.heroes, &mut self.context, app_ctx, game_ctx);

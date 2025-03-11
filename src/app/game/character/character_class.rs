@@ -12,6 +12,8 @@ pub enum CharacterClass {
 
     // enemies
     Orc,
+    Goblin,
+    DarkKnight,
 }
 
 impl CharacterClass {
@@ -24,6 +26,8 @@ impl CharacterClass {
 
             // enemies
             CharacterClass::Orc => vec![Swing],
+            CharacterClass::Goblin => vec![Stab],
+            CharacterClass::DarkKnight => vec![Stab, Swing],
         }
     }
 }

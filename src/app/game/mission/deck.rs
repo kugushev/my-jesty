@@ -3,6 +3,7 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::heroes::hero::hero_id::HeroID;
 use crate::app::game::mission::heroes::hero::hero_skill::HeroSkill;
 use crate::app::game::mission::heroes::Heroes;
+use crate::app::game::mission::player::Player;
 use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
 use alloc::{format, vec};
@@ -40,8 +41,9 @@ impl Deck {
         const TEXT_HEIGHT: i32 = 16;
         let mut y = 20;
         graphics.set_font(&self.font);
-        for card in &self.cards_view {
-            graphics.draw_text(card.title(), 0, y).fine();
+        for (id, skill) in &self.cards {
+            let title = format!("{} {}", skill.name(), id.id());
+            graphics.draw_text(title, 0, y).fine();
             y += TEXT_HEIGHT * 2;
         }
     }
@@ -49,6 +51,7 @@ impl Deck {
     pub(super) fn update(
         &mut self,
         heroes: &mut Heroes,
+        player: &mut Player,
         _app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) {
@@ -65,6 +68,7 @@ impl Deck {
             let hero = heroes.heroes_mut().iter_mut().find(|h| h.id() == id);
             if let Some(hero) = hero {
                 hero.apply(skill);
+                player.restore_mana(skill);
             } else {
                 println!("No such hero {:?}", id);
             }

@@ -26,7 +26,7 @@ impl Enemies {
             for _ in 0..COUNT_PER_ZONE {
                 let position = zone.get_random_position(app_ctx.random());
                 let bound = NpcBound::Zone(*zone);
-                let enemy = Enemy::new(CharacterClass::Orc, position, bound);
+                let enemy = Enemy::new(CharacterClass::DarkKnight, position, bound);
                 enemies.push(enemy);
             }
         }

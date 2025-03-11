@@ -2,6 +2,7 @@ use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::cursor::PlayerCursor;
+use crate::app::game::mission::heroes::hero::hero_skill::HeroSkill;
 use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
 use alloc::format;
@@ -15,6 +16,10 @@ pub struct Player {
 impl Player {
     pub fn mana(&self) -> i32 {
         self.mana as i32
+    }
+
+    pub fn restore_mana(&mut self, skill: HeroSkill) {
+        self.mana += 1.0;
     }
 
     pub(super) fn update(
