@@ -21,9 +21,9 @@ impl CharacterState {
             CharacterClass::Warrior => 15.0,
             CharacterClass::Mage => 15.0,
             CharacterClass::Militia => 15.0,
-            CharacterClass::Orc => 5.0,
+            CharacterClass::Orc => 10.0,
             CharacterClass::Goblin => 5.0,
-            CharacterClass::DarkKnight => 5.0
+            CharacterClass::DarkKnight => 20.0
         };
         Self {
             class,

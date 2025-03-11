@@ -11,6 +11,7 @@ use crate::app::game::mission::npc::NpcBound;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::slice::IterMut;
+use crate::app::game::mission::map::zone::ZoneLevel;
 
 pub struct Enemies {
     enemies: Vec<Enemy>,
@@ -23,10 +24,18 @@ impl Enemies {
         let mut enemies = vec![];
 
         for zone in map.enemies_zones() {
+
+            let class = match zone.level() {
+                ZoneLevel::Home => continue,
+                ZoneLevel::Level1 => CharacterClass::Goblin,
+                ZoneLevel::Level2 => CharacterClass::Orc,
+                ZoneLevel::Level3 => CharacterClass::DarkKnight
+            };
+
             for _ in 0..COUNT_PER_ZONE {
                 let position = zone.get_random_position(app_ctx.random());
                 let bound = NpcBound::Zone(*zone);
-                let enemy = Enemy::new(CharacterClass::DarkKnight, position, bound);
+                let enemy = Enemy::new(class, position, bound);
                 enemies.push(enemy);
             }
         }

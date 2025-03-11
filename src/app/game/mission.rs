@@ -21,7 +21,6 @@ use crate::app::game::mission::main_menu::MainMenu;
 use crate::app::game::mission::map::Map;
 use crate::app::game::mission::mission_context::MissionContext;
 use crate::app::game::mission::player::Player;
-use crate::utils::ThatIsFine;
 use pd::system::prelude::{SystemEvent, SystemEventExt};
 
 pub struct Mission {
@@ -38,7 +37,7 @@ pub struct Mission {
 
 impl Mission {
     pub(super) fn new(app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
-        const ZONES: i32 = 10;
+        const ZONES: i32 = 6;
         let map_spec = MapSpec::new(ZONES);
         let map = Map::new(map_spec, app_ctx, game_ctx);
         let player_squad = Heroes::new(&map, app_ctx, game_ctx);

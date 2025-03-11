@@ -6,20 +6,34 @@ use crate::utils::SimpleRand;
 #[derive(Copy, Clone, Debug)]
 pub struct Zone {
     map_spec: MapSpec,
+    level: ZoneLevel,
     y_start: f32,
     y_end: f32,
 }
 
+#[derive(Copy, Clone, Debug)]
+pub enum ZoneLevel {
+    Home,
+    Level1,
+    Level2,
+    Level3,
+}
+
 impl Zone {
-    pub(super) fn new(map_spec: MapSpec, idx: i32) -> Self {
+    pub(super) fn new(map_spec: MapSpec, level: ZoneLevel, idx: i32) -> Self {
         let y_start = idx as f32 * SCREEN_HEIGHT;
         let y_end = y_start + SCREEN_HEIGHT;
 
         Self {
             map_spec,
+            level,
             y_start,
             y_end,
         }
+    }
+
+    pub fn level(&self) -> ZoneLevel {
+        self.level
     }
 
     pub fn get_random_position(&self, random: &mut SimpleRand) -> Position {
