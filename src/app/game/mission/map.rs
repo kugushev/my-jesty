@@ -7,7 +7,8 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::foliages::Foliages;
 use crate::app::game::mission::map::mana_drops::ManaDrops;
-use crate::app::game::mission::map::zone::{Zone, ZoneLevel};
+use crate::app::game::mission::map::zone::zone_level::ZoneLevel;
+use crate::app::game::mission::map::zone::Zone;
 use alloc::vec::Vec;
 
 pub struct Map {

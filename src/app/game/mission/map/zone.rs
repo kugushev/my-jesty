@@ -1,22 +1,20 @@
+pub mod zone_id;
+pub mod zone_level;
+
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::SCREEN_HEIGHT;
+use crate::app::game::mission::map::zone::zone_id::ZoneId;
+use crate::app::game::mission::map::zone::zone_level::ZoneLevel;
 use crate::utils::SimpleRand;
 
 #[derive(Copy, Clone, Debug)]
 pub struct Zone {
+    id: ZoneId,
     map_spec: MapSpec,
     level: ZoneLevel,
     y_start: f32,
     y_end: f32,
-}
-
-#[derive(Copy, Clone, Debug)]
-pub enum ZoneLevel {
-    Home,
-    Level1,
-    Level2,
-    Level3,
 }
 
 impl Zone {
@@ -25,6 +23,7 @@ impl Zone {
         let y_end = y_start + SCREEN_HEIGHT;
 
         Self {
+            id: ZoneId::new(idx),
             map_spec,
             level,
             y_start,

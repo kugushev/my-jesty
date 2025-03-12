@@ -1,6 +1,7 @@
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::min;
 use crate::app::common::v_screen::{MAP_PADDING_F32, SCREEN_WIDTH};
+use crate::app::game::mission::map::zone::zone_id::ZoneId;
 use micromath::vector::{F32x2, Vector, Vector2d};
 use micromath::F32Ext;
 
@@ -8,14 +9,19 @@ use micromath::F32Ext;
 pub struct Position {
     x: f32,
     y: f32,
+    zone: ZoneId,
     map_spec: MapSpec,
 }
 
 impl Position {
     pub fn new(x: f32, y: f32, map_spec: MapSpec) -> Self {
-        let (x, y) = aligned(x, y, map_spec);
-
-        Position { x, y, map_spec }
+        let (x, y, zone) = aligned(x, y, map_spec);
+        Position {
+            x,
+            y,
+            zone,
+            map_spec,
+        }
     }
 
     pub fn x(&self) -> f32 {
@@ -23,6 +29,9 @@ impl Position {
     }
     pub fn y(&self) -> f32 {
         self.y
+    }
+    pub fn zone(&self) -> ZoneId {
+        self.zone
     }
     pub fn map_spec(&self) -> &MapSpec {
         &self.map_spec
@@ -36,9 +45,14 @@ impl Position {
     }
 
     pub fn change(&mut self, x: f32, y: f32) {
-        let (x, y) = aligned(x, y, self.map_spec);
+        let (x, y, zone) = aligned(x, y, self.map_spec);
         self.x = x;
         self.y = y;
+        self.zone = zone;
+    }
+
+    pub fn is_in_reach(&self, other: Position) -> bool {
+        self.zone.same_or_aligned(other.zone, &self.map_spec)
     }
 
     pub fn best_distance(&self, other: Position) -> f32 {
@@ -96,7 +110,7 @@ impl Position {
     }
 }
 
-fn aligned(x: f32, y: f32, map_spec: MapSpec) -> (f32, f32) {
+fn aligned(x: f32, y: f32, map_spec: MapSpec) -> (f32, f32, ZoneId) {
     let new_x = if x < MAP_PADDING_F32 {
         MAP_PADDING_F32
     } else if x > SCREEN_WIDTH - MAP_PADDING_F32 {
@@ -110,5 +124,7 @@ fn aligned(x: f32, y: f32, map_spec: MapSpec) -> (f32, f32) {
         let minus = (y % map_spec.end()).abs();
         map_spec.end() - minus
     };
-    (new_x, new_y)
+
+    let zone_id = map_spec.get_zone_id(new_y);
+    (new_x, new_y, zone_id)
 }

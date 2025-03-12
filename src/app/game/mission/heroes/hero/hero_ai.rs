@@ -74,11 +74,15 @@ impl HeroAI {
             return value;
         }
 
-        if let Some(value) = self.crush_stalking(others, app_ctx, my_position) {
+        if let Some(value) = self.resurrect_ally(others, my_position) {
             return value;
         }
 
         if let Some(value) = mana_drops(map, my_position) {
+            return value;
+        }
+
+        if let Some(value) = self.crush_stalking(others, app_ctx, my_position) {
             return value;
         }
 
@@ -116,6 +120,27 @@ impl HeroAI {
         } else {
             flee(app_ctx, me.position())
         }
+    }
+
+    fn resurrect_ally<'lt_enemies>(
+        &mut self,
+        others: &Vec<&Hero>,
+        my_position: Position,
+    ) -> Option<Decision<'lt_enemies>> {
+        for other in others {
+            if !other.character().state().is_dead() {
+                continue;
+            }
+            if other.position().is_in_reach(my_position) {
+                return Some(Decision::Move {
+                    target: other.position(),
+                    running: true,
+                    mood: HeroMood::Normal,
+                });
+            }
+        }
+
+        None
     }
 
     fn crush_stalking<'lt_enemies>(
@@ -187,8 +212,12 @@ fn aggro<'lt_enemies>(
             continue;
         }
 
-        const REACT_DISTANCE: f32 = 100.0;
         let enemy_position = enemy.character().position();
+        if !enemy_position.is_in_reach(my_position) {
+            continue;
+        }
+
+        const REACT_DISTANCE: f32 = 100.0;
         let distance = enemy_position.best_distance(my_position);
 
         let (target, mood) = if is_healthy(me) {
@@ -241,9 +270,7 @@ fn mana_drops<'lt_enemies>(map: &mut Map, my_position: Position) -> Option<Decis
         const MANA_DROPS_REACTION: f32 = 400.0;
         const MANA_COLLECTION_DISTANCE: f32 = 16.0;
         if distance < MANA_COLLECTION_DISTANCE {
-            return Some(Decision::Collect {
-                target: drop,
-            })
+            return Some(Decision::Collect { target: drop });
         } else if distance < MANA_DROPS_REACTION {
             return Some(Decision::Move {
                 target: drop.position(),

@@ -18,6 +18,7 @@ use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
 use hero_id::HeroID;
 use micromath::vector::Vector;
+use crate::app::game::attack::attacker::Attackable;
 
 mod hero_ai;
 pub mod hero_id;
@@ -31,7 +32,7 @@ pub struct Hero {
     mood: HeroMood,
 }
 
-const HEAL_DISTANCE: f32 = 10.0;
+const HEAL_DISTANCE: f32 = 100.0;
 
 impl Hero {
     pub(super) fn new(id: HeroID, class: CharacterClass, start_position: Position) -> Self {
@@ -112,10 +113,14 @@ impl Hero {
     fn handle_dead_status(&mut self, app_ctx: &mut AppContext, others: Vec<&Hero>) {
         if self.character.state().is_dead() {
             self.mood = HeroMood::Bad;
-            let my_point = self.character.position().vec();
+            let my_position = self.character.position();
             for other in others {
-                if other.character.position().vec().distance(my_point) <= HEAL_DISTANCE {
-                    self.character.state_mut().resurrect(app_ctx);
+                if !my_position.is_in_reach(other.position()) {
+                    continue;
+                }
+
+                if other.character.position().best_distance(my_position) <= HEAL_DISTANCE {
+                    self.character.state_mut().resurrecting(app_ctx);
                     self.mood = HeroMood::Better;
                 }
             }

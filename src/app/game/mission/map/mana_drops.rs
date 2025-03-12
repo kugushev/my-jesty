@@ -59,7 +59,12 @@ impl ManaDrops {
         let mut min_distance = f32::MAX;
         let mut best_drop = None;
         for drop in &self.drops {
-            let distance = from.best_distance(drop.descriptor.position);
+            let drop_position = drop.descriptor.position;
+            if !drop_position.is_in_reach(from) {
+                continue;
+            }
+
+            let distance = from.best_distance(drop_position);
             if distance < min_distance {
                 min_distance = distance;
                 best_drop = Some(drop.descriptor)

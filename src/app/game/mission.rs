@@ -4,7 +4,7 @@ mod enemies;
 mod foliages;
 mod heroes;
 mod main_menu;
-mod map;
+pub mod map;
 pub mod mission_context;
 mod npc;
 mod player;

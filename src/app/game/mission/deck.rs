@@ -41,7 +41,7 @@ impl Deck {
         const TEXT_HEIGHT: i32 = 16;
         let mut y = 20;
         graphics.set_font(&self.font);
-        for (id, skill) in &self.cards {
+        for (id, skill) in self.cards.iter().rev() {
             let title = format!("{} {}", skill.name(), id.id());
             graphics.draw_text(title, 0, y).fine();
             y += TEXT_HEIGHT * 2;
@@ -76,11 +76,13 @@ impl Deck {
 
         self.cards_view.clear();
 
-        let mut index = 0;
-        for (id, skill) in &self.cards {
+        let mut index = self.cards.len();
+        for (id, skill) in self.cards.iter().rev() {
             if self.cards_view.len() >= 3 {
                 break;
             }
+
+            index -= 1;
 
             let title = format!("{} {}", skill.name(), id.id());
             let item = SimpleMenuItem::new(
@@ -98,8 +100,6 @@ impl Deck {
                 Ok(item) => self.cards_view.push(item),
                 Err(err) => println!("{:?}", err),
             }
-
-            index += 1;
         }
     }
 }

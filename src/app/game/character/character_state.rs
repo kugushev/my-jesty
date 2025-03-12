@@ -16,7 +16,7 @@ pub struct CharacterState {
 
 impl CharacterState {
     pub fn new(class: CharacterClass) -> Self {
-        let hitpoints = match class {
+        let max_hp = match class {
             CharacterClass::Rogue => 15.0,
             CharacterClass::Warrior => 15.0,
             CharacterClass::Mage => 15.0,
@@ -27,8 +27,8 @@ impl CharacterState {
         };
         Self {
             class,
-            hp: hitpoints,
-            max_hp: hitpoints,
+            hp: max_hp,
+            max_hp,
             dead_counter: None,
             attack_cooldown: 0.0,
         }
@@ -65,7 +65,7 @@ impl CharacterState {
         }
     }
 
-    pub fn resurrect(&mut self, app_ctx: &mut AppContext) {
+    pub fn resurrecting(&mut self, app_ctx: &mut AppContext) {
         if self.dead_counter.is_none() {
             return;
         }
