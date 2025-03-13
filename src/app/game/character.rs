@@ -17,7 +17,7 @@ pub mod character_animations_registry;
 mod character_animator;
 mod character_attributes;
 pub mod character_class;
-mod character_state;
+pub mod character_state;
 pub mod character_task;
 pub mod character_view;
 

@@ -2,12 +2,18 @@ use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use crate::app::game::attack::attacker::Attackable;
+use crate::app::game::character::character_aggregator::CharacterAggregator;
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::Heroes;
+use crate::app::game::mission::main_menu::main_menu_intent::MainMenuIntent;
+use crate::app::game::mission::map::Map;
 use crate::app::game::mission::mission_context::MissionContext;
+use crate::app::game::mission::player::Player;
+use micromath::vector::Vector;
 use pd::graphics::color::Color;
-use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 
 pub(super) struct PlayerCursor {
     x: i32,
@@ -15,7 +21,8 @@ pub(super) struct PlayerCursor {
     position: Position,
 }
 
-const STEP_SIZE: i32 = 16;
+const CURSOR_SIZE: i32 = 16;
+const CURSOR_SIZE_F32: f32 = CURSOR_SIZE as f32;
 
 impl PlayerCursor {
     pub fn new(map_spec: MapSpec) -> Self {
@@ -35,31 +42,75 @@ impl PlayerCursor {
     pub(crate) fn update(
         &mut self,
         v_screen: &VScreen,
-        _heroes: &Heroes,
-        _enemies: &Enemies,
-        _mission_ctx: &mut MissionContext,
+        player: &mut Player,
+        heroes: &Heroes,
+        enemies: &Enemies,
+        map: &mut Map,
+        mission_ctx: &mut MissionContext,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) {
-        self.handle_input(app_ctx);
+        self.handle_arrows_input(app_ctx);
         self.clip();
         self.update_position(v_screen);
         self.draw(app_ctx);
+
+        self.handle_a(heroes, enemies, app_ctx, mission_ctx);
+        self.handle_b(player, map, app_ctx);
     }
 
-    fn handle_input(&mut self, app_ctx: &mut AppContext) {
+    fn handle_arrows_input(&mut self, app_ctx: &mut AppContext) {
         let buttons = app_ctx.buttons_tracker();
         if buttons.up().pressed_this_frame() {
-            self.y -= STEP_SIZE;
+            self.y -= CURSOR_SIZE;
         }
         if buttons.down().pressed_this_frame() {
-            self.y += STEP_SIZE;
+            self.y += CURSOR_SIZE;
         }
         if buttons.right().pressed_this_frame() {
-            self.x += STEP_SIZE;
+            self.x += CURSOR_SIZE;
         }
         if buttons.left().pressed_this_frame() {
-            self.x -= STEP_SIZE;
+            self.x -= CURSOR_SIZE;
+        }
+    }
+
+    fn handle_a(
+        &mut self,
+        heroes: &Heroes,
+        enemies: &Enemies,
+        app_ctx: &mut AppContext,
+        mission_ctx: &mut MissionContext,
+    ) {
+        if app_ctx.buttons_tracker().a().pressed_this_frame() {
+            for hero in heroes.heroes() {
+                let distance = hero.position().vec().distance(self.position.vec());
+                if distance <= CURSOR_SIZE_F32 {
+                    mission_ctx.open_menu(MainMenuIntent::HeroInfo(
+                        hero.id(),
+                        hero.character().state().summary(),
+                    ));
+                    return;
+                }
+            }
+
+            for enemy in enemies.enemies() {
+                let distance = enemy.position().vec().distance(self.position.vec());
+                if distance <= CURSOR_SIZE_F32 {
+                    mission_ctx.open_menu(MainMenuIntent::EnemyInfo(
+                        enemy.character().state().summary(),
+                    ));
+                    return;
+                }
+            }
+        }
+    }
+
+    fn handle_b(&mut self, player: &mut Player, map: &mut Map, app_ctx: &mut AppContext) {
+        const MANA_DROP_COST: i32 = 1;
+        if app_ctx.buttons_tracker().b().pressed_this_frame() && player.mana() >= MANA_DROP_COST {
+            player.consume_mana(MANA_DROP_COST);
+            map.mana_drops_mut().drop(self.position)
         }
     }
 
@@ -88,17 +139,17 @@ impl PlayerCursor {
         app_ctx.gfx().defer(move |gfx| {
             let color = Color::BLACK.into();
             gfx.draw_ellipse(
-                x - STEP_SIZE / 2,
-                y - STEP_SIZE / 2,
-                STEP_SIZE,
-                STEP_SIZE,
+                x - CURSOR_SIZE / 2,
+                y - CURSOR_SIZE / 2,
+                CURSOR_SIZE,
+                CURSOR_SIZE,
                 1,
                 0.0,
                 0.0,
                 color,
             );
 
-            let white_size = STEP_SIZE - 2;
+            let white_size = CURSOR_SIZE - 2;
             gfx.draw_ellipse(
                 x - white_size / 2,
                 y - white_size / 2,
@@ -110,7 +161,7 @@ impl PlayerCursor {
                 Color::WHITE.into(),
             );
 
-            let mid_size = STEP_SIZE / 4;
+            let mid_size = CURSOR_SIZE / 4;
             gfx.draw_ellipse(
                 x - mid_size / 2,
                 y - mid_size / 2,

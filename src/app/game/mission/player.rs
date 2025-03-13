@@ -1,13 +1,13 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32};
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 use crate::app::game::mission::cursor::PlayerCursor;
 use crate::app::game::mission::heroes::hero::hero_skill::HeroSkill;
 use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use pd::graphics::color::Color;
-use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 
 #[derive(Default)]
 pub struct Player {
@@ -19,26 +19,23 @@ impl Player {
         self.mana as i32
     }
 
+    pub fn consume_mana(&mut self, amount: i32) {
+        self.mana -= amount as f32;
+    }
+
     pub fn restore_mana(&mut self, _skill: HeroSkill) {
         self.mana += 1.0;
     }
 
     pub(super) fn update(
         &mut self,
-        map: &mut Map,
-        cursor: &PlayerCursor,
+        _map: &mut Map,
+        _cursor: &PlayerCursor,
         _v_screen: &VScreen,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) {
         self.handle_income(app_ctx);
-
-        const MANA_DROP_COST: f32 = 1.0;
-        if app_ctx.buttons_tracker().b().pressed_this_frame() && self.mana > 1.0 {
-            self.mana -= MANA_DROP_COST;
-            map.mana_drops_mut().drop(cursor.position())
-        }
-
         self.draw_ui(app_ctx);
     }
 

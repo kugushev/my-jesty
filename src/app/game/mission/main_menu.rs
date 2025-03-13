@@ -1,29 +1,37 @@
-mod inventory;
+mod enemy_info;
+mod hero_info;
 pub mod main_menu_intent;
 
 use crate::app::app_context::AppContext;
 use crate::app::game::game_context::GameContext;
-use crate::app::game::mission::main_menu::inventory::Inventory;
+use crate::app::game::mission::heroes::Heroes;
+use crate::app::game::mission::main_menu::enemy_info::EnemyInfo;
+use crate::app::game::mission::main_menu::hero_info::HeroInfo;
 use crate::app::game::mission::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::mission::mission_context::MissionContext;
-use crate::app::game::mission::heroes::Heroes;
 use alloc::boxed::Box;
 
 pub(super) enum MainMenu {
     None,
-    Inventory(Box<Inventory>),
-    // todo: EnemyInfo()
+    HeroInfo(Box<HeroInfo>),
+    EnemyInfo(Box<EnemyInfo>),
 }
+
+const MENU_MARGIN_X: i32 = 32;
+const MENU_MARGIN_Y: i32 = 32;
+const MENU_PADDING_Y: i32 = 4;
+const MENU_LINE_HEIGHT: i32 = 16;
 
 impl MainMenu {
     pub(crate) fn switch(&mut self, intent: MainMenuIntent) {
         match intent {
             MainMenuIntent::NotSpecified => {}
-            MainMenuIntent::BackToGame => {
-                *self = MainMenu::None
+            MainMenuIntent::BackToGame => *self = MainMenu::None,
+            MainMenuIntent::HeroInfo(heroId, state) => {
+                *self = MainMenu::HeroInfo(Box::new(HeroInfo::new(heroId, state)))
             }
-            MainMenuIntent::Inventory(heroId) => {
-                *self = MainMenu::Inventory(Box::new(Inventory::new(heroId)))
+            MainMenuIntent::EnemyInfo(state) => {
+                *self = MainMenu::EnemyInfo(Box::new(EnemyInfo::new(state)))
             }
         }
     }
@@ -45,8 +53,11 @@ impl MainMenu {
             MainMenu::None => {
                 println!("None menu should not be called")
             }
-            MainMenu::Inventory(inventory) => {
-                inventory.update(player_squad, app_ctx, game_ctx);
+            MainMenu::HeroInfo(model) => {
+                model.update(player_squad, app_ctx, game_ctx);
+            }
+            MainMenu::EnemyInfo(model) => {
+                model.update(app_ctx, game_ctx);
             }
         }
     }

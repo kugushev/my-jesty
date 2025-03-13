@@ -14,17 +14,15 @@ pub struct CharacterState {
     attack_cooldown: f32,
 }
 
+#[derive(Copy, Clone, Debug)]
+pub struct CharacterStateSummary {
+    pub class: CharacterClass,
+    pub hp: f32,
+}
+
 impl CharacterState {
     pub fn new(class: CharacterClass) -> Self {
-        let max_hp = match class {
-            CharacterClass::Rogue => 15.0,
-            CharacterClass::Warrior => 15.0,
-            CharacterClass::Mage => 15.0,
-            CharacterClass::Militia => 15.0,
-            CharacterClass::Orc => 10.0,
-            CharacterClass::Goblin => 5.0,
-            CharacterClass::DarkKnight => 20.0
-        };
+        let max_hp = class.max_hp() as f32;
         Self {
             class,
             hp: max_hp,
@@ -34,12 +32,11 @@ impl CharacterState {
         }
     }
 
-    pub(super) fn update(&mut self, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {
-        if let Some(dead_counter) = &mut self.dead_counter {
-            *dead_counter -= app_ctx.delta_time();
+    pub fn summary(&self) -> CharacterStateSummary {
+        CharacterStateSummary {
+            class: self.class,
+            hp: self.hp,
         }
-
-        self.attack_cooldown -= app_ctx.delta_time();
     }
 
     pub fn hp(&self) -> i32 {
@@ -49,10 +46,10 @@ impl CharacterState {
     pub fn max_hp(&self) -> i32 {
         self.max_hp as i32
     }
+
     pub fn heal(&mut self, amount: i32) {
         self.hp = min(self.hp + amount as f32, self.max_hp)
     }
-
     pub fn is_dying(&self) -> bool {
         self.dead_counter.is_some()
     }
@@ -103,5 +100,13 @@ impl CharacterState {
     pub fn next_attack_kind(&self, random: &mut SimpleRand) -> AttackKind {
         let attacks = self.class.attacks();
         *random.next_item(&attacks).expect("No attack kind 0_o")
+    }
+
+    pub(super) fn update(&mut self, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {
+        if let Some(dead_counter) = &mut self.dead_counter {
+            *dead_counter -= app_ctx.delta_time();
+        }
+
+        self.attack_cooldown -= app_ctx.delta_time();
     }
 }

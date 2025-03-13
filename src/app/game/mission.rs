@@ -1,3 +1,4 @@
+mod constants;
 mod cursor;
 mod deck;
 mod enemies;
@@ -8,7 +9,6 @@ pub mod map;
 pub mod mission_context;
 mod npc;
 mod player;
-mod constants;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
@@ -74,8 +74,10 @@ impl Mission {
             self.v_screen.update();
             self.player_cursor.update(
                 &self.v_screen,
+                &mut self.player,
                 &self.heroes,
                 &self.enemies,
+                &mut self.map,
                 &mut self.context,
                 app_ctx,
                 game_ctx,
@@ -98,7 +100,8 @@ impl Mission {
             );
             self.enemies
                 .update(&self.v_screen, &mut self.heroes, app_ctx, game_ctx);
-            self.deck.update(&mut self.heroes, &mut self.player, app_ctx, game_ctx);
+            self.deck
+                .update(&mut self.heroes, &mut self.player, app_ctx, game_ctx);
         } else {
             self.main_menu
                 .update(&mut self.heroes, &mut self.context, app_ctx, game_ctx);

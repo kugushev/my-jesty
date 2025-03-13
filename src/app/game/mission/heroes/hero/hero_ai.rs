@@ -207,7 +207,7 @@ fn aggro<'lt_enemies>(
     app_ctx: &mut AppContext,
     my_position: Position,
 ) -> Option<Decision<'lt_enemies>> {
-    for enemy in enemies.enemies() {
+    for enemy in enemies.enemies_mut() {
         if enemy.character().state().is_dying() {
             continue;
         }

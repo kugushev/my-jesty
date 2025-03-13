@@ -11,7 +11,6 @@ use crate::app::game::mission::map::Map;
 use crate::app::game::mission::npc::NpcBound;
 use alloc::vec;
 use alloc::vec::Vec;
-use core::slice::IterMut;
 
 pub struct Enemies {
     enemies: Vec<Enemy>,
@@ -42,8 +41,12 @@ impl Enemies {
         Self { enemies }
     }
 
-    pub fn enemies(&mut self) -> IterMut<Enemy> {
-        self.enemies.iter_mut()
+    pub fn enemies(&self) -> &[Enemy] {
+        self.enemies.as_slice()
+    }
+
+    pub fn enemies_mut(&mut self) -> &mut [Enemy] {
+        self.enemies.as_mut_slice()
     }
 
     pub(super) fn update(

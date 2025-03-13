@@ -10,8 +10,8 @@ use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::hero::Hero;
 use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
-use alloc::vec::Vec;
 use alloc::vec;
+use alloc::vec::Vec;
 use hero::hero_id::HeroID;
 use pd::graphics::color::Color;
 
@@ -49,6 +49,10 @@ impl Heroes {
         Self { heroes }
     }
 
+    pub fn heroes(&self) -> &[Hero] {
+        self.heroes.as_slice()
+    }
+
     pub fn heroes_mut(&mut self) -> &mut [Hero] {
         self.heroes.as_mut_slice()
     }
@@ -70,6 +74,10 @@ impl Heroes {
             }
         }
 
+        self.draw_ui(app_ctx);
+    }
+
+    fn draw_ui(&mut self, app_ctx: &mut AppContext) {
         const WIDTH: i32 = 80;
         const HEIGHT: i32 = UI_FOOTER_HEIGHT;
         const PADDING: i32 = 4;
