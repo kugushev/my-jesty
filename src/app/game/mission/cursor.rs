@@ -7,6 +7,7 @@ use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::mission_context::MissionContext;
 use pd::graphics::color::Color;
+use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 
 pub(super) struct PlayerCursor {
     x: i32,
@@ -69,8 +70,9 @@ impl PlayerCursor {
             self.x = 0;
         }
 
-        if self.y > SCREEN_HEIGHT_I32 {
-            self.y = SCREEN_HEIGHT_I32;
+        const CLIP_Y: i32 = SCREEN_HEIGHT_I32 - UI_FOOTER_HEIGHT;
+        if self.y > CLIP_Y {
+            self.y = CLIP_Y;
         } else if self.y < 0 {
             self.y = 0;
         }

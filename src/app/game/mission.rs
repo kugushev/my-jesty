@@ -8,6 +8,7 @@ pub mod map;
 pub mod mission_context;
 mod npc;
 mod player;
+mod constants;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;

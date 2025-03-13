@@ -7,6 +7,7 @@ use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use pd::graphics::color::Color;
+use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 
 #[derive(Default)]
 pub struct Player {
@@ -18,7 +19,7 @@ impl Player {
         self.mana as i32
     }
 
-    pub fn restore_mana(&mut self, skill: HeroSkill) {
+    pub fn restore_mana(&mut self, _skill: HeroSkill) {
         self.mana += 1.0;
     }
 
@@ -51,7 +52,7 @@ impl Player {
         let progress = self.mana - mana as f32;
         app_ctx.gfx().defer(move |gfx| {
             const WIDTH: i32 = 64;
-            const HEIGHT: i32 = 20;
+            const HEIGHT: i32 = UI_FOOTER_HEIGHT;
             gfx.fill_rect(
                 0,
                 SCREEN_HEIGHT_I32 - HEIGHT,

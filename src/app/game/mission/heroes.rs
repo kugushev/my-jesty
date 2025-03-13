@@ -1,16 +1,19 @@
 pub mod hero;
 
 use crate::app::app_context::AppContext;
-use crate::app::common::v_screen::VScreen;
+use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::hero::Hero;
 use crate::app::game::mission::map::Map;
-use alloc::vec;
+use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
+use alloc::vec;
 use hero::hero_id::HeroID;
+use pd::graphics::color::Color;
 
 pub(super) struct Heroes {
     heroes: Vec<Hero>,
@@ -65,6 +68,31 @@ impl Heroes {
                 let others = left.iter().chain(right.iter()).collect();
                 hero.update(v_screen, enemies, map, deck, app_ctx, game_ctx, others)
             }
+        }
+
+        const WIDTH: i32 = 80;
+        const HEIGHT: i32 = UI_FOOTER_HEIGHT;
+        const PADDING: i32 = 4;
+        const Y: i32 = SCREEN_HEIGHT_I32 - HEIGHT;
+        let mut x: i32 = SCREEN_WIDTH_I32 - WIDTH;
+        for hero in self.heroes.iter() {
+            let id = hero.id();
+            let state = hero.character().state();
+            let hp_left = state.hp() as f32 / state.max_hp() as f32;
+
+            app_ctx.gfx().defer(move |gfx| {
+                gfx.fill_rect(x, Y, WIDTH, HEIGHT, Color::WHITE.into());
+                // draw hp
+                let hp_bar_length = (WIDTH as f32 * hp_left) as i32;
+                gfx.draw_line(x, Y, x + hp_bar_length, Y, 2, Color::BLACK.into());
+
+                const TEXT_PADDING_X: i32 = 4;
+                const TEXT_PADDING_Y: i32 = 2;
+                gfx.draw_text(id.id(), x + TEXT_PADDING_X, Y + TEXT_PADDING_Y)
+                    .fine();
+            });
+
+            x -= WIDTH + PADDING;
         }
     }
 }
