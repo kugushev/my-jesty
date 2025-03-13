@@ -86,7 +86,7 @@ impl Hero {
         self.mood = match decision {
             Decision::Nothing => self.mood,
             Decision::Attack { target, kind, .. } => {
-                attack(self, target, kind);
+                attack(self, target, kind, app_ctx.random());
                 HeroMood::Normal
             }
             Decision::Move {

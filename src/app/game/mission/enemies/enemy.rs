@@ -54,7 +54,7 @@ impl Enemy {
         match decision {
             Decision::Nothing => {}
             Decision::Attack { target, kind, .. } => {
-                attack(self, target, kind);
+                attack(self, target, kind, app_ctx.random());
             }
             Decision::Move { target, running } => {
                 self.character
