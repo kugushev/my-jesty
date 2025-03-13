@@ -88,7 +88,8 @@ impl PlayerCursor {
                 if distance <= CURSOR_SIZE_F32 {
                     mission_ctx.open_menu(MainMenuIntent::HeroInfo(
                         hero.id(),
-                        hero.character().state().summary(),
+                        hero.character().state().snapshot(),
+                        hero.character().stats_snapshot()
                     ));
                     return;
                 }
@@ -98,7 +99,8 @@ impl PlayerCursor {
                 let distance = enemy.position().vec().distance(self.position.vec());
                 if distance <= CURSOR_SIZE_F32 {
                     mission_ctx.open_menu(MainMenuIntent::EnemyInfo(
-                        enemy.character().state().summary(),
+                        enemy.character().state().snapshot(),
+                        enemy.character().stats_snapshot()
                     ));
                     return;
                 }

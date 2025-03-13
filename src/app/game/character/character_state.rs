@@ -3,37 +3,40 @@ use crate::app::common::min;
 use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::attack::damage::Damage;
 use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::character::character_stats::CharacterStats;
 use crate::app::game::game_context::GameContext;
 use crate::utils::SimpleRand;
+use alloc::rc::Rc;
+use core::cell::RefCell;
 
 pub struct CharacterState {
     class: CharacterClass,
+    stats: Rc<RefCell<CharacterStats>>,
     hp: f32,
-    max_hp: f32,
     dead_counter: Option<f32>,
     attack_cooldown: f32,
 }
 
 #[derive(Copy, Clone, Debug)]
-pub struct CharacterStateSummary {
+pub struct CharacterStateSnapshot {
     pub class: CharacterClass,
     pub hp: f32,
 }
 
 impl CharacterState {
-    pub fn new(class: CharacterClass) -> Self {
-        let max_hp = class.max_hp() as f32;
+    pub fn new(class: CharacterClass, stats: Rc<RefCell<CharacterStats>>) -> Self {
+        let max_hp = stats.borrow().max_hp() as f32;
         Self {
             class,
+            stats,
             hp: max_hp,
-            max_hp,
             dead_counter: None,
             attack_cooldown: 0.0,
         }
     }
 
-    pub fn summary(&self) -> CharacterStateSummary {
-        CharacterStateSummary {
+    pub fn snapshot(&self) -> CharacterStateSnapshot {
+        CharacterStateSnapshot {
             class: self.class,
             hp: self.hp,
         }
@@ -44,11 +47,11 @@ impl CharacterState {
     }
 
     pub fn max_hp(&self) -> i32 {
-        self.max_hp as i32
+        self.stats.borrow().max_hp()
     }
 
     pub fn heal(&mut self, amount: i32) {
-        self.hp = min(self.hp + amount as f32, self.max_hp)
+        self.hp = min(self.hp + amount as f32, self.max_hp() as f32);
     }
     pub fn is_dying(&self) -> bool {
         self.dead_counter.is_some()
@@ -68,13 +71,12 @@ impl CharacterState {
         }
 
         const RESURRECTION_SECONDS: f32 = 5.0;
+        let max_hp = self.max_hp() as f32;
+        let hp_increment = (max_hp / RESURRECTION_SECONDS) * app_ctx.delta_time();
 
-        let hp_increment = (self.max_hp / RESURRECTION_SECONDS) * app_ctx.delta_time();
         self.hp += hp_increment;
-        println!("Resurrect {}+{} / {}", self.hp, hp_increment, self.max_hp);
-
-        if self.hp >= self.max_hp {
-            self.hp = self.max_hp;
+        if self.hp >= max_hp {
+            self.hp = max_hp;
             self.dead_counter = None;
         }
     }

@@ -1,6 +1,7 @@
 mod enemy_info;
 mod hero_info;
 pub mod main_menu_intent;
+mod common;
 
 use crate::app::app_context::AppContext;
 use crate::app::game::game_context::GameContext;
@@ -27,11 +28,11 @@ impl MainMenu {
         match intent {
             MainMenuIntent::NotSpecified => {}
             MainMenuIntent::BackToGame => *self = MainMenu::None,
-            MainMenuIntent::HeroInfo(heroId, state) => {
-                *self = MainMenu::HeroInfo(Box::new(HeroInfo::new(heroId, state)))
+            MainMenuIntent::HeroInfo(heroId, state, stats) => {
+                *self = MainMenu::HeroInfo(Box::new(HeroInfo::new(heroId, state, stats)))
             }
-            MainMenuIntent::EnemyInfo(state) => {
-                *self = MainMenu::EnemyInfo(Box::new(EnemyInfo::new(state)))
+            MainMenuIntent::EnemyInfo(state, stats) => {
+                *self = MainMenu::EnemyInfo(Box::new(EnemyInfo::new(state, stats)))
             }
         }
     }

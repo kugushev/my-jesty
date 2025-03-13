@@ -30,16 +30,4 @@ impl CharacterClass {
             CharacterClass::DarkKnight => vec![Stab, Swing],
         }
     }
-
-    pub(crate) fn max_hp(&self) -> i32 {
-        match self {
-            CharacterClass::Rogue => 15,
-            CharacterClass::Warrior => 15,
-            CharacterClass::Mage => 15,
-            CharacterClass::Militia => 15,
-            CharacterClass::Orc => 10,
-            CharacterClass::Goblin => 5,
-            CharacterClass::DarkKnight => 20,
-        }
-    }
 }

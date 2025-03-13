@@ -5,9 +5,12 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_state::CharacterState;
+use crate::app::game::character::character_stats::{CharacterStats, CharacterStatsSnapshot};
 use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::character_view::CharacterView;
 use crate::app::game::game_context::GameContext;
+use alloc::rc::Rc;
+use core::cell::RefCell;
 use core::ops::Mul;
 use micromath::vector::Vector;
 
@@ -18,6 +21,7 @@ mod character_animator;
 mod character_attributes;
 pub mod character_class;
 pub mod character_state;
+pub mod character_stats;
 pub mod character_task;
 pub mod character_view;
 
@@ -26,8 +30,9 @@ const ATTACK_COOLDOWN: f32 = 1.0;
 pub const MELEE_DISTANCE: f32 = 32.0;
 
 pub struct Character {
-    state: CharacterState,
     class: CharacterClass,
+    stats: Rc<RefCell<CharacterStats>>,
+    state: CharacterState,
     position: Position,
     view: CharacterView,
     current_task: CharacterTask,
@@ -35,13 +40,20 @@ pub struct Character {
 
 impl Character {
     pub fn new(class: CharacterClass, start_position: Position) -> Self {
+        let stats = Rc::new(RefCell::new(CharacterStats::new(class)));
+        let state = CharacterState::new(class, stats.clone());
         Self {
-            state: CharacterState::new(class),
             class,
+            stats,
+            state,
             position: start_position,
             view: CharacterView::new(class, start_position),
             current_task: CharacterTask::None,
         }
+    }
+
+    pub fn stats_snapshot(&self) -> CharacterStatsSnapshot {
+        self.stats.borrow().snapshot()
     }
 
     pub fn state(&self) -> &CharacterState {
