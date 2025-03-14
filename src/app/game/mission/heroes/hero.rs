@@ -3,6 +3,7 @@ use crate::app::common::math_ex::VectorEx;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::attack::attack;
+use crate::app::game::attack::attacker::Attackable;
 use crate::app::game::character::character_aggregator::CharacterAggregator;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_task::CharacterTask;
@@ -11,16 +12,16 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::hero::hero_ai::{Decision, HeroAI};
+use crate::app::game::mission::heroes::hero::hero_exp::HeroExp;
 use crate::app::game::mission::heroes::hero::hero_mood::HeroMood;
 use crate::app::game::mission::heroes::hero::hero_skill::HeroSkill;
 use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
 use hero_id::HeroID;
-use micromath::vector::Vector;
-use crate::app::game::attack::attacker::Attackable;
 
 mod hero_ai;
+mod hero_exp;
 pub mod hero_id;
 mod hero_mood;
 pub mod hero_skill;
@@ -30,9 +31,10 @@ pub struct Hero {
     character: Character,
     ai: HeroAI,
     mood: HeroMood,
+    exp: HeroExp,
 }
 
-const HEAL_DISTANCE: f32 = 100.0;
+const HEAL_DISTANCE: f32 = 10.0;
 
 impl Hero {
     pub(super) fn new(id: HeroID, class: CharacterClass, start_position: Position) -> Self {
@@ -42,6 +44,7 @@ impl Hero {
             character,
             ai: Default::default(),
             mood: HeroMood::Normal,
+            exp: HeroExp::default(),
         }
     }
 
@@ -51,6 +54,10 @@ impl Hero {
 
     pub fn character(&self) -> &Character {
         &self.character
+    }
+
+    pub fn exp(&self) -> &HeroExp {
+        &self.exp
     }
 
     pub fn apply(&mut self, skill: HeroSkill) {
@@ -108,6 +115,7 @@ impl Hero {
         self.handle_dead_status(app_ctx, others);
         self.character.update(v_screen, app_ctx, game_ctx);
         self.draw_mood(v_screen, app_ctx);
+        self.handle_exp(app_ctx);
     }
 
     fn handle_dead_status(&mut self, app_ctx: &mut AppContext, others: Vec<&Hero>) {
@@ -118,9 +126,17 @@ impl Hero {
                 if !my_position.is_in_reach(other.position()) {
                     continue;
                 }
+                
+                if other.character.state().is_dead() { 
+                    continue;
+                }
 
                 if other.character.position().best_distance(my_position) <= HEAL_DISTANCE {
-                    self.character.state_mut().resurrecting(app_ctx);
+                    let resurrected = self.character.state_mut().resurrecting(app_ctx);
+                    if resurrected {
+                        self.exp.unfreeze();
+                    }
+
                     self.mood = HeroMood::Better;
                 }
             }
@@ -146,6 +162,15 @@ impl Hero {
                 )
                 .fine();
             });
+        }
+    }
+
+    fn handle_exp(&mut self, app_ctx: &mut AppContext) {
+        // consider getting downed as getting experience
+        if self.character.state().is_dead() {
+            let stats = self.character.stats();
+            self.exp.level_up(stats.borrow_mut(), app_ctx.random());
+            self.exp.freeze();
         }
     }
 }

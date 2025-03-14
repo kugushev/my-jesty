@@ -34,3 +34,19 @@ pub(super) fn draw_stats(gfx: &mut Graphics<Cache>, mut y: i32, stats: Character
         *y += MENU_LINE_HEIGHT + MENU_PADDING_Y;
     }
 }
+
+pub(super) struct LineGen(i32);
+
+impl Default for LineGen {
+    fn default() -> Self {
+        Self(MENU_MARGIN_Y)
+    }
+}
+
+impl LineGen {
+    pub fn next(&mut self) -> i32 {
+        let y = self.0;
+        self.0 += MENU_LINE_HEIGHT;
+        y
+    }
+}

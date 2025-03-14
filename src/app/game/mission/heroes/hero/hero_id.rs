@@ -6,7 +6,7 @@ impl HeroID {
         Self(id)
     }
 
-    pub fn id(&self) -> &'static str {
+    pub fn name(&self) -> &'static str {
         self.0
     }
 }

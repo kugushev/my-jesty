@@ -55,7 +55,7 @@ impl HeroAI {
 
         match me.task() {
             CharacterTask::None => self.while_idle(me, others, enemies, map, app_ctx),
-            CharacterTask::MoveTo { .. } => self.while_move(me, &others, enemies, app_ctx),
+            CharacterTask::MoveTo { .. } => self.while_move(me, &others, enemies, map, app_ctx),
             CharacterTask::Attack { .. } => Self::while_attack(me, app_ctx),
         }
     }
@@ -95,11 +95,16 @@ impl HeroAI {
         me: &Character,
         others: &Vec<&Hero>,
         enemies: &'lt_enemies mut Enemies,
+        map: &mut Map,
         app_ctx: &mut AppContext,
     ) -> Decision<'lt_enemies> {
         let my_position = me.position();
 
         if let Some(value) = aggro(me, enemies, app_ctx, my_position) {
+            return value;
+        }
+
+        if let Some(value) = mana_drops(map, my_position) {
             return value;
         }
 
@@ -160,14 +165,6 @@ impl HeroAI {
         let crush = others.iter().find(|other| other.id == crush)?;
 
         let crush_position = crush.character.position();
-
-        if crush.character.state().is_dead() {
-            return Some(Decision::Move {
-                target: crush_position,
-                running: true,
-                mood: HeroMood::Love,
-            });
-        }
 
         const FRIENDSHIP_AREA: f32 = 100.0;
         if my_position.best_distance(crush_position) > FRIENDSHIP_AREA {

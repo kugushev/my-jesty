@@ -2,6 +2,8 @@ use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::attack::damage::Damage;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::utils::SimpleRand;
+use core::ffi::c_int;
+use CharacterClass::*;
 
 pub struct CharacterStats {
     class: CharacterClass,
@@ -33,28 +35,28 @@ impl CharacterStats {
             lck: 0,
         };
         match class {
-            CharacterClass::Warrior => {
+            Warrior => {
                 stats.str = 1;
                 stats.sta = 1;
             }
-            CharacterClass::Rogue => {
+            Rogue => {
                 stats.agl = 1;
                 stats.lck = 1;
             }
-            CharacterClass::Mage => {
+            Mage => {
                 stats.int = 2;
             }
-            CharacterClass::Militia => {
+            Militia => {
                 stats.str = 1;
                 stats.agl = 1;
             }
 
             // enemies
-            CharacterClass::Orc => stats.str = 2,
-            CharacterClass::Goblin => stats.agl = 1,
-            CharacterClass::DarkKnight => {
-                stats.str = 2;
-                stats.agl = 2;
+            Orc => stats.str = 3,
+            Goblin => stats.agl = 1,
+            DarkKnight => {
+                stats.str = 5;
+                stats.agl = 5;
             }
         }
 
@@ -104,13 +106,47 @@ impl CharacterStats {
         }
     }
 
+    pub fn on_level_up(&mut self, random: &mut SimpleRand) {
+        // up a primary stat
+        match self.class {
+            Rogue => {
+                self.agl += 1;
+            }
+            Warrior => {
+                self.str += 1;
+            }
+            Mage => {
+                self.int += 1;
+            }
+            Militia => match random.next_range(0, 2) {
+                0 => self.str += 1,
+                1 => self.agl += 1,
+                unexpected => {
+                    println!("Unexpected {}", unexpected);
+                }
+            },
+
+            // no lvl up for enemies so far
+            Orc | Goblin | DarkKnight => {}
+        }
+
+        // up a random stat
+        match random.next_range(0, 5) {
+            0 => self.str += 1,
+            1 => self.agl += 1,
+            2 => self.int += 1,
+            3 => self.sta += 1,
+            4 => self.lck += 1,
+            unexpected => {
+                println!("Unexpected {}", unexpected);
+            }
+        }
+    }
+
     fn weapon_damage(&self, random: &mut SimpleRand) -> i32 {
         match self.class {
-            CharacterClass::Rogue
-            | CharacterClass::Warrior
-            | CharacterClass::Mage
-            | CharacterClass::Militia => random.next_range(0, 2),
-            CharacterClass::Orc | CharacterClass::Goblin | CharacterClass::DarkKnight => 0,
+            Rogue | Warrior | Mage | Militia => random.next_range(0, 2),
+            Orc | Goblin | DarkKnight => 0,
         }
     }
 }

@@ -42,7 +42,7 @@ impl Deck {
         let mut y = 20;
         graphics.set_font(&self.font);
         for (id, skill) in self.cards.iter().rev() {
-            let title = format!("{} {}", skill.name(), id.id());
+            let title = format!("{} {}", skill.name(), id.name());
             graphics.draw_text(title, 0, y).fine();
             y += TEXT_HEIGHT * 2;
         }
@@ -84,7 +84,7 @@ impl Deck {
 
             index -= 1;
 
-            let title = format!("{} {}", skill.name(), id.id());
+            let title = format!("{} {}", skill.name(), id.name());
             let item = SimpleMenuItem::new(
                 title,
                 {

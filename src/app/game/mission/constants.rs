@@ -1,1 +1,1 @@
-pub(super) const UI_FOOTER_HEIGHT: i32 = 20;
+pub(super) const UI_FOOTER_HEIGHT: i32 = 40;

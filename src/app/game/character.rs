@@ -56,6 +56,10 @@ impl Character {
         self.stats.borrow().snapshot()
     }
 
+    pub fn stats(&self) -> Rc<RefCell<CharacterStats>> {
+        self.stats.clone()
+    }
+
     pub fn state(&self) -> &CharacterState {
         &self.state
     }

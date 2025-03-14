@@ -4,7 +4,7 @@ use crate::app::game::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::heroes::hero::hero_id::HeroID;
 use crate::app::game::mission::heroes::Heroes;
-use crate::app::game::mission::main_menu::common::{draw_hp, draw_stats};
+use crate::app::game::mission::main_menu::common::{draw_hp, draw_stats, LineGen};
 use crate::app::game::mission::main_menu::{
     MENU_LINE_HEIGHT, MENU_MARGIN_X, MENU_MARGIN_Y, MENU_PADDING_Y,
 };
@@ -43,10 +43,16 @@ impl HeroInfo {
         app_ctx.gfx().defer(move |gfx| {
             gfx.clear(Color::WHITE.into());
 
-            gfx.draw_text(id.id(), MENU_MARGIN_X, MENU_MARGIN_Y).fine();
-
-            draw_hp(gfx, MENU_LINE_HEIGHT, state, stats);
-            draw_stats(gfx, MENU_LINE_HEIGHT * 3, stats);
+            let mut line = LineGen::default();
+            gfx.draw_text(id.name(), MENU_MARGIN_X, line.next()).fine();
+            gfx.draw_text(
+                format!("Class: {}", state.class),
+                MENU_MARGIN_X,
+                line.next(),
+            )
+            .fine();
+            draw_hp(gfx, line.next(), state, stats);
+            draw_stats(gfx, line.next(), stats);
         });
     }
 }

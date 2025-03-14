@@ -10,8 +10,8 @@ use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::hero::Hero;
 use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
-use alloc::vec;
 use alloc::vec::Vec;
+use alloc::{format, vec};
 use hero::hero_id::HeroID;
 use pd::graphics::color::Color;
 
@@ -26,22 +26,22 @@ impl Heroes {
         let zone = map.heroes_zone();
 
         heroes.push(Hero::new(
-            HeroID::new("Warrior"),
+            HeroID::new("Grunty"),
             CharacterClass::Warrior,
             zone.get_random_position(app_ctx.random()),
         ));
         heroes.push(Hero::new(
-            HeroID::new("Rogue"),
+            HeroID::new("Knife"),
             CharacterClass::Rogue,
             zone.get_random_position(app_ctx.random()),
         ));
         heroes.push(Hero::new(
-            HeroID::new("Mage"),
+            HeroID::new("Spelly"),
             CharacterClass::Mage,
             zone.get_random_position(app_ctx.random()),
         ));
         heroes.push(Hero::new(
-            HeroID::new("Militia"),
+            HeroID::new("Pike"),
             CharacterClass::Militia,
             zone.get_random_position(app_ctx.random()),
         ));
@@ -81,12 +81,14 @@ impl Heroes {
         const WIDTH: i32 = 80;
         const HEIGHT: i32 = UI_FOOTER_HEIGHT;
         const PADDING: i32 = 4;
+        const LINE_HEIGHT: i32 = UI_FOOTER_HEIGHT / 2;
         const Y: i32 = SCREEN_HEIGHT_I32 - HEIGHT;
         let mut x: i32 = SCREEN_WIDTH_I32 - WIDTH;
         for hero in self.heroes.iter() {
             let id = hero.id();
             let state = hero.character().state();
             let hp_left = state.hp() as f32 / state.max_hp() as f32;
+            let level = hero.exp().level();
 
             app_ctx.gfx().defer(move |gfx| {
                 gfx.fill_rect(x, Y, WIDTH, HEIGHT, Color::WHITE.into());
@@ -96,7 +98,11 @@ impl Heroes {
 
                 const TEXT_PADDING_X: i32 = 4;
                 const TEXT_PADDING_Y: i32 = 2;
-                gfx.draw_text(id.id(), x + TEXT_PADDING_X, Y + TEXT_PADDING_Y)
+
+                gfx.draw_text(id.name(), x + TEXT_PADDING_X, Y + TEXT_PADDING_Y)
+                    .fine();
+                let info = format!("Lvl:{}", level);
+                gfx.draw_text(info, x + TEXT_PADDING_X, Y + TEXT_PADDING_Y + LINE_HEIGHT)
                     .fine();
             });
 

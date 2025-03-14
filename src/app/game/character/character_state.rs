@@ -65,9 +65,9 @@ impl CharacterState {
         }
     }
 
-    pub fn resurrecting(&mut self, app_ctx: &mut AppContext) {
+    pub fn resurrecting(&mut self, app_ctx: &mut AppContext) -> bool {
         if self.dead_counter.is_none() {
-            return;
+            return false;
         }
 
         const RESURRECTION_SECONDS: f32 = 5.0;
@@ -78,6 +78,9 @@ impl CharacterState {
         if self.hp >= max_hp {
             self.hp = max_hp;
             self.dead_counter = None;
+            true
+        } else {
+            false
         }
     }
 

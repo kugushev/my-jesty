@@ -24,7 +24,7 @@ impl Player {
     }
 
     pub fn restore_mana(&mut self, _skill: HeroSkill) {
-        self.mana += 1.0;
+        self.mana += 0.1;
     }
 
     pub(super) fn update(
@@ -49,7 +49,7 @@ impl Player {
         let progress = self.mana - mana as f32;
         app_ctx.gfx().defer(move |gfx| {
             const WIDTH: i32 = 64;
-            const HEIGHT: i32 = UI_FOOTER_HEIGHT;
+            const HEIGHT: i32 = UI_FOOTER_HEIGHT / 2;
             gfx.fill_rect(
                 0,
                 SCREEN_HEIGHT_I32 - HEIGHT,
