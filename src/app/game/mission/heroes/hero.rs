@@ -126,8 +126,8 @@ impl Hero {
                 if !my_position.is_in_reach(other.position()) {
                     continue;
                 }
-                
-                if other.character.state().is_dead() { 
+
+                if other.character.state().is_dead() {
                     continue;
                 }
 
@@ -169,7 +169,7 @@ impl Hero {
         // consider getting downed as getting experience
         if self.character.state().is_dead() {
             let stats = self.character.stats();
-            self.exp.level_up(stats.borrow_mut(), app_ctx.random());
+            self.exp.gain_exp(stats.borrow_mut(), app_ctx.random());
             self.exp.freeze();
         }
     }

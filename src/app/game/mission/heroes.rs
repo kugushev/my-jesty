@@ -88,7 +88,7 @@ impl Heroes {
             let id = hero.id();
             let state = hero.character().state();
             let hp_left = state.hp() as f32 / state.max_hp() as f32;
-            let level = hero.exp().level();
+            let level = hero.character().stats().borrow().level();
 
             app_ctx.gfx().defer(move |gfx| {
                 gfx.fill_rect(x, Y, WIDTH, HEIGHT, Color::WHITE.into());

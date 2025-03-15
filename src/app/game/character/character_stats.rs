@@ -2,11 +2,11 @@ use crate::app::game::attack::attack_kind::AttackKind;
 use crate::app::game::attack::damage::Damage;
 use crate::app::game::character::character_class::CharacterClass;
 use crate::utils::SimpleRand;
-use core::ffi::c_int;
 use CharacterClass::*;
 
 pub struct CharacterStats {
     class: CharacterClass,
+    level: i32,
     str: i32,
     agl: i32,
     int: i32,
@@ -16,6 +16,7 @@ pub struct CharacterStats {
 
 #[derive(Copy, Clone, Debug)]
 pub struct CharacterStatsSnapshot {
+    pub level: i32,
     pub str: i32,
     pub agl: i32,
     pub int: i32,
@@ -28,6 +29,7 @@ impl CharacterStats {
     pub(crate) fn new(class: CharacterClass) -> CharacterStats {
         let mut stats = CharacterStats {
             class,
+            level: 1,
             str: 0,
             agl: 0,
             int: 0,
@@ -61,6 +63,10 @@ impl CharacterStats {
         }
 
         stats
+    }
+
+    pub fn level(&self) -> i32 {
+        self.level
     }
 
     pub fn max_hp(&self) -> i32 {
@@ -97,6 +103,7 @@ impl CharacterStats {
 
     pub fn snapshot(&self) -> CharacterStatsSnapshot {
         CharacterStatsSnapshot {
+            level: self.level,
             str: self.str,
             agl: self.agl,
             int: self.int,
@@ -106,41 +113,45 @@ impl CharacterStats {
         }
     }
 
-    pub fn on_level_up(&mut self, random: &mut SimpleRand) {
-        // up a primary stat
-        match self.class {
-            Rogue => {
-                self.agl += 1;
+    pub fn set_level(&mut self, random: &mut SimpleRand, level: i32) {
+        for _ in self.level..(level + 1) {
+            // up a primary stat
+            match self.class {
+                Rogue => {
+                    self.agl += 1;
+                }
+                Warrior => {
+                    self.str += 1;
+                }
+                Mage => {
+                    self.int += 1;
+                }
+                Militia => match random.next_range(0, 2) {
+                    0 => self.str += 1,
+                    1 => self.agl += 1,
+                    unexpected => {
+                        println!("Unexpected {}", unexpected);
+                    }
+                },
+
+                // no lvl up for enemies so far
+                Orc | Goblin | DarkKnight => {}
             }
-            Warrior => {
-                self.str += 1;
-            }
-            Mage => {
-                self.int += 1;
-            }
-            Militia => match random.next_range(0, 2) {
+
+            // up a random stat
+            match random.next_range(0, 5) {
                 0 => self.str += 1,
                 1 => self.agl += 1,
+                2 => self.int += 1,
+                3 => self.sta += 1,
+                4 => self.lck += 1,
                 unexpected => {
                     println!("Unexpected {}", unexpected);
                 }
-            },
-
-            // no lvl up for enemies so far
-            Orc | Goblin | DarkKnight => {}
-        }
-
-        // up a random stat
-        match random.next_range(0, 5) {
-            0 => self.str += 1,
-            1 => self.agl += 1,
-            2 => self.int += 1,
-            3 => self.sta += 1,
-            4 => self.lck += 1,
-            unexpected => {
-                println!("Unexpected {}", unexpected);
             }
         }
+
+        self.level = level;
     }
 
     fn weapon_damage(&self, random: &mut SimpleRand) -> i32 {

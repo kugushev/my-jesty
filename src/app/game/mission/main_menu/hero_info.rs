@@ -5,9 +5,7 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::heroes::hero::hero_id::HeroID;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::main_menu::common::{draw_hp, draw_stats, LineGen};
-use crate::app::game::mission::main_menu::{
-    MENU_LINE_HEIGHT, MENU_MARGIN_X, MENU_MARGIN_Y, MENU_PADDING_Y,
-};
+use crate::app::game::mission::main_menu::MENU_MARGIN_X;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use pd::graphics::color::Color;
@@ -51,8 +49,14 @@ impl HeroInfo {
                 line.next(),
             )
             .fine();
-            draw_hp(gfx, line.next(), state, stats);
-            draw_stats(gfx, line.next(), stats);
+            gfx.draw_text(
+                format!("Level: {}", stats.level),
+                MENU_MARGIN_X,
+                line.next(),
+            )
+            .fine();
+            draw_hp(gfx, &mut line, state, stats);
+            draw_stats(gfx, &mut line, stats);
         });
     }
 }
