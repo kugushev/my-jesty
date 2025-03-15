@@ -7,6 +7,7 @@ use crate::app::app_state::AppStateIntent;
 use crate::app::common::sprites_cache::SpritesCache;
 use crate::utils::SimpleRand;
 use pd::system::System;
+use crate::app::home::campaigns::Campaigns;
 
 pub struct AppContext {
     delta_time: f32,

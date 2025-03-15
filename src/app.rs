@@ -11,7 +11,6 @@ use pd::display::Display;
 use pd::graphics::color::Color;
 use pd::graphics::Graphics;
 use pd::sprite::update_and_draw_sprites;
-use pd::sys::ffi::PDSystemEvent;
 use pd::sys::EventLoopCtrl;
 use pd::system::event::SystemEvent;
 use pd::system::prelude::*;

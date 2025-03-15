@@ -5,7 +5,12 @@ use alloc::boxed::Box;
 use pd::system::prelude::SystemEvent;
 
 pub enum GameState {
+    // текст следующей миссии + можно посмотреть на своих героев
+    // Briefing(),
+    // воюем
     Mission(Box<Option<Mission>>),
+    // Текст с результатами миссии, кнопка - следующая миссия
+    // Debriefing()
 }
 
 impl Default for GameState {

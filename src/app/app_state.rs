@@ -5,7 +5,7 @@ use alloc::boxed::Box;
 use pd::sys::ffi::PDSystemEvent;
 
 pub enum AppState {
-    Home(Box<Option<Home>>),
+    Home(Box<Home>),
     Game(Box<Game>),
 }
 
@@ -17,32 +17,27 @@ pub enum AppStateIntent {
 
 impl Default for AppState {
     fn default() -> Self {
-        Self::game()
+        Self::home()
     }
 }
 
 impl AppState {
     pub(super) fn home() -> Self {
-        Self::Home(Box::new(None))
+        Self::Home(Box::new(Home::new()))
     }
 
     pub(super) fn game() -> Self {
         Self::Game(Box::new(Game::new()))
     }
 
+
     pub(super) fn update(&mut self, ctx: &mut AppContext) {
         match self {
+            AppState::Home(home) => {
+                home.update(ctx);
+            }
             AppState::Game(game) => {
                 game.update(ctx);
-            }
-            AppState::Home(home) => {
-                if home.is_none() {
-                    *home = Box::new(Some(Home::new()));
-                }
-
-                if let Some(home) = home.as_mut() {
-                    home.update(ctx);
-                }
             }
         }
     }
@@ -52,7 +47,7 @@ impl AppState {
             AppState::Game(game) => {
                 game.on_event(event, ctx);
             }
-            AppState::Home(home) => {}
+            _ => {}
         }
     }
 }

@@ -1,6 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
-use crate::app::common::v_screen::{SCREEN_WIDTH, SCREEN_WIDTH_I32};
+use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use crate::app::home::campaigns::Campaigns;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use alloc::rc::Rc;
@@ -13,25 +14,23 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt, Graphics};
 
+pub mod campaigns;
+
 pub struct Home {
     background: Rc<Bitmap<bitmap::api::Cache>>,
-    display: Display<display::api::Cache>,
     selected_button: i8,
+    campaigns: Rc<Campaigns>,
 }
-
-const BUTTONS_COUNT: i8 = 3;
 
 impl Home {
     pub(super) fn new() -> Self {
-        let display = Display::new();
-
         let home_bitmap = Bitmap::<bitmap::api::Cache>::load("assets/img/background/home")
             .expect("Missing home.png");
 
         Self {
             background: Rc::new(home_bitmap),
-            display,
             selected_button: 0,
+            campaigns: Rc::new(Campaigns::default()),
         }
     }
 
@@ -48,11 +47,11 @@ impl Home {
         } else if tracker.up().pressed_this_frame() {
             self.selected_button = self.selected_button - 1;
             if self.selected_button < 0 {
-                self.selected_button = BUTTONS_COUNT - 1;
+                self.selected_button = self.campaigns.names().len() as i8 - 1;
             }
         } else if tracker.down().pressed_this_frame() {
             self.selected_button = self.selected_button + 1;
-            if self.selected_button >= BUTTONS_COUNT {
+            if self.selected_button >= self.campaigns.names().len() as i8 {
                 self.selected_button = 0;
             }
         }
@@ -61,28 +60,35 @@ impl Home {
     fn draw(&mut self, app_ctx: &mut AppContext) {
         let background = Rc::downgrade(&self.background);
         let selected_button = self.selected_button;
+        let campaigns = self.campaigns.clone();
+
         app_ctx.gfx().defer(move |gfx| {
             gfx.clear(Color::WHITE);
 
             if let Some(background) = background.upgrade() {
-                gfx.draw(background.as_ref(), 0, 0, BitmapFlip::Unflipped);
+                gfx.draw(background.as_ref(), -70, 0, BitmapFlip::Unflipped);
             }
 
-            for i in 0..BUTTONS_COUNT {
+            let mut i = 0;
+            for name in campaigns.names() {
+                const MARGIN: i32 = 14;
                 const STEP: i32 = 30;
                 draw_button(
                     gfx,
-                    STEP + (STEP * (i as i32)),
-                    format!("New Game {}", i + 1),
+                    MARGIN + (STEP * (i as i32)),
+                    name.clone(),
                     i == selected_button,
                 );
+                i += 1;
             }
+
+            draw_hint(gfx);
         });
     }
 }
 
 fn draw_button(gfx: &Graphics<Cache>, start_y: i32, text: String, is_selected: bool) {
-    let button_width = 100;
+    let button_width = 200;
     let button_height = 20;
     let padding = 10;
     let margin_x = 5;
@@ -101,4 +107,20 @@ fn draw_button(gfx: &Graphics<Cache>, start_y: i32, text: String, is_selected: b
 
     gfx.draw_text(text, start_x + margin_x, start_y + margin_y)
         .fine();
+}
+
+fn draw_hint(gfx: &mut Graphics<Cache>) {
+    const LINE_HEIGHT: i32 = 20;
+    gfx.draw_text(
+        "start/continue: Ⓐ",
+        SCREEN_WIDTH_I32 - 141,
+        SCREEN_HEIGHT_I32 - LINE_HEIGHT * 2,
+    )
+    .fine();
+    gfx.draw_text(
+        "start over: Ⓑ",
+        SCREEN_WIDTH_I32 - 110,
+        SCREEN_HEIGHT_I32 - LINE_HEIGHT,
+    )
+    .fine();
 }
