@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::campaign::Campaign;
 use crate::app::game::Game;
 use crate::app::home::Home;
 use alloc::boxed::Box;
@@ -9,10 +10,10 @@ pub enum AppState {
     Game(Box<Game>),
 }
 
-#[derive(Debug, Copy, Clone)]
+#[derive(Debug, Clone)]
 pub enum AppStateIntent {
     Home,
-    Game,
+    Game(Campaign),
 }
 
 impl Default for AppState {
@@ -26,10 +27,9 @@ impl AppState {
         Self::Home(Box::new(Home::new()))
     }
 
-    pub(super) fn game() -> Self {
-        Self::Game(Box::new(Game::new()))
+    pub(super) fn game(campaign: Campaign) -> Self {
+        Self::Game(Box::new(Game::new(campaign)))
     }
-
 
     pub(super) fn update(&mut self, ctx: &mut AppContext) {
         match self {

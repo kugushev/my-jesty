@@ -23,8 +23,10 @@ use crate::app::game::mission::map::Map;
 use crate::app::game::mission::mission_context::MissionContext;
 use crate::app::game::mission::player::Player;
 use pd::system::prelude::{SystemEvent, SystemEventExt};
+use crate::app::campaign::CampaignMission;
 
 pub struct Mission {
+    mission: CampaignMission,
     context: MissionContext,
     player_cursor: PlayerCursor,
     v_screen: VScreen,
@@ -37,13 +39,13 @@ pub struct Mission {
 }
 
 impl Mission {
-    pub(super) fn new(app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
-        const ZONES: i32 = 6;
-        let map_spec = MapSpec::new(ZONES);
-        let map = Map::new(map_spec, app_ctx, game_ctx);
+    pub(super) fn new(campaign_mission: CampaignMission, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
+        let map_spec = MapSpec::new(campaign_mission.spec.zones.len() as i32);
+        let map = Map::new(&campaign_mission, map_spec, app_ctx, game_ctx);
         let player_squad = Heroes::new(&map, app_ctx, game_ctx);
         let enemies = Enemies::new(&map, app_ctx, game_ctx);
         Self {
+            mission: campaign_mission,
             context: Default::default(),
             player_cursor: PlayerCursor::new(map_spec),
             v_screen: VScreen::new(map_spec),

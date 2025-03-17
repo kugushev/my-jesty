@@ -7,9 +7,6 @@ impl ZoneId {
     pub fn new(idx: i32) -> Self {
         Self(idx)
     }
-    pub fn idx(self) -> i32 {
-        self.0
-    }
     pub(crate) fn same_or_aligned(&self, other: ZoneId, map_spec: &MapSpec) -> bool {
         if self.0 == other.0 {
             return true;

@@ -7,7 +7,6 @@ use crate::app::app_state::AppStateIntent;
 use crate::app::common::sprites_cache::SpritesCache;
 use crate::utils::SimpleRand;
 use pd::system::System;
-use crate::app::home::campaigns::Campaigns;
 
 pub struct AppContext {
     delta_time: f32,
@@ -72,6 +71,6 @@ impl AppContext {
     pub(super) fn after_update(&mut self) -> Option<AppStateIntent> {
         self.deferred_gfx_tasks.process_deferred();
 
-        self.next_scene
+        self.next_scene.take()
     }
 }

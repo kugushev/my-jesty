@@ -1,0 +1,123 @@
+use crate::app::campaign::{Campaign, CampaignMission, CampaignMissionSpec, CampaignMissionZone};
+use crate::app::game::mission::map::zone::zone_level::ZoneLevel::*;
+use alloc::vec;
+
+pub fn green_invaders() -> Campaign {
+    Campaign {
+        name: "Green Invaders",
+        description: DESCRIPTION,
+        ending: ENDING,
+        missions: vec![
+            CampaignMission {
+                name: "First Contact",
+                briefing: BRIEFING_1,
+                debriefing_success: DEBRIEFING_SUCCESS_1,
+                debriefing_failure: DEBRIEFING_FAILURE_1,
+                spec: CampaignMissionSpec {
+                    zones: vec![
+                        CampaignMissionZone {
+                            level: Home,
+                            units: 0,
+                        },
+                        CampaignMissionZone {
+                            level: Level1,
+                            units: 2,
+                        },
+                        CampaignMissionZone {
+                            level: Level1,
+                            units: 5,
+                        },
+                        CampaignMissionZone {
+                            level: Level1,
+                            units: 3,
+                        },
+                    ],
+                },
+            },
+            CampaignMission {
+                name: "Orcish Onslaught",
+                briefing: BRIEFING_2,
+                debriefing_success: DEBRIEFING_SUCCESS_2,
+                debriefing_failure: DEBRIEFING_FAILURE_2,
+                spec: CampaignMissionSpec {
+                    zones: vec![
+                        CampaignMissionZone {
+                            level: Home,
+                            units: 0,
+                        },
+                        CampaignMissionZone {
+                            level: Level1,
+                            units: 6,
+                        },
+                        CampaignMissionZone {
+                            level: Level2,
+                            units: 4,
+                        },
+                        CampaignMissionZone {
+                            level: Level2,
+                            units: 3,
+                        },
+                        CampaignMissionZone {
+                            level: Level1,
+                            units: 5,
+                        },
+                    ],
+                },
+            },
+            CampaignMission {
+                name: "The Black Blade",
+                briefing: BRIEFING_3,
+                debriefing_success: DEBRIEFING_SUCCESS_3,
+                debriefing_failure: DEBRIEFING_FAILURE_3,
+                spec: CampaignMissionSpec {
+                    zones: vec![
+                        CampaignMissionZone {
+                            level: Home,
+                            units: 0,
+                        },
+                        CampaignMissionZone {
+                            level: Level1,
+                            units: 8,
+                        },
+                        CampaignMissionZone {
+                            level: Level2,
+                            units: 7,
+                        },
+                        CampaignMissionZone {
+                            level: Level3,
+                            units: 1,
+                        },
+                        CampaignMissionZone {
+                            level: Level2,
+                            units: 6,
+                        },
+                        CampaignMissionZone {
+                            level: Level1,
+                            units: 10,
+                        },
+                    ],
+                },
+            },
+        ],
+    }
+}
+
+const DESCRIPTION: &'static str = "
+The land of Eldoria is under siege. A relentless horde of goblins, orcs, and dark knights have stormed across the borders, pillaging villages and spreading chaos. As the commander of the Allied Defense Forces, you must reclaim lost territory, protect civilians, and put an end to this invasion before it engulfs the kingdom.
+Your strategy and tactical decisions will determine the fate of Eldoria. Stand firm, rally your forces, and drive back the green-skinned menace!";
+
+const ENDING: &'static str = "
+With Malgrin’s defeat, the Green Invaders have been scattered, and the kingdom is safe once more. The people of Eldoria rejoice, singing songs of your bravery and leadership. But war is never truly over—new threats will rise, and the kingdom will look to its defenders again. For now, enjoy the peace you have won, Commander.
+";
+
+const BRIEFING_1: &'static str = "Commander, we have reports of goblin scouts raiding border villages. This is a clear prelude to a larger invasion. Your mission is to intercept the goblin raiders, eliminate their forward outposts, and secure the region before they establish a foothold. Expect light resistance, but stay vigilant—where there are goblins, more threats may follow.";
+const DEBRIEFING_SUCCESS_1: &'static str = "Excellent work, Commander! The goblins have been routed, and their foothold has been eliminated. With this region secured, we can begin fortifying our defenses. But this was only the beginning—expect stronger forces ahead.";
+const DEBRIEFING_FAILURE_1: &'static str = "The goblins have overrun our forces, and their outposts remain intact. This failure puts the kingdom at greater risk. You must regroup and launch another attack to reclaim the region. Try again when you are ready.";
+
+const BRIEFING_2: &'static str = "The goblins were merely the vanguard. Our scouts report a massive orc warband marching towards the city of Dawnkeep. If they breach its defenses, thousands will perish. We must intercept the orcs before they reach the city and break their advance. Expect heavily armored warriors and brutal melee combat. Utilize defenses and ranged attacks to weaken their assault.";
+const DEBRIEFING_SUCCESS_2: &'static str = "Victory is ours! The orcs have been crushed, and Dawnkeep remains safe. The enemy is regrouping, but we have bought precious time to reinforce our positions. Prepare for the final battle ahead.";
+const DEBRIEFING_FAILURE_2: &'static str = "Dawnkeep has fallen. The orcs have razed the city, and many lives have been lost. This failure cannot stand! We must gather our forces and try again before the enemy tightens their grip. Prepare to launch a counteroffensive.";
+
+const BRIEFING_3: &'static str = "The mastermind behind this invasion has revealed himself—a Dark Knight known as Lord Malgrin. He commands the remnants of the goblin and orc forces, and he has fortified his stronghold deep within the Blackstone Mountains. This is our final chance to end the invasion. You must infiltrate the stronghold, defeat Malgrin, and shatter the enemy’s leadership once and for all.";
+const DEBRIEFING_SUCCESS_3: &'static str = "Malgrin is dead, and the enemy army is in full retreat! With their leader vanquished, the invasion collapses. You have saved Eldoria and restored peace to the land. The kingdom will forever honor your name.";
+const DEBRIEFING_FAILURE_3: &'static str = "Our forces have been repelled, and Malgrin still stands. We cannot let his reign of terror continue. Regroup your army, rethink your strategy, and strike again when you are ready. The fate of Eldoria rests in your hands.";

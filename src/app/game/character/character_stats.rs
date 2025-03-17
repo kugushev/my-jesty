@@ -54,11 +54,18 @@ impl CharacterStats {
             }
 
             // enemies
-            Orc => stats.str = 3,
-            Goblin => stats.agl = 1,
+            Orc => {
+                stats.str = 3;
+                stats.sta = 3;
+            }
+            Goblin => {
+                stats.agl = 1;
+                stats.lck = 5;
+            }
             DarkKnight => {
-                stats.str = 5;
-                stats.agl = 5;
+                stats.str = 10;
+                stats.agl = 10;
+                stats.sta = 10;
             }
         }
 

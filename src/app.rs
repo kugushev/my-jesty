@@ -3,6 +3,7 @@ pub mod app_state;
 mod common;
 pub mod game;
 pub mod home;
+pub mod campaign;
 
 use crate::app::app_context::AppContext;
 use crate::app::app_state::{AppState, AppStateIntent};
@@ -49,7 +50,7 @@ impl App {
 
         self.state = match next_scene {
             AppStateIntent::Home => AppState::home(),
-            AppStateIntent::Game => AppState::game(),
+            AppStateIntent::Game(campaign) => AppState::game(campaign),
         }
     }
 

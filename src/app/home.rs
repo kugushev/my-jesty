@@ -1,25 +1,21 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::home::campaigns::Campaigns;
+use crate::app::home::campaigns_registry::CampaignsRegistry;
 use crate::utils::ThatIsFine;
-use alloc::format;
 use alloc::rc::Rc;
-use alloc::string::String;
-use pd::controls::buttons::PDButtonsExt;
-use pd::display;
-use pd::display::Display;
+use alloc::string::{String, ToString};
 use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt, Graphics};
 
-pub mod campaigns;
+mod campaigns_registry;
 
 pub struct Home {
     background: Rc<Bitmap<bitmap::api::Cache>>,
-    selected_button: i8,
-    campaigns: Rc<Campaigns>,
+    selected_button: usize,
+    campaigns_registry: Rc<CampaignsRegistry>,
 }
 
 impl Home {
@@ -30,7 +26,7 @@ impl Home {
         Self {
             background: Rc::new(home_bitmap),
             selected_button: 0,
-            campaigns: Rc::new(Campaigns::default()),
+            campaigns_registry: Rc::new(CampaignsRegistry::default()),
         }
     }
 
@@ -43,15 +39,16 @@ impl Home {
         let tracker = app_ctx.buttons_tracker();
 
         if tracker.a().pressed_this_frame() {
-            app_ctx.open_scene(AppStateIntent::Game);
+            let selected = self.campaigns_registry.campaigns()[self.selected_button].clone();
+            app_ctx.open_scene(AppStateIntent::Game(selected));
         } else if tracker.up().pressed_this_frame() {
             self.selected_button = self.selected_button - 1;
             if self.selected_button < 0 {
-                self.selected_button = self.campaigns.names().len() as i8 - 1;
+                self.selected_button = self.campaigns_registry.campaigns().len() - 1;
             }
         } else if tracker.down().pressed_this_frame() {
             self.selected_button = self.selected_button + 1;
-            if self.selected_button >= self.campaigns.names().len() as i8 {
+            if self.selected_button >= self.campaigns_registry.campaigns().len() {
                 self.selected_button = 0;
             }
         }
@@ -60,7 +57,7 @@ impl Home {
     fn draw(&mut self, app_ctx: &mut AppContext) {
         let background = Rc::downgrade(&self.background);
         let selected_button = self.selected_button;
-        let campaigns = self.campaigns.clone();
+        let campaigns = self.campaigns_registry.clone();
 
         app_ctx.gfx().defer(move |gfx| {
             gfx.clear(Color::WHITE);
@@ -70,13 +67,13 @@ impl Home {
             }
 
             let mut i = 0;
-            for name in campaigns.names() {
+            for campaign in campaigns.campaigns() {
                 const MARGIN: i32 = 14;
                 const STEP: i32 = 30;
                 draw_button(
                     gfx,
                     MARGIN + (STEP * (i as i32)),
-                    name.clone(),
+                    campaign.name.to_string(),
                     i == selected_button,
                 );
                 i += 1;

@@ -13,19 +13,21 @@ pub struct Zone {
     id: ZoneId,
     map_spec: MapSpec,
     level: ZoneLevel,
+    units: i32,
     y_start: f32,
     y_end: f32,
 }
 
 impl Zone {
-    pub(super) fn new(map_spec: MapSpec, level: ZoneLevel, idx: i32) -> Self {
+    pub(super) fn new(map_spec: MapSpec, idx: usize, level: ZoneLevel, units: i32) -> Self {
         let y_start = idx as f32 * SCREEN_HEIGHT;
         let y_end = y_start + SCREEN_HEIGHT;
 
         Self {
-            id: ZoneId::new(idx),
+            id: ZoneId::new(idx as i32),
             map_spec,
             level,
+            units,
             y_start,
             y_end,
         }
@@ -33,6 +35,10 @@ impl Zone {
 
     pub fn level(&self) -> ZoneLevel {
         self.level
+    }
+
+    pub fn units(&self) -> i32 {
+        self.units
     }
 
     pub fn get_random_position(&self, random: &mut SimpleRand) -> Position {
