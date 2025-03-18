@@ -14,7 +14,7 @@ mod campaigns_registry;
 
 pub struct Home {
     background: Rc<Bitmap<bitmap::api::Cache>>,
-    selected_button: usize,
+    selected_button: i32,
     campaigns_registry: Rc<CampaignsRegistry>,
 }
 
@@ -39,16 +39,17 @@ impl Home {
         let tracker = app_ctx.buttons_tracker();
 
         if tracker.a().pressed_this_frame() {
-            let selected = self.campaigns_registry.campaigns()[self.selected_button].clone();
-            app_ctx.open_scene(AppStateIntent::Game(selected));
+            let selected =
+                self.campaigns_registry.campaigns()[self.selected_button as usize].clone();
+            app_ctx.open_scene(AppStateIntent::Intro(selected));
         } else if tracker.up().pressed_this_frame() {
             self.selected_button = self.selected_button - 1;
             if self.selected_button < 0 {
-                self.selected_button = self.campaigns_registry.campaigns().len() - 1;
+                self.selected_button = self.campaigns_registry.campaigns().len() as i32 - 1;
             }
         } else if tracker.down().pressed_this_frame() {
             self.selected_button = self.selected_button + 1;
-            if self.selected_button >= self.campaigns_registry.campaigns().len() {
+            if self.selected_button >= self.campaigns_registry.campaigns().len() as i32 {
                 self.selected_button = 0;
             }
         }

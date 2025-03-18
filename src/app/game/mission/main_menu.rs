@@ -1,9 +1,10 @@
+mod common;
 mod enemy_info;
 mod hero_info;
 pub mod main_menu_intent;
-mod common;
 
 use crate::app::app_context::AppContext;
+use crate::app::common::ui::{UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y, UI_PADDING_Y};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::main_menu::enemy_info::EnemyInfo;
@@ -18,10 +19,10 @@ pub(super) enum MainMenu {
     EnemyInfo(Box<EnemyInfo>),
 }
 
-const MENU_MARGIN_X: i32 = 32;
-const MENU_MARGIN_Y: i32 = 32;
-const MENU_PADDING_Y: i32 = 4;
-const MENU_LINE_HEIGHT: i32 = 16;
+const MENU_MARGIN_X: i32 = UI_MARGIN_X;
+const MENU_MARGIN_Y: i32 = UI_MARGIN_Y;
+const MENU_PADDING_Y: i32 = UI_PADDING_Y;
+const MENU_LINE_HEIGHT: i32 = UI_LINE_HEIGHT;
 
 impl MainMenu {
     pub(crate) fn switch(&mut self, intent: MainMenuIntent) {

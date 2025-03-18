@@ -1,10 +1,11 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::ui::LineGen;
 use crate::app::game::character::character_state::CharacterStateSnapshot;
 use crate::app::game::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::heroes::hero::hero_id::HeroID;
 use crate::app::game::mission::heroes::Heroes;
-use crate::app::game::mission::main_menu::common::{draw_hp, draw_stats, LineGen};
+use crate::app::game::mission::main_menu::common::{draw_hp, draw_stats};
 use crate::app::game::mission::main_menu::MENU_MARGIN_X;
 use crate::utils::ThatIsFine;
 use alloc::format;

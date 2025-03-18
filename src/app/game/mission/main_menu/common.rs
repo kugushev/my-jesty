@@ -1,8 +1,7 @@
+use crate::app::common::ui::LineGen;
 use crate::app::game::character::character_state::CharacterStateSnapshot;
 use crate::app::game::character::character_stats::CharacterStatsSnapshot;
-use crate::app::game::mission::main_menu::{
-    MENU_LINE_HEIGHT, MENU_MARGIN_X, MENU_MARGIN_Y,
-};
+use crate::app::game::mission::main_menu::MENU_MARGIN_X;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use pd::graphics::api::Cache;
@@ -32,21 +31,5 @@ pub(super) fn draw_stats(
     fn draw_stat(gfx: &mut Graphics<Cache>, line: &mut LineGen, stat: i32, name: &'static str) {
         let text = format!("{}: {}", name, stat);
         gfx.draw_text(text, MENU_MARGIN_X, line.next()).fine();
-    }
-}
-
-pub(super) struct LineGen(i32);
-
-impl Default for LineGen {
-    fn default() -> Self {
-        Self(MENU_MARGIN_Y)
-    }
-}
-
-impl LineGen {
-    pub fn next(&mut self) -> i32 {
-        let y = self.0;
-        self.0 += MENU_LINE_HEIGHT;
-        y
     }
 }
