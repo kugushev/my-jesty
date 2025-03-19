@@ -1,4 +1,6 @@
+use crate::app::app_context::AppContext;
 use crate::app::common::ui::UI_LINE_HEIGHT;
+use crate::app::common::v_screen::SCREEN_HEIGHT_I32;
 use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::rc::Rc;
@@ -34,16 +36,38 @@ impl TextBox {
         }
     }
 
+    pub fn draw_and_clean_topdown(
+        &self,
+        x: c_int,
+        y: c_int,
+        height: c_int,
+        gfx: &mut Graphics<Cache>,
+    ) {
+        // Text Box overflows text, so we need to clean up extra
+        self.draw(x, y, height, gfx);
+        gfx.fill_rect(x, 0, self.width, y, Color::WHITE.into());
+        let bottom_y = y + height;
+        gfx.fill_rect(
+            0,
+            bottom_y,
+            self.width,
+            SCREEN_HEIGHT_I32 - bottom_y,
+            Color::WHITE.into(),
+        );
+    }
+
     pub fn draw(&self, x: c_int, y: c_int, height: c_int, gfx: &mut Graphics<Cache>) {
         gfx.fill_rect(x, y, self.width, height, Color::WHITE.into());
         gfx.draw_text(self.text.as_str(), x, y - self.scroll as i32)
             .fine();
     }
 
-    pub fn update(&mut self) {
+    pub fn update(&mut self, app_ctx: &mut AppContext) {
         let crank = controls::peripherals::Crank::Cached();
         self.scroll += crank.change();
+
         let max_scroll = self.lines as f32 * UI_LINE_HEIGHT as f32;
+
         if self.scroll < 0.0 {
             self.scroll = 0.0;
         } else if self.scroll > max_scroll {

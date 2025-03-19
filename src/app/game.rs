@@ -20,8 +20,8 @@ pub struct Game {
 impl Game {
     pub(super) fn new(campaign: Campaign) -> Self {
         Self {
-            context: GameContext::new(campaign),
-            state: Default::default(),
+            context: GameContext::new(campaign.clone()),
+            state: GameState::new(campaign),
         }
     }
 
@@ -31,7 +31,7 @@ impl Game {
         let intent = self.context.after_update();
         if let Some(intent) = intent {
             self.state = match intent {
-                GameStateIntent::Briefing => GameState::briefing(),
+                GameStateIntent::Briefing(mission) => GameState::briefing(mission),
                 GameStateIntent::Mission(mission) => GameState::mission(mission),
                 GameStateIntent::Debriefing => GameState::debriefing(),
             }

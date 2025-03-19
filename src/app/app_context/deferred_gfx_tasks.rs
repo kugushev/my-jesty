@@ -26,6 +26,10 @@ impl DeferredGfxTasks {
         self.task.push(Box::new(task));
     }
 
+    pub fn default_font(&self) -> &Font {
+        &self.font
+    }
+
     pub(super) fn process_deferred(&mut self) {
         let mut gfx = Graphics::Cached();
         for task in self.task.drain(..) {

@@ -1,9 +1,16 @@
+use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use alloc::ffi::NulError;
+use pd::graphics::api::Cache;
+use pd::graphics::Graphics;
+
 pub mod text_box;
 
 pub const UI_MARGIN_X: i32 = 32;
 pub const UI_MARGIN_Y: i32 = 32;
 pub const UI_PADDING_Y: i32 = 4;
-pub const UI_LINE_HEIGHT: i32 = 16;
+// hardcode from current
+pub const UI_LINE_HEIGHT: i32 = 20;
+pub const UI_FOOTER_Y: i32 = SCREEN_HEIGHT_I32 - (UI_LINE_HEIGHT + UI_PADDING_Y);
 
 pub struct LineGen(i32);
 
@@ -19,6 +26,14 @@ impl LineGen {
         self.0 += UI_LINE_HEIGHT;
         y
     }
+}
+
+pub fn draw_navigation_tips(gfx: &mut Graphics<Cache>) -> Result<(), NulError> {
+    gfx.draw_text("Ⓑ", 0, UI_FOOTER_Y)?;
+    let start_text = "Ⓐ";
+    let start_text_width = gfx.get_text_width(start_text, None, 0)?;
+    gfx.draw_text(start_text, SCREEN_WIDTH_I32 - start_text_width, UI_FOOTER_Y)?;
+    Ok(())
 }
 
 // Font Symbols

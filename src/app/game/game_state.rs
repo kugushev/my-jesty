@@ -1,5 +1,5 @@
 use crate::app::app_context::AppContext;
-use crate::app::campaign::CampaignMission;
+use crate::app::campaign::{Campaign, CampaignMission};
 use crate::app::game::briefing::Briefing;
 use crate::app::game::debriefing::Debriefing;
 use crate::app::game::game_context::GameContext;
@@ -9,7 +9,7 @@ use pd::system::prelude::SystemEvent;
 
 pub enum GameState {
     // текст следующей миссии + можно посмотреть на своих героев
-    Briefing(Box<Option<Briefing>>),
+    Briefing(Box<Briefing>),
     // воюем
     Mission {
         campaign_mission: CampaignMission,
@@ -19,22 +19,20 @@ pub enum GameState {
     Debriefing(Box<Option<Debriefing>>),
 }
 
-impl Default for GameState {
-    fn default() -> Self {
-        Self::Briefing(Box::new(None))
-    }
-}
-
 #[derive(Clone)]
 pub enum GameStateIntent {
-    Briefing,
+    Briefing(CampaignMission),
     Mission(CampaignMission),
     Debriefing,
 }
 
 impl GameState {
-    pub(super) fn briefing() -> GameState {
-        Self::Briefing(Box::new(None))
+    pub(super) fn new(campaign: Campaign) -> Self {
+        Self::briefing(campaign.missions[0].clone())
+    }
+
+    pub(super) fn briefing(next_mission: CampaignMission) -> GameState {
+        Self::Briefing(Box::new(Briefing::new(next_mission)))
     }
     pub(super) fn mission(mission: CampaignMission) -> GameState {
         Self::Mission {
@@ -49,13 +47,7 @@ impl GameState {
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         match self {
             GameState::Briefing(briefing) => {
-                if briefing.is_none() {
-                    *briefing = Box::new(Some(Briefing::new(app_ctx, game_ctx)));
-                }
-
-                if let Some(briefing) = briefing.as_mut() {
-                    briefing.update(app_ctx, game_ctx);
-                }
+                briefing.update(app_ctx, game_ctx);
             }
             GameState::Mission {
                 campaign_mission,
