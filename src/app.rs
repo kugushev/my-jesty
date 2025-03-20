@@ -52,7 +52,7 @@ impl App {
         self.state = match next_scene {
             AppStateIntent::Home => AppState::home(),
             AppStateIntent::Intro(campaign) => AppState::intro(campaign),
-            AppStateIntent::Game(campaign) => AppState::game(campaign),
+            AppStateIntent::Game(campaign, heroes) => AppState::game(campaign, heroes),
         }
     }
 

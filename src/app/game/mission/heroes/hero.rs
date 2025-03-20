@@ -5,26 +5,24 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::game::attack::attack;
 use crate::app::game::attack::attacker::Attackable;
 use crate::app::game::character::character_aggregator::CharacterAggregator;
-use crate::app::game::character::character_class::CharacterClass;
 use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::Character;
+use crate::app::game::common::heroes_info::hero_id::HeroID;
+use crate::app::game::common::heroes_info::hero_info::HeroInfo;
+use crate::app::game::common::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::heroes::hero::hero_ai::{Decision, HeroAI};
 use crate::app::game::mission::heroes::hero::hero_exp::HeroExp;
 use crate::app::game::mission::heroes::hero::hero_mood::HeroMood;
-use crate::app::game::mission::heroes::hero::hero_skill::HeroSkill;
 use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
-use hero_id::HeroID;
 
 mod hero_ai;
 mod hero_exp;
-pub mod hero_id;
 mod hero_mood;
-pub mod hero_skill;
 
 pub struct Hero {
     id: HeroID,
@@ -37,10 +35,10 @@ pub struct Hero {
 const HEAL_DISTANCE: f32 = 10.0;
 
 impl Hero {
-    pub(super) fn new(id: HeroID, class: CharacterClass, start_position: Position) -> Self {
-        let character = Character::new(class, start_position);
+    pub(super) fn new(info: HeroInfo, start_position: Position) -> Self {
+        let character = Character::new(info.class(), start_position, info.stats().into());
         Self {
-            id,
+            id: info.id(),
             character,
             ai: Default::default(),
             mood: HeroMood::Normal,

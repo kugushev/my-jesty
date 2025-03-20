@@ -3,7 +3,7 @@ use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 use crate::app::game::mission::cursor::PlayerCursor;
-use crate::app::game::mission::heroes::hero::hero_skill::HeroSkill;
+use crate::app::game::common::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
 use alloc::format;

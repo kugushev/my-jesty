@@ -1,7 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::game::game_context::GameContext;
-use crate::app::game::mission::heroes::hero::hero_id::HeroID;
-use crate::app::game::mission::heroes::hero::hero_skill::HeroSkill;
+use crate::app::game::common::heroes_info::hero_id::HeroID;
+use crate::app::game::common::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::player::Player;
 use crate::utils::ThatIsFine;

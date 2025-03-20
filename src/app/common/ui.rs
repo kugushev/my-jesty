@@ -21,6 +21,10 @@ impl Default for LineGen {
 }
 
 impl LineGen {
+    pub fn new(start: i32) -> Self {
+        Self(start)
+    }
+
     pub fn next(&mut self) -> i32 {
         let y = self.0;
         self.0 += UI_LINE_HEIGHT;
@@ -29,10 +33,11 @@ impl LineGen {
 }
 
 pub fn draw_navigation_tips(gfx: &mut Graphics<Cache>) -> Result<(), NulError> {
-    gfx.draw_text("Ⓑ", 0, UI_FOOTER_Y)?;
+    const PADDING_X: i32 = 4;
+    gfx.draw_text("Ⓑ", PADDING_X, UI_FOOTER_Y)?;
     let start_text = "Ⓐ";
     let start_text_width = gfx.get_text_width(start_text, None, 0)?;
-    gfx.draw_text(start_text, SCREEN_WIDTH_I32 - start_text_width, UI_FOOTER_Y)?;
+    gfx.draw_text(start_text, SCREEN_WIDTH_I32 - start_text_width - PADDING_X, UI_FOOTER_Y)?;
     Ok(())
 }
 

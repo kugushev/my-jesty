@@ -3,6 +3,8 @@ pub mod hero;
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::common::heroes_info::hero_id::HeroID;
+use crate::app::game::common::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 use crate::app::game::mission::deck::Deck;
@@ -12,7 +14,6 @@ use crate::app::game::mission::map::Map;
 use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
 use alloc::{format, vec};
-use hero::hero_id::HeroID;
 use pd::graphics::color::Color;
 
 pub(super) struct Heroes {
@@ -20,31 +21,15 @@ pub(super) struct Heroes {
 }
 
 impl Heroes {
-    pub(super) fn new(map: &Map, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) -> Self {
+    pub(super) fn new(info: &HeroesInfo, map: &Map, app_ctx: &mut AppContext) -> Self {
         let mut heroes = vec![];
 
         let zone = map.heroes_zone();
 
-        heroes.push(Hero::new(
-            HeroID::new("Grunty"),
-            CharacterClass::Warrior,
-            zone.get_random_position(app_ctx.random()),
-        ));
-        heroes.push(Hero::new(
-            HeroID::new("Knife"),
-            CharacterClass::Rogue,
-            zone.get_random_position(app_ctx.random()),
-        ));
-        heroes.push(Hero::new(
-            HeroID::new("Spelly"),
-            CharacterClass::Mage,
-            zone.get_random_position(app_ctx.random()),
-        ));
-        heroes.push(Hero::new(
-            HeroID::new("Pike"),
-            CharacterClass::Militia,
-            zone.get_random_position(app_ctx.random()),
-        ));
+        for hero_info in info.heroes() {
+            let hero = Hero::new(*hero_info, zone.get_random_position(app_ctx.random()));
+            heroes.push(hero);
+        }
 
         Self { heroes }
     }

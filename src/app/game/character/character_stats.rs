@@ -16,6 +16,7 @@ pub struct CharacterStats {
 
 #[derive(Copy, Clone, Debug)]
 pub struct CharacterStatsSnapshot {
+    pub class: CharacterClass,
     pub level: i32,
     pub str: i32,
     pub agl: i32,
@@ -110,6 +111,7 @@ impl CharacterStats {
 
     pub fn snapshot(&self) -> CharacterStatsSnapshot {
         CharacterStatsSnapshot {
+            class: self.class,
             level: self.level,
             str: self.str,
             agl: self.agl,
@@ -165,6 +167,20 @@ impl CharacterStats {
         match self.class {
             Rogue | Warrior | Mage | Militia => random.next_range(0, 2),
             Orc | Goblin | DarkKnight => 0,
+        }
+    }
+}
+
+impl From<CharacterStatsSnapshot> for CharacterStats {
+    fn from(stats: CharacterStatsSnapshot) -> CharacterStats {
+        CharacterStats {
+            class: stats.class,
+            level: stats.level,
+            str: stats.str,
+            agl: stats.agl,
+            int: stats.int,
+            sta: stats.sta,
+            lck: stats.lck,
         }
     }
 }

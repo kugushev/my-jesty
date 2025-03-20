@@ -1,5 +1,6 @@
 use crate::app::app_context::AppContext;
 use crate::app::campaign::Campaign;
+use crate::app::game::common::heroes_info::HeroesInfo;
 use crate::app::game::Game;
 use crate::app::home::Home;
 use crate::app::intro::Intro;
@@ -12,11 +13,11 @@ pub enum AppState {
     Game(Box<Game>),
 }
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub enum AppStateIntent {
     Home,
     Intro(Campaign),
-    Game(Campaign),
+    Game(Campaign, HeroesInfo),
 }
 
 impl Default for AppState {
@@ -34,8 +35,8 @@ impl AppState {
         Self::Intro(Box::new(Intro::new(campaign)))
     }
 
-    pub(super) fn game(campaign: Campaign) -> Self {
-        Self::Game(Box::new(Game::new(campaign)))
+    pub(super) fn game(campaign: Campaign, heroes: HeroesInfo) -> Self {
+        Self::Game(Box::new(Game::new(campaign, heroes)))
     }
 
     pub(super) fn update(&mut self, ctx: &mut AppContext) {

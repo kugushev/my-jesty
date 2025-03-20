@@ -8,7 +8,7 @@ use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::{Character, MELEE_DISTANCE};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::Enemies;
-use crate::app::game::mission::heroes::hero::hero_id::HeroID;
+use crate::app::game::common::heroes_info::hero_id::HeroID;
 use crate::app::game::mission::heroes::hero::hero_mood::HeroMood;
 use crate::app::game::mission::heroes::hero::Hero;
 use crate::app::game::mission::map::mana_drops::ManaDropDescriptor;

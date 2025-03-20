@@ -11,8 +11,10 @@ mod npc;
 mod player;
 
 use crate::app::app_context::AppContext;
+use crate::app::campaign::CampaignMission;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
+use crate::app::game::common::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::cursor::PlayerCursor;
 use crate::app::game::mission::deck::Deck;
@@ -23,7 +25,6 @@ use crate::app::game::mission::map::Map;
 use crate::app::game::mission::mission_context::MissionContext;
 use crate::app::game::mission::player::Player;
 use pd::system::prelude::{SystemEvent, SystemEventExt};
-use crate::app::campaign::CampaignMission;
 
 pub struct Mission {
     mission: CampaignMission,
@@ -39,10 +40,15 @@ pub struct Mission {
 }
 
 impl Mission {
-    pub(super) fn new(campaign_mission: CampaignMission, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
+    pub(super) fn new(
+        campaign_mission: CampaignMission,
+        heroes_info: &HeroesInfo,
+        app_ctx: &mut AppContext,
+        game_ctx: &mut GameContext,
+    ) -> Self {
         let map_spec = MapSpec::new(campaign_mission.spec.zones.len() as i32);
         let map = Map::new(&campaign_mission, map_spec, app_ctx, game_ctx);
-        let player_squad = Heroes::new(&map, app_ctx, game_ctx);
+        let player_squad = Heroes::new(heroes_info, &map, app_ctx);
         let enemies = Enemies::new(&map, app_ctx, game_ctx);
         Self {
             mission: campaign_mission,

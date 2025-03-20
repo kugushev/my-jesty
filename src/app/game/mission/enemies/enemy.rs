@@ -6,12 +6,13 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::game::attack::attack;
 use crate::app::game::character::character_aggregator::CharacterAggregator;
 use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::character::character_stats::CharacterStats;
 use crate::app::game::character::character_task::CharacterTask;
 use crate::app::game::character::Character;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::enemy::enemy_ai::{Decision, EnemyAI};
-use crate::app::game::mission::npc::{Npc, NpcBound};
 use crate::app::game::mission::heroes::Heroes;
+use crate::app::game::mission::npc::{Npc, NpcBound};
 use micromath::vector::Vector;
 
 pub struct Enemy {
@@ -22,7 +23,8 @@ pub struct Enemy {
 
 impl Enemy {
     pub(super) fn new(class: CharacterClass, start_position: Position, bound: NpcBound) -> Self {
-        let character = Character::new(class, start_position);
+        let stats = CharacterStats::new(class);
+        let character = Character::new(class, start_position, stats);
         Self {
             character,
             bound,

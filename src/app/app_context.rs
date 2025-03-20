@@ -31,8 +31,8 @@ impl AppContext {
     }
 
     pub fn open_scene(&mut self, scene: AppStateIntent) {
-        if let Some(current) = &self.next_scene {
-            println!("Warn: scene intent is already added {:?}", current);
+        if self.next_scene.is_some() {
+            println!("Warn: scene intent is already added");
             return;
         }
 

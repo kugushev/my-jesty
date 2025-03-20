@@ -110,7 +110,7 @@ const ENDING: &'static str = "
 With Malgrin’s defeat, the Green Invaders have been scattered, and the kingdom is safe once more. The people of Eldoria rejoice, singing songs of your bravery and leadership. But war is never truly over—new threats will rise, and the kingdom will look to its defenders again. For now, enjoy the peace you have won, Commander.
 ";
 
-const BRIEFING_1: &'static str = "Commander, we have reports of goblin scouts raiding border villages. This is a clear prelude to a larger invasion. Your mission is to intercept the goblin raiders, eliminate their forward outposts, and secure the region before they establish a foothold. Expect light resistance, but stay vigilant—where there are goblins, more threats may follow.";
+const BRIEFING_1: &'static str = "Commander, we have reports of goblin scouts raiding border villages. This is a clear prelude to a larger invasion. Your mission is to intercept the goblin raiders, eliminate their forward outposts, and secure the region before they establish a foothold. Expect light resistance, but stay vigilant. Where there are goblins, more threats may follow.";
 const DEBRIEFING_SUCCESS_1: &'static str = "Excellent work, Commander! The goblins have been routed, and their foothold has been eliminated. With this region secured, we can begin fortifying our defenses. But this was only the beginning—expect stronger forces ahead.";
 const DEBRIEFING_FAILURE_1: &'static str = "The goblins have overrun our forces, and their outposts remain intact. This failure puts the kingdom at greater risk. You must regroup and launch another attack to reclaim the region. Try again when you are ready.";
 
