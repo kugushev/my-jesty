@@ -1,6 +1,5 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::ui::UI_LINE_HEIGHT;
-use crate::app::common::v_screen::SCREEN_HEIGHT_I32;
 use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::rc::Rc;
@@ -62,7 +61,7 @@ impl TextBox {
             .fine();
     }
 
-    pub fn update(&mut self, app_ctx: &mut AppContext) {
+    pub fn update(&mut self, _app_ctx: &mut AppContext) {
         let crank = controls::peripherals::Crank::Cached();
         self.scroll += crank.change();
 

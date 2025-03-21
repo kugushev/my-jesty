@@ -1,6 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use crate::app::game::common::heroes_info::HeroesInfo;
 use crate::app::home::campaigns_registry::CampaignsRegistry;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
@@ -41,7 +42,9 @@ impl Home {
         if tracker.a().pressed_this_frame() {
             let selected =
                 self.campaigns_registry.campaigns()[self.selected_button as usize].clone();
-            app_ctx.open_scene(AppStateIntent::Intro(selected));
+
+            let heroes = HeroesInfo::generate(app_ctx.random());
+            app_ctx.open_scene(AppStateIntent::Game(selected, heroes));
         } else if tracker.up().pressed_this_frame() {
             self.selected_button = self.selected_button - 1;
             if self.selected_button < 0 {

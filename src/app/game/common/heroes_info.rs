@@ -29,6 +29,10 @@ impl HeroesInfo {
         heroes.push(HeroInfo::gen(HeroID::new("Spelly"), Mage));
         heroes.push(HeroInfo::gen(HeroID::new("Pike"), Militia));
 
+        Self::new(heroes)
+    }
+
+    pub fn new(heroes: Vec<HeroInfo>) -> Self {
         Self { heroes }
     }
 

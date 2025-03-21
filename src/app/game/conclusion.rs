@@ -2,11 +2,10 @@ use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
 use crate::app::campaign::Campaign;
 use crate::app::common::ui::text_box::TextBox;
-use crate::app::common::ui::{
-    draw_navigation_tips, LineGen, UI_FOOTER_Y, UI_MARGIN_X, UI_MARGIN_Y,
-};
+use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::common::heroes_info::HeroesInfo;
+use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::format;
@@ -18,40 +17,33 @@ use pd::graphics::{
     bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt, Graphics,
 };
 
-pub(super) struct Intro {
+pub struct Conclusion {
     campaign: Rc<Campaign>,
+    heroes_info: HeroesInfo,
     tb_description: Rc<RefCell<TextBox>>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
 }
 
 const MARGIN_X: i32 = UI_MARGIN_X + 40;
 
-impl Intro {
-    pub(super) fn new(campaign: Campaign) -> Self {
-        let background = Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusScrollCrop")
-            .expect("papyrusScrollCrop");
+impl Conclusion {
+    pub(super) fn new(campaign: Campaign, heroes_info: HeroesInfo) -> Self {
+        let background =
+            Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusScrollCrop")
+                .expect("papyrusScrollCrop");
 
         Self {
             tb_description: Rc::new(RefCell::new(TextBox::new(
                 SCREEN_WIDTH_I32 - MARGIN_X * 2,
-                campaign.description,
+                campaign.ending,
             ))),
             campaign: Rc::new(campaign),
             background: Rc::new(background),
+            heroes_info,
         }
     }
-
-    pub(super) fn update(&mut self, app_ctx: &mut AppContext) {
-        let buttons_tracker = app_ctx.buttons_tracker();
-        if buttons_tracker.a().pressed_this_frame() {
-            let heroes = HeroesInfo::generate(app_ctx.random());
-            app_ctx.open_scene(AppStateIntent::Game(
-                Campaign::clone(&self.campaign),
-                heroes,
-            ));
-        } else if buttons_tracker.b().pressed_this_frame() {
-            app_ctx.open_scene(AppStateIntent::Home);
-        }
+    pub(super) fn update(&mut self, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {
+        self.handle_input(app_ctx);
 
         self.tb_description.borrow_mut().update(app_ctx);
 
@@ -61,6 +53,13 @@ impl Intro {
         app_ctx.gfx().defer(move |gfx| {
             Self::draw_ui(campaign, gfx, tb_description.borrow(), background).fine();
         });
+    }
+
+    fn handle_input(&mut self, app_ctx: &mut AppContext) {
+        let buttons_tracker = app_ctx.buttons_tracker();
+        if buttons_tracker.a().pressed_this_frame() {
+            app_ctx.open_scene(AppStateIntent::Home);
+        }
     }
 
     fn draw_ui(
@@ -82,12 +81,11 @@ impl Intro {
             gfx,
         );
 
-
-        let caption = format!("Campaign: {}", campaign.name);
+        let caption = format!("COMPLETED! {}", campaign.name);
         let caption_width = gfx.get_text_width(caption.clone(), None, 0)?;
         gfx.draw_text(caption, (SCREEN_WIDTH_I32 - caption_width) / 2, caption_y)?;
 
-        draw_navigation_tips(gfx)?;
+        draw_navigation_tips(gfx, false)?;
 
         // draw background
         let previous = gfx.set_draw_mode(BitmapDrawMode::WhiteTransparent);

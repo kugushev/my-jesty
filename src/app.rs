@@ -4,14 +4,12 @@ pub mod campaign;
 mod common;
 pub mod game;
 pub mod home;
-mod intro;
 
 use crate::app::app_context::AppContext;
 use crate::app::app_state::{AppState, AppStateIntent};
+use crate::app::common::ui::clear_screen;
 use core::ffi::c_float;
 use pd::display::Display;
-use pd::graphics::color::Color;
-use pd::graphics::Graphics;
 use pd::sprite::update_and_draw_sprites;
 use pd::sys::EventLoopCtrl;
 use pd::system::event::SystemEvent;
@@ -46,12 +44,10 @@ impl App {
     }
 
     fn change_scene(&mut self, next_scene: AppStateIntent) {
-        let gfx = Graphics::Cached();
-        gfx.clear(Color::WHITE);
+        clear_screen();
 
         self.state = match next_scene {
             AppStateIntent::Home => AppState::home(),
-            AppStateIntent::Intro(campaign) => AppState::intro(campaign),
             AppStateIntent::Game(campaign, heroes) => AppState::game(campaign, heroes),
         }
     }

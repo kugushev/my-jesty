@@ -1,6 +1,7 @@
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use alloc::ffi::NulError;
 use pd::graphics::api::Cache;
+use pd::graphics::color::Color;
 use pd::graphics::Graphics;
 
 pub mod text_box;
@@ -32,13 +33,25 @@ impl LineGen {
     }
 }
 
-pub fn draw_navigation_tips(gfx: &mut Graphics<Cache>) -> Result<(), NulError> {
+pub fn draw_navigation_tips(gfx: &mut Graphics<Cache>, draw_back: bool) -> Result<(), NulError> {
     const PADDING_X: i32 = 4;
-    gfx.draw_text("Ⓑ", PADDING_X, UI_FOOTER_Y)?;
+    if draw_back {
+        gfx.draw_text("Ⓑ", PADDING_X, UI_FOOTER_Y)?;
+    }
+
     let start_text = "Ⓐ";
     let start_text_width = gfx.get_text_width(start_text, None, 0)?;
-    gfx.draw_text(start_text, SCREEN_WIDTH_I32 - start_text_width - PADDING_X, UI_FOOTER_Y)?;
+    gfx.draw_text(
+        start_text,
+        SCREEN_WIDTH_I32 - start_text_width - PADDING_X,
+        UI_FOOTER_Y,
+    )?;
     Ok(())
+}
+
+pub fn clear_screen() {
+    let gfx = Graphics::Cached();
+    gfx.clear(Color::WHITE);
 }
 
 // Font Symbols

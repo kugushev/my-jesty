@@ -9,6 +9,7 @@ pub mod map;
 pub mod mission_context;
 mod npc;
 mod player;
+mod tracker;
 
 use crate::app::app_context::AppContext;
 use crate::app::campaign::CampaignMission;
@@ -24,6 +25,7 @@ use crate::app::game::mission::main_menu::MainMenu;
 use crate::app::game::mission::map::Map;
 use crate::app::game::mission::mission_context::MissionContext;
 use crate::app::game::mission::player::Player;
+use crate::app::game::mission::tracker::Tracker;
 use pd::system::prelude::{SystemEvent, SystemEventExt};
 
 pub struct Mission {
@@ -37,6 +39,7 @@ pub struct Mission {
     enemies: Enemies,
     main_menu: MainMenu,
     deck: Deck,
+    tracker: Tracker,
 }
 
 impl Mission {
@@ -44,12 +47,11 @@ impl Mission {
         campaign_mission: CampaignMission,
         heroes_info: &HeroesInfo,
         app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
     ) -> Self {
         let map_spec = MapSpec::new(campaign_mission.spec.zones.len() as i32);
-        let map = Map::new(&campaign_mission, map_spec, app_ctx, game_ctx);
+        let map = Map::new(&campaign_mission, map_spec, app_ctx);
         let player_squad = Heroes::new(heroes_info, &map, app_ctx);
-        let enemies = Enemies::new(&map, app_ctx, game_ctx);
+        let enemies = Enemies::new(&map, app_ctx);
         Self {
             mission: campaign_mission,
             context: Default::default(),
@@ -61,6 +63,7 @@ impl Mission {
             enemies,
             main_menu: MainMenu::None,
             deck: Deck::default(),
+            tracker: Tracker::default(),
         }
     }
 
@@ -110,6 +113,8 @@ impl Mission {
                 .update(&self.v_screen, &mut self.heroes, app_ctx, game_ctx);
             self.deck
                 .update(&mut self.heroes, &mut self.player, app_ctx, game_ctx);
+            self.tracker
+                .update(&mut self.heroes, &mut self.enemies, game_ctx);
         } else {
             self.main_menu
                 .update(&mut self.heroes, &mut self.context, app_ctx, game_ctx);

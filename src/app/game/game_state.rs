@@ -2,87 +2,77 @@ use crate::app::app_context::AppContext;
 use crate::app::campaign::{Campaign, CampaignMission};
 use crate::app::game::briefing::Briefing;
 use crate::app::game::common::heroes_info::HeroesInfo;
+use crate::app::game::conclusion::Conclusion;
 use crate::app::game::debriefing::Debriefing;
 use crate::app::game::game_context::GameContext;
+use crate::app::game::intro::Intro;
 use crate::app::game::mission::Mission;
 use alloc::boxed::Box;
-use pd::graphics::color::Color;
-use pd::graphics::Graphics;
 use pd::system::prelude::SystemEvent;
 
 pub enum GameState {
-    // текст следующей миссии + можно посмотреть на своих героев
+    Intro(Box<Intro>),
     Briefing(Box<Briefing>),
-    // воюем
-    Mission {
-        campaign_mission: CampaignMission,
-        heroes_info: HeroesInfo,
-        object: Box<Option<Mission>>,
-    },
-    // Текст с результатами миссии, кнопка - следующая миссия
-    Debriefing(Box<Option<Debriefing>>),
+    Mission(Box<Mission>),
+    Debriefing(Box<Debriefing>),
+    Conclusion(Box<Conclusion>),
 }
 
 #[derive(Clone)]
 pub enum GameStateIntent {
+    Intro(Campaign, HeroesInfo),
     Briefing(CampaignMission, HeroesInfo),
     Mission(CampaignMission, HeroesInfo),
-    Debriefing,
+    Debriefing {
+        heroes_info: HeroesInfo,
+        mission: CampaignMission,
+        success: bool,
+    },
+    Conclusion(Campaign, HeroesInfo),
 }
 
 impl GameState {
     pub(super) fn new(campaign: Campaign, heroes: HeroesInfo) -> Self {
-        Self::briefing(campaign.missions[0].clone(), heroes)
+        Self::intro(campaign, heroes)
+    }
+
+    pub(super) fn intro(campaign: Campaign, heroes: HeroesInfo) -> GameState {
+        Self::Intro(Box::new(Intro::new(campaign, heroes)))
     }
 
     pub(super) fn briefing(next_mission: CampaignMission, heroes: HeroesInfo) -> GameState {
         Self::Briefing(Box::new(Briefing::new(next_mission, heroes)))
     }
-    pub(super) fn mission(campaign_mission: CampaignMission, heroes_info: HeroesInfo) -> GameState {
-        Self::Mission {
-            campaign_mission,
-            heroes_info,
-            object: Box::new(None),
-        }
+    pub(super) fn mission(
+        campaign_mission: CampaignMission,
+        heroes_info: HeroesInfo,
+        app_ctx: &mut AppContext,
+    ) -> GameState {
+        Self::Mission(Box::new(Mission::new(
+            campaign_mission.clone(),
+            &heroes_info,
+            app_ctx,
+        )))
     }
-    pub(super) fn debriefing() -> GameState {
-        Self::Debriefing(Box::new(None))
+    pub(super) fn debriefing(
+        mission: CampaignMission,
+        heroes: HeroesInfo,
+        success: bool,
+    ) -> GameState {
+        Self::Debriefing(Box::new(Debriefing::new(mission, heroes, success)))
+    }
+
+    pub(super) fn conclusion(campaign: Campaign, heroes: HeroesInfo) -> GameState {
+        Self::Conclusion(Box::new(Conclusion::new(campaign, heroes)))
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         match self {
-            GameState::Briefing(briefing) => {
-                briefing.update(app_ctx, game_ctx);
-            }
-            GameState::Mission {
-                campaign_mission,
-                heroes_info,
-                object,
-            } => {
-                if object.is_none() {
-                    *object = Box::new(Some(Mission::new(
-                        campaign_mission.clone(),
-                        heroes_info,
-                        app_ctx,
-                        game_ctx,
-                    )));
-                    // on start mission we need to cleanups the previous UI
-                    Graphics::Cached().clear(Color::WHITE);
-                }
-
-                if let Some(object) = object.as_mut() {
-                    object.update(app_ctx, game_ctx);
-                }
-            }
-            GameState::Debriefing(debriefing) => {
-                if debriefing.is_none() {
-                    *debriefing = Box::new(Some(Debriefing::new(app_ctx, game_ctx)));
-                }
-
-                if let Some(debriefing) = debriefing.as_mut() {
-                    debriefing.update(app_ctx, game_ctx);
-                }
-            }
+            GameState::Intro(intro) => intro.update(app_ctx, game_ctx),
+            GameState::Briefing(briefing) => briefing.update(app_ctx, game_ctx),
+            GameState::Mission(mission) => mission.update(app_ctx, game_ctx),
+            GameState::Debriefing(debriefing) => debriefing.update(app_ctx, game_ctx),
+            GameState::Conclusion(conclusion) => conclusion.update(app_ctx, game_ctx),
         }
     }
 
@@ -93,10 +83,8 @@ impl GameState {
         game_ctx: &mut GameContext,
     ) {
         match self {
-            GameState::Mission { object, .. } => {
-                if let Some(object) = object.as_mut() {
-                    object.on_event(event, app_ctx, game_ctx);
-                }
+            GameState::Mission(mission) => {
+                mission.on_event(event, app_ctx, game_ctx);
             }
             _ => {}
         }

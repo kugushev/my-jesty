@@ -24,8 +24,7 @@ impl Map {
     pub fn new(
         campaign_mission: &CampaignMission,
         map_spec: MapSpec,
-        app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
+        app_ctx: &mut AppContext
     ) -> Self {
         let zones = campaign_mission
             .spec
@@ -38,7 +37,7 @@ impl Map {
         Self {
             map_spec,
             zones,
-            foliages: Foliages::new(map_spec, app_ctx, game_ctx),
+            foliages: Foliages::new(map_spec, app_ctx),
             mana_drops: Default::default(),
         }
     }

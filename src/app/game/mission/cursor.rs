@@ -39,7 +39,7 @@ impl PlayerCursor {
         self.position
     }
 
-    pub(crate) fn update(
+    pub(super) fn update(
         &mut self,
         v_screen: &VScreen,
         player: &mut Player,

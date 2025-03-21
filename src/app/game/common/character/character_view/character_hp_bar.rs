@@ -5,7 +5,7 @@ use crate::app::common::v_sprite::VSprite;
 use crate::app::game::common::character::character_state::CharacterState;
 use crate::app::game::game_context::GameContext;
 use pd::graphics::bitmap::{Bitmap, Color};
-use pd::graphics::{BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt};
+use pd::graphics::{BitmapFlip, BitmapFlipExt};
 
 pub(in crate::app::game) struct CharacterHpBar {
     sprite: VSprite,

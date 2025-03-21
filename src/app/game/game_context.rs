@@ -17,12 +17,12 @@ impl GameContext {
             campaign: Rc::new(campaign),
             character_view_registry: Default::default(),
             id_counter: 0,
-            completed_missions: 2,
+            completed_missions: 0,
             next_game_state: None,
         }
     }
 
-    pub fn current_mission(&self) -> Option<CampaignMission> {
+    pub(super) fn incomplete_mission(&self) -> Option<CampaignMission> {
         if self.campaign.missions.len() <= self.completed_missions {
             return None;
         }
@@ -30,7 +30,11 @@ impl GameContext {
         Some(self.campaign.missions[self.completed_missions].clone())
     }
 
-    pub fn open_game_scene(&mut self, intent: GameStateIntent) {
+    pub(super) fn complete_mission(&mut self) {
+        self.completed_missions += 1;
+    }
+
+    pub(super) fn open_game_scene(&mut self, intent: GameStateIntent) {
         if let Some(_) = &self.next_game_state {
             println!("Warn: game intent is already added");
             return;
@@ -39,15 +43,15 @@ impl GameContext {
         self.next_game_state = Some(intent);
     }
 
-    pub fn campaign(&self) -> Rc<Campaign> {
+    pub(super) fn campaign(&self) -> Rc<Campaign> {
         Rc::clone(&self.campaign)
     }
 
-    pub fn character_view_registry(&mut self) -> &mut CharacterViewRegistry {
+    pub(super) fn character_view_registry(&mut self) -> &mut CharacterViewRegistry {
         &mut self.character_view_registry
     }
 
-    pub fn next_id(&mut self) -> i32 {
+    pub(super) fn next_id(&mut self) -> i32 {
         self.id_counter += 1;
         self.id_counter
     }

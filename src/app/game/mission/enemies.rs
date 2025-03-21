@@ -17,7 +17,7 @@ pub struct Enemies {
 }
 
 impl Enemies {
-    pub fn new(map: &Map, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) -> Enemies {
+    pub fn new(map: &Map, app_ctx: &mut AppContext) -> Enemies {
         let mut enemies = vec![];
 
         for zone in map.enemies_zones() {
@@ -64,8 +64,10 @@ impl Enemies {
             i += 1;
         }
 
-        for idx in dead {
-            self.enemies.remove(idx);
+        for idx in dead.iter().rev() {
+            if self.enemies.len() >= *idx {
+                self.enemies.remove(*idx);
+            }
         }
     }
 }

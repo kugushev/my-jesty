@@ -2,8 +2,8 @@ pub mod hero;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::game::common::character::character_class::CharacterClass;
-use crate::app::game::common::heroes_info::hero_id::HeroID;
+use crate::app::game::common::character::character_aggregator::CharacterAggregator;
+use crate::app::game::common::heroes_info::hero_info::HeroInfo;
 use crate::app::game::common::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
@@ -93,5 +93,22 @@ impl Heroes {
 
             x -= WIDTH + PADDING;
         }
+    }
+}
+
+impl Into<HeroesInfo> for &Heroes {
+    fn into(self) -> HeroesInfo {
+        let heroes = self
+            .heroes
+            .iter()
+            .map(|h| {
+                HeroInfo::new(
+                    h.id(),
+                    h.character().class(),
+                    &h.character().stats().borrow(),
+                )
+            })
+            .collect();
+        HeroesInfo::new(heroes)
     }
 }

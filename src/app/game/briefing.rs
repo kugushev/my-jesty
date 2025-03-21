@@ -1,5 +1,4 @@
 use crate::app::app_context::AppContext;
-use crate::app::app_state::AppStateIntent;
 use crate::app::campaign::{Campaign, CampaignMission};
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
@@ -16,7 +15,6 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{
     bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt, Graphics,
 };
-use pd::graphics::color::Color;
 
 pub struct Briefing {
     tb_description: Rc<RefCell<TextBox>>,
@@ -25,8 +23,8 @@ pub struct Briefing {
     background: Rc<Bitmap<bitmap::api::Cache>>,
 }
 
-const HEROES_TAB_WIDTH: i32 = 80;
-const TAB_PADDING_X: i32 = UI_MARGIN_X;
+const HEROES_TAB_WIDTH: i32 = 104;
+const TAB_PADDING_X: i32 = 8;
 const BRIEFING_TAB_WIDTH: i32 =
     SCREEN_WIDTH_I32 - UI_MARGIN_X * 2 - HEROES_TAB_WIDTH - TAB_PADDING_X;
 
@@ -70,14 +68,15 @@ impl Briefing {
     fn handle_input(&self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         let buttons = app_ctx.buttons_tracker();
         if buttons.a().pressed_this_frame() {
-            if let Some(mission) = game_ctx.current_mission() {
-                game_ctx.open_game_scene(GameStateIntent::Mission(
-                    mission,
-                    HeroesInfo::clone(&self.heroes),
-                ))
-            }
+            game_ctx.open_game_scene(GameStateIntent::Mission(
+                CampaignMission::clone(&self.next_mission),
+                HeroesInfo::clone(&self.heroes),
+            ))
         } else if buttons.b().pressed_this_frame() {
-            app_ctx.open_scene(AppStateIntent::Intro(Campaign::clone(&game_ctx.campaign())))
+            game_ctx.open_game_scene(GameStateIntent::Intro(
+                Campaign::clone(&game_ctx.campaign()),
+                HeroesInfo::clone(&self.heroes),
+            ));
         }
     }
 }
@@ -109,7 +108,7 @@ fn draw_ui(
     let heroes_x = UI_MARGIN_X + BRIEFING_TAB_WIDTH + TAB_PADDING_X;
     heroes.draw_ui(gfx, heroes_x, caption_y)?;
 
-    draw_navigation_tips(gfx)?;
+    draw_navigation_tips(gfx, true)?;
 
     // draw background
     let previous = gfx.set_draw_mode(BitmapDrawMode::WhiteTransparent);

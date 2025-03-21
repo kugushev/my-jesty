@@ -1,8 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::lazy_bitmap::LazyBitmap;
 use crate::app::common::map_spec::MapSpec;
-use crate::app::common::position::Position;
-use crate::app::common::v_screen::{VScreen, MAP_PADDING, SCREEN_WIDTH};
+use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
 use crate::app::game::game_context::GameContext;
 use alloc::vec::Vec;
@@ -19,8 +18,7 @@ const ANTI_DENSITY: i32 = 100;
 impl Foliages {
     pub(super) fn new(
         map_spec: MapSpec,
-        app_ctx: &mut AppContext,
-        _game_ctx: &mut GameContext,
+        app_ctx: &mut AppContext
     ) -> Self {
         let mut items = vec![];
         for _ in 0..(map_spec.height() / ANTI_DENSITY) {
