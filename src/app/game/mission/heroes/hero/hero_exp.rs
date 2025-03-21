@@ -1,4 +1,4 @@
-use crate::app::game::character::character_stats::CharacterStats;
+use crate::app::game::common::character::character_stats::CharacterStats;
 use crate::utils::SimpleRand;
 use core::cell::RefMut;
 

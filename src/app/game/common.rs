@@ -1,1 +1,3 @@
 pub mod heroes_info;
+pub mod attack;
+pub mod character;

@@ -2,12 +2,12 @@ use crate::app::app_context::AppContext;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
-use crate::app::game::character::character_state::CharacterState;
+use crate::app::game::common::character::character_state::CharacterState;
 use crate::app::game::game_context::GameContext;
 use pd::graphics::bitmap::{Bitmap, Color};
 use pd::graphics::{BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt};
 
-pub(super) struct CharacterHpBar {
+pub(in crate::app::game) struct CharacterHpBar {
     sprite: VSprite,
 }
 
@@ -17,7 +17,7 @@ const WIDTH: i32 = 32;
 const HEIGHT: i32 = 4;
 
 impl CharacterHpBar {
-    pub(super) fn bitmap() -> Bitmap {
+    pub(in crate::app::game) fn bitmap() -> Bitmap {
         Bitmap::new(WIDTH, HEIGHT, Color::BLACK).expect("hp_bar_bitmap")
     }
 

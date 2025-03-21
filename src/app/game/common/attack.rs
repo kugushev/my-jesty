@@ -1,5 +1,5 @@
-use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::attack::attacker::{Attackable, Attacker};
+use crate::app::game::common::attack::attack_kind::AttackKind;
+use crate::app::game::common::attack::attacker::{Attackable, Attacker};
 use crate::utils::SimpleRand;
 
 pub mod attack_kind;

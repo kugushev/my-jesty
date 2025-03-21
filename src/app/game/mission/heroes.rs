@@ -2,7 +2,7 @@ pub mod hero;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::common::character::character_class::CharacterClass;
 use crate::app::game::common::heroes_info::hero_id::HeroID;
 use crate::app::game::common::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;

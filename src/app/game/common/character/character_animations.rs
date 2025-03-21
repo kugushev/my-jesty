@@ -1,5 +1,5 @@
-use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::common::attack::attack_kind::AttackKind;
+use crate::app::game::common::character::character_class::CharacterClass;
 use alloc::format;
 use pd::graphics::bitmap;
 use pd::graphics::bitmap::table::BitmapTable;

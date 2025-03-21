@@ -1,9 +1,9 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::min;
-use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::attack::damage::Damage;
-use crate::app::game::character::character_class::CharacterClass;
-use crate::app::game::character::character_stats::CharacterStats;
+use crate::app::game::common::attack::attack_kind::AttackKind;
+use crate::app::game::common::attack::damage::Damage;
+use crate::app::game::common::character::character_class::CharacterClass;
+use crate::app::game::common::character::character_stats::CharacterStats;
 use crate::app::game::game_context::GameContext;
 use crate::utils::SimpleRand;
 use alloc::rc::Rc;
@@ -109,7 +109,7 @@ impl CharacterState {
         *random.next_item(&attacks).expect("No attack kind 0_o")
     }
 
-    pub(super) fn update(&mut self, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {
+    pub(in crate::app::game) fn update(&mut self, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {
         if let Some(dead_counter) = &mut self.dead_counter {
             *dead_counter -= app_ctx.delta_time();
         }

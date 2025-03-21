@@ -1,5 +1,5 @@
-use crate::app::game::character::character_animations::CharacterAnimationsSpritesheets;
-use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::common::character::character_animations::CharacterAnimationsSpritesheets;
+use crate::app::game::common::character::character_class::CharacterClass;
 
 #[derive(Default)]
 pub struct CharacterAnimationsRegistry {
@@ -15,7 +15,7 @@ pub struct CharacterAnimationsRegistry {
 }
 
 impl CharacterAnimationsRegistry {
-    pub(super) fn get(&mut self, class: CharacterClass) -> &mut CharacterAnimationsSpritesheets {
+    pub(in crate::app::game) fn get(&mut self, class: CharacterClass) -> &mut CharacterAnimationsSpritesheets {
         let field = match class {
             CharacterClass::Rogue => &mut self.rogue,
             CharacterClass::Warrior => &mut self.warrior,

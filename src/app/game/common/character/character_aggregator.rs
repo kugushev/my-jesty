@@ -1,4 +1,4 @@
-use crate::app::game::character::Character;
+use crate::app::game::common::character::Character;
 
 pub trait CharacterAggregator {
     fn character(&self) -> &Character;

@@ -1,5 +1,5 @@
 use crate::app::common::position::Position;
-use crate::app::game::attack::attack_kind::AttackKind;
+use crate::app::game::common::attack::attack_kind::AttackKind;
 
 #[derive(Debug)]
 pub enum CharacterTask {

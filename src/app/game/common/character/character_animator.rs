@@ -1,9 +1,9 @@
 use crate::app::app_context::AppContext;
-use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::character::character_animations::{
+use crate::app::game::common::attack::attack_kind::AttackKind;
+use crate::app::game::common::character::character_animations::{
     CharacterAnimationDirection, CharacterAnimationKind, CharacterAnimationsSpritesheets,
 };
-use crate::app::game::character::CHARACTER_SPEED;
+use crate::app::game::common::character::CHARACTER_SPEED;
 use crate::app::APP_FPS;
 use core::ffi::{c_float, c_int};
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
@@ -12,7 +12,7 @@ use AttackKind::{Spell, Stab, Swing};
 use CharacterAnimationDirection::{Down, Left, Right, Up};
 use CharacterAnimationKind::{Attack, Die, Hurt, Idle, Run, Walk};
 
-pub(super) struct CharacterAnimator {
+pub(in crate::app::game) struct CharacterAnimator {
     frame_counter: c_int,
     current_kind: CharacterAnimationKind,
     current_direction: CharacterAnimationDirection,
@@ -31,7 +31,7 @@ impl Default for CharacterAnimator {
 }
 
 impl CharacterAnimator {
-    pub(super) fn update(&mut self) {
+    pub(in crate::app::game) fn update(&mut self) {
         self.frame_counter += 1;
         if self.frame_counter >= APP_FPS {
             if matches!(self.current_kind, Die) {
@@ -47,7 +47,7 @@ impl CharacterAnimator {
         }
     }
 
-    pub(super) fn update_direction(&mut self, direction: CharacterAnimationDirection) {
+    pub(in crate::app::game) fn update_direction(&mut self, direction: CharacterAnimationDirection) {
         if self.current_direction != direction {
             // anti shake
             if self.last_frame_direction_change_requested {
@@ -62,7 +62,7 @@ impl CharacterAnimator {
         }
     }
 
-    pub(super) fn update_movement(&mut self, distance: c_float, app_ctx: &mut AppContext) {
+    pub(in crate::app::game) fn update_movement(&mut self, distance: c_float, app_ctx: &mut AppContext) {
         let walk_distance = 0.0;
         let run_distance = app_ctx.delta_time() * CHARACTER_SPEED * 1.5;
         let kind = if distance > run_distance {
@@ -83,7 +83,7 @@ impl CharacterAnimator {
         self.change_kind(Attack(kind));
     }
 
-    pub(super) fn apply_frame(
+    pub(in crate::app::game) fn apply_frame(
         &mut self,
         animations: &CharacterAnimationsSpritesheets,
         sprite: &mut Sprite,

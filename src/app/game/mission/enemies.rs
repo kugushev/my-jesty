@@ -2,7 +2,7 @@ pub mod enemy;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::VScreen;
-use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::common::character::character_class::CharacterClass;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::enemies::enemy::Enemy;
 use crate::app::game::mission::heroes::Heroes;

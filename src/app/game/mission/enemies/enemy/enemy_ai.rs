@@ -1,10 +1,10 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
-use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::attack::attacker::Attackable;
-use crate::app::game::character::character_task::CharacterTask;
-use crate::app::game::character::{Character, MELEE_DISTANCE};
+use crate::app::game::common::attack::attack_kind::AttackKind;
+use crate::app::game::common::attack::attacker::Attackable;
+use crate::app::game::common::character::character_task::CharacterTask;
+use crate::app::game::common::character::{Character, MELEE_DISTANCE};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::map::zone::Zone;
 use crate::app::game::mission::npc::NpcBound;

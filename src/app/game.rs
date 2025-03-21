@@ -5,9 +5,7 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::{GameState, GameStateIntent};
 use pd::sys::ffi::PDSystemEvent;
 
-mod attack;
 mod briefing;
-pub mod character;
 pub mod common;
 mod debriefing;
 pub mod game_context;

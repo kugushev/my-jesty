@@ -1,8 +1,8 @@
 use crate::app::common::position::Position;
-use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::attack::damage::Damage;
-use crate::app::game::character::character_aggregator::CharacterAggregator;
-use crate::app::game::character::character_task::CharacterTask;
+use crate::app::game::common::attack::attack_kind::AttackKind;
+use crate::app::game::common::attack::damage::Damage;
+use crate::app::game::common::character::character_aggregator::CharacterAggregator;
+use crate::app::game::common::character::character_task::CharacterTask;
 use crate::utils::SimpleRand;
 
 pub trait Attacker {

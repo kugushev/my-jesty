@@ -1,5 +1,5 @@
-use crate::app::game::character::character_state::CharacterStateSnapshot;
-use crate::app::game::character::character_stats::CharacterStatsSnapshot;
+use crate::app::game::common::character::character_state::CharacterStateSnapshot;
+use crate::app::game::common::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::common::heroes_info::hero_id::HeroID;
 
 #[derive(Default, Copy, Clone)]

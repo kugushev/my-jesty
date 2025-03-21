@@ -1,5 +1,5 @@
 use crate::app::campaign::{Campaign, CampaignMission};
-use crate::app::game::character::character_view::character_view_registry::CharacterViewRegistry;
+use crate::app::game::common::character::character_view::character_view_registry::CharacterViewRegistry;
 use crate::app::game::game_state::GameStateIntent;
 use alloc::rc::Rc;
 

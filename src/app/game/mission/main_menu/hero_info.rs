@@ -1,7 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::ui::LineGen;
-use crate::app::game::character::character_state::CharacterStateSnapshot;
-use crate::app::game::character::character_stats::CharacterStatsSnapshot;
+use crate::app::game::common::character::character_state::CharacterStateSnapshot;
+use crate::app::game::common::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::common::heroes_info::hero_id::HeroID;
 use crate::app::game::mission::heroes::Heroes;

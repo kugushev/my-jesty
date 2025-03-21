@@ -1,5 +1,5 @@
 use crate::app::common::ui::LineGen;
-use crate::app::game::character::character_class::CharacterClass;
+use crate::app::game::common::character::character_class::CharacterClass;
 use crate::app::game::common::heroes_info::hero_id::HeroID;
 use crate::app::game::common::heroes_info::hero_info::HeroInfo;
 use crate::utils::SimpleRand;

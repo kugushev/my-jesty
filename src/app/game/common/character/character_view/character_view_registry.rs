@@ -1,6 +1,6 @@
-use crate::app::game::character::character_animations_registry::CharacterAnimationsRegistry;
+use crate::app::game::common::character::character_animations_registry::CharacterAnimationsRegistry;
 use pd::graphics::bitmap::{Bitmap, Color};
-use crate::app::game::character::character_view::character_hp_bar::CharacterHpBar;
+use crate::app::game::common::character::character_view::character_hp_bar::CharacterHpBar;
 
 pub struct CharacterViewRegistry {
     animations_registry: CharacterAnimationsRegistry,

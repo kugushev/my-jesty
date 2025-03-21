@@ -4,12 +4,12 @@ use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::v_sprite::VSprite;
 use crate::app::common::FloatEqEpsilon;
-use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::character::character_animations::CharacterAnimationDirection;
-use crate::app::game::character::character_animator::CharacterAnimator;
-use crate::app::game::character::character_class::CharacterClass;
-use crate::app::game::character::character_state::CharacterState;
-use crate::app::game::character::character_view::character_hp_bar::CharacterHpBar;
+use crate::app::game::common::attack::attack_kind::AttackKind;
+use crate::app::game::common::character::character_animations::CharacterAnimationDirection;
+use crate::app::game::common::character::character_animator::CharacterAnimator;
+use crate::app::game::common::character::character_class::CharacterClass;
+use crate::app::game::common::character::character_state::CharacterState;
+use crate::app::game::common::character::character_view::character_hp_bar::CharacterHpBar;
 use crate::app::game::game_context::GameContext;
 use core::ffi::c_float;
 use micromath::F32Ext;
@@ -17,7 +17,7 @@ use micromath::F32Ext;
 mod character_hp_bar;
 pub mod character_view_registry;
 
-pub(super) struct CharacterView {
+pub(in crate::app::game) struct CharacterView {
     class: CharacterClass,
     animator: CharacterAnimator,
     sprite: VSprite,
@@ -25,7 +25,7 @@ pub(super) struct CharacterView {
 }
 
 impl CharacterView {
-    pub(super) fn new(class: CharacterClass, start_position: Position) -> Self {
+    pub(in crate::app::game) fn new(class: CharacterClass, start_position: Position) -> Self {
         Self {
             class,
             animator: CharacterAnimator::default(),
@@ -34,7 +34,7 @@ impl CharacterView {
         }
     }
 
-    pub(super) fn update(
+    pub(in crate::app::game) fn update(
         &mut self,
         state: &mut CharacterState,
         new_position: Position,

@@ -1,5 +1,5 @@
-use crate::app::game::attack::attack_kind::AttackKind;
-use crate::app::game::attack::attack_kind::AttackKind::{Spell, Stab, Swing};
+use crate::app::game::common::attack::attack_kind::AttackKind;
+use crate::app::game::common::attack::attack_kind::AttackKind::{Spell, Stab, Swing};
 use alloc::vec;
 use alloc::vec::Vec;
 use core::fmt::Display;

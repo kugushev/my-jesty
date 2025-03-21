@@ -1,6 +1,6 @@
 use crate::app::common::ui::LineGen;
-use crate::app::game::character::character_state::CharacterStateSnapshot;
-use crate::app::game::character::character_stats::CharacterStatsSnapshot;
+use crate::app::game::common::character::character_state::CharacterStateSnapshot;
+use crate::app::game::common::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::mission::main_menu::MENU_MARGIN_X;
 use crate::utils::ThatIsFine;
 use alloc::format;

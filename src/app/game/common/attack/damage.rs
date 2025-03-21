@@ -1,4 +1,4 @@
-use crate::app::game::attack::attack_kind::AttackKind;
+use crate::app::game::common::attack::attack_kind::AttackKind;
 
 #[derive(Copy, Clone)]
 pub struct Damage {
