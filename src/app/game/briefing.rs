@@ -18,7 +18,7 @@ use pd::graphics::{
 
 pub struct Briefing {
     tb_description: Rc<RefCell<TextBox>>,
-    next_mission: Rc<CampaignMission>,
+    mission: Rc<CampaignMission>,
     heroes: Rc<HeroesInfo>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
 }
@@ -38,7 +38,7 @@ impl Briefing {
                 BRIEFING_TAB_WIDTH,
                 next_mission.briefing,
             ))),
-            next_mission: Rc::new(next_mission),
+            mission: Rc::new(next_mission),
             heroes: Rc::new(heroes),
             background: Rc::new(background),
         }
@@ -49,7 +49,7 @@ impl Briefing {
 
         self.tb_description.borrow_mut().update(app_ctx);
 
-        let next_mission = Rc::clone(&self.next_mission);
+        let next_mission = Rc::clone(&self.mission);
         let td_description = Rc::clone(&self.tb_description);
         let heroes = Rc::clone(&self.heroes);
         let background = Rc::clone(&self.background);
@@ -69,7 +69,7 @@ impl Briefing {
         let buttons = app_ctx.buttons_tracker();
         if buttons.a().pressed_this_frame() {
             game_ctx.open_game_scene(GameStateIntent::Mission(
-                CampaignMission::clone(&self.next_mission),
+                CampaignMission::clone(&self.mission),
                 HeroesInfo::clone(&self.heroes),
             ))
         } else if buttons.b().pressed_this_frame() {

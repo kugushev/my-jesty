@@ -19,7 +19,7 @@ use pd::graphics::{
 pub struct Debriefing {
     success: bool,
     tb_description: Rc<RefCell<TextBox>>,
-    next_mission: Rc<CampaignMission>,
+    mission: Rc<CampaignMission>,
     heroes: Rc<HeroesInfo>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
 }
@@ -43,7 +43,7 @@ impl Debriefing {
         Self {
             success,
             tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, description))),
-            next_mission: Rc::new(mission),
+            mission: Rc::new(mission),
             heroes: Rc::new(heroes),
             background: Rc::new(background),
         }
@@ -55,7 +55,7 @@ impl Debriefing {
         self.tb_description.borrow_mut().update(app_ctx);
 
         let success = self.success;
-        let next_mission = Rc::clone(&self.next_mission);
+        let next_mission = Rc::clone(&self.mission);
         let td_description = Rc::clone(&self.tb_description);
         let heroes = Rc::clone(&self.heroes);
         let background = Rc::clone(&self.background);
@@ -75,9 +75,9 @@ impl Debriefing {
     fn handle_input(&self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         let buttons = app_ctx.buttons_tracker();
         if buttons.a().pressed_this_frame() {
-            if game_ctx.incomplete_mission().is_some() {
+            if let Some(incomplete_mission) = game_ctx.incomplete_mission() {
                 game_ctx.open_game_scene(GameStateIntent::Briefing(
-                    CampaignMission::clone(&self.next_mission),
+                    incomplete_mission,
                     HeroesInfo::clone(&self.heroes),
                 ))
             } else {
