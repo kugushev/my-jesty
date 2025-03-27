@@ -4,6 +4,7 @@ pub mod campaign;
 mod common;
 pub mod game;
 pub mod home;
+mod event;
 
 use crate::app::app_context::AppContext;
 use crate::app::app_state::{AppState, AppStateIntent};

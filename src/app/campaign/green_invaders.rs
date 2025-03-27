@@ -1,104 +1,246 @@
 use crate::app::campaign::{Campaign, CampaignMission, CampaignMissionSpec, CampaignMissionZone};
+use crate::app::event::action::attribute_check::AttributeCheck;
+use crate::app::event::action::attribute_check_result::AttributeCheckResult;
+use crate::app::event::action::attribute_requirements::{AttributeRequirements, RollRequirements};
+use crate::app::event::action::consequence::Consequence;
+use crate::app::event::action::executor::Executor;
+use crate::app::event::action::Action;
+use crate::app::event::Event;
+use crate::app::game::common::character::character_stats::CharacterStatsEnum;
 use crate::app::game::mission::map::zone::zone_level::ZoneLevel::*;
 use alloc::vec;
+use CharacterStatsEnum::*;
+use Consequence::*;
 
 pub fn green_invaders() -> Campaign {
     Campaign {
         name: "Green Invaders",
         description: DESCRIPTION,
         ending: ENDING,
-        missions: vec![
-            CampaignMission {
-                name: "First Contact",
-                briefing: BRIEFING_1,
-                debriefing_success: DEBRIEFING_SUCCESS_1,
-                debriefing_failure: DEBRIEFING_FAILURE_1,
-                spec: CampaignMissionSpec {
-                    zones: vec![
-                        CampaignMissionZone {
-                            level: Home,
-                            units: 0,
-                        },
-                        CampaignMissionZone {
-                            level: Level1,
-                            units: 2,
-                        },
-                        CampaignMissionZone {
-                            level: Level1,
-                            units: 5,
-                        },
-                        CampaignMissionZone {
-                            level: Level1,
-                            units: 3,
-                        },
-                    ],
+        missions: vec![mission1(), mission2(), mission3()],
+    }
+}
+
+fn mission1() -> CampaignMission {
+    let events = vec![
+        Event::new(
+            "Goblin Ambush".into(),
+            "Your scouts report goblins hiding in the trees, waiting for the perfect moment to strike.".into(),
+            vec![
+                Action::new(
+                    "Charge into the ambush!".into(),
+                    Executor::Simple("Heroes take damage, but goblins are eliminated.", vec![DamageToAll(5)]),
+                ),
+                Action::new(
+                    "Flank around and attack first.".into(),
+                    Executor::AttributeCheck(AttributeCheck::new(
+                        AttributeRequirements::ZERO
+                            .also(|s| s.agl = Some(RollRequirements::new(6, 2))),
+                        AttributeCheckResult::new(
+                            "Enemies defeated before they react.".into(),
+                            vec![LvlUpToHero(1)],
+                        ),
+                        AttributeCheckResult::new(
+                            "Some goblins escape.".into(),
+                            vec![BonusToHeroAttribute(AGL, 1), EnemiesSpawn(1)],
+                        ),
+                        AttributeCheckResult::new(
+                            "Goblins spot you and counterattack.".into(),
+                            vec![DamageToAll(10)],
+                        ),
+                    )),
+                ),
+                Action::new(
+                    "Send a single hero as bait.".into(),
+                    Executor::AttributeCheck(AttributeCheck::new(
+                        AttributeRequirements::ZERO
+                            .also(|s| s.lck = Some(RollRequirements::new(5, 2))),
+                        AttributeCheckResult::new(
+                            "Ambush neutralized with no harm.".into(),
+                            vec![LvlUpToHero(1)],
+                        ),
+                        AttributeCheckResult::new(
+                            "Goblins notice the trick late.".into(),
+                            vec![PotionsToHero(1), EnemiesSpawn(1)],
+                        ),
+                        AttributeCheckResult::new(
+                            "Hero caught off guard.".into(),
+                            vec![DamageToHero(20)],
+                        ),
+                    )),
+                ),
+                Action::new(
+                    "Retreat and avoid confrontation.".into(),
+                    Executor::Simple("Leave it behind. No risk, but no reward.", vec![]),
+                ),
+            ],
+        ),
+        Event::new(
+            "Trapped Supply Wagon".into(),
+            "A supply wagon with valuable resources is stuck in a ravine.".into(),
+            vec![
+                Action::new(
+                    "Try to push the wagon free.".into(),
+                    Executor::AttributeCheck(AttributeCheck::new(
+                        AttributeRequirements::ZERO
+                            .also(|s| s.str = Some(RollRequirements::new(7, 3))),
+                        AttributeCheckResult::new(
+                            "Supplies retrieved.".into(),
+                            vec![PotionsToHero(2), LvlUpToHero(1)],
+                        ),
+                        AttributeCheckResult::new(
+                            "Some supplies lost.".into(),
+                            vec![PotionsToHero(1), DamageToAll(5)],
+                        ),
+                        AttributeCheckResult::new(
+                            "The wagon breaks apart.".into(),
+                            vec![EnemiesSpawn(1), DamageToHeroAttribute(STA, 1)],
+                        ),
+                    )),
+                ),
+                Action::new(
+                    "Use magic to lift the wagon.".into(),
+                    Executor::AttributeCheck(AttributeCheck::new(
+                        AttributeRequirements::ZERO
+                            .also(|s| s.int = Some(RollRequirements::new(6, 2))),
+                        AttributeCheckResult::new(
+                            "Supplies secured effortlessly.".into(),
+                            vec![BonusToHeroAttribute(INT, 1), PotionsToAll(1)],
+                        ),
+                        AttributeCheckResult::new(
+                            "Magic backfires.".into(),
+                            vec![PotionsToHero(1), DamageToHeroAttribute(INT, 1)],
+                        ),
+                        AttributeCheckResult::new(
+                            "Wagon collapses, attracting enemies.".into(),
+                            vec![EnemiesSpawn(2), DamageToHeroAttribute(STA, 1)],
+                        ),
+                    )),
+                ),
+                Action::new(
+                    "Try to push the wagon free.".into(),
+                    Executor::Simple("Leave it behind. No risk, but no reward.", vec![]),
+                ),
+            ],
+        ),
+    ];
+
+    CampaignMission {
+        name: "First Contact",
+        briefing: BRIEFING_1,
+        debriefing_success: DEBRIEFING_SUCCESS_1,
+        debriefing_failure: DEBRIEFING_FAILURE_1,
+        spec: CampaignMissionSpec {
+            zones: vec![
+                CampaignMissionZone {
+                    level: Home,
+                    units: 0,
+                    events: vec![],
                 },
-            },
-            CampaignMission {
-                name: "Orcish Onslaught",
-                briefing: BRIEFING_2,
-                debriefing_success: DEBRIEFING_SUCCESS_2,
-                debriefing_failure: DEBRIEFING_FAILURE_2,
-                spec: CampaignMissionSpec {
-                    zones: vec![
-                        CampaignMissionZone {
-                            level: Home,
-                            units: 0,
-                        },
-                        CampaignMissionZone {
-                            level: Level1,
-                            units: 6,
-                        },
-                        CampaignMissionZone {
-                            level: Level2,
-                            units: 4,
-                        },
-                        CampaignMissionZone {
-                            level: Level2,
-                            units: 3,
-                        },
-                        CampaignMissionZone {
-                            level: Level1,
-                            units: 5,
-                        },
-                    ],
+                CampaignMissionZone {
+                    level: Level1,
+                    units: 2,
+                    events: events.clone(),
                 },
-            },
-            CampaignMission {
-                name: "The Black Blade",
-                briefing: BRIEFING_3,
-                debriefing_success: DEBRIEFING_SUCCESS_3,
-                debriefing_failure: DEBRIEFING_FAILURE_3,
-                spec: CampaignMissionSpec {
-                    zones: vec![
-                        CampaignMissionZone {
-                            level: Home,
-                            units: 0,
-                        },
-                        CampaignMissionZone {
-                            level: Level1,
-                            units: 8,
-                        },
-                        CampaignMissionZone {
-                            level: Level2,
-                            units: 7,
-                        },
-                        CampaignMissionZone {
-                            level: Level3,
-                            units: 1,
-                        },
-                        CampaignMissionZone {
-                            level: Level2,
-                            units: 6,
-                        },
-                        CampaignMissionZone {
-                            level: Level1,
-                            units: 10,
-                        },
-                    ],
+                CampaignMissionZone {
+                    level: Level1,
+                    units: 5,
+                    events: events.clone(),
                 },
-            },
-        ],
+                CampaignMissionZone {
+                    level: Level1,
+                    units: 3,
+                    events: events,
+                },
+            ],
+        },
+    }
+}
+
+fn mission2() -> CampaignMission {
+    let goblin_events = vec![];
+    let orcs_events = vec![];
+    CampaignMission {
+        name: "Orcish Onslaught",
+        briefing: BRIEFING_2,
+        debriefing_success: DEBRIEFING_SUCCESS_2,
+        debriefing_failure: DEBRIEFING_FAILURE_2,
+        spec: CampaignMissionSpec {
+            zones: vec![
+                CampaignMissionZone {
+                    level: Home,
+                    units: 0,
+                    events: vec![],
+                },
+                CampaignMissionZone {
+                    level: Level1,
+                    units: 6,
+                    events: goblin_events.clone(),
+                },
+                CampaignMissionZone {
+                    level: Level2,
+                    units: 4,
+                    events: orcs_events.clone(),
+                },
+                CampaignMissionZone {
+                    level: Level2,
+                    units: 3,
+                    events: orcs_events,
+                },
+                CampaignMissionZone {
+                    level: Level1,
+                    units: 5,
+                    events: goblin_events.clone(),
+                },
+            ],
+        },
+    }
+}
+
+fn mission3() -> CampaignMission {
+    let goblin_events = vec![];
+    let orcs_events = vec![];
+    let dk_events = vec![];
+
+    CampaignMission {
+        name: "The Black Blade",
+        briefing: BRIEFING_3,
+        debriefing_success: DEBRIEFING_SUCCESS_3,
+        debriefing_failure: DEBRIEFING_FAILURE_3,
+        spec: CampaignMissionSpec {
+            zones: vec![
+                CampaignMissionZone {
+                    level: Home,
+                    units: 0,
+                    events: vec![],
+                },
+                CampaignMissionZone {
+                    level: Level1,
+                    units: 8,
+                    events: goblin_events.clone(),
+                },
+                CampaignMissionZone {
+                    level: Level2,
+                    units: 7,
+                    events: orcs_events.clone(),
+                },
+                CampaignMissionZone {
+                    level: Level3,
+                    units: 1,
+                    events: dk_events,
+                },
+                CampaignMissionZone {
+                    level: Level2,
+                    units: 6,
+                    events: orcs_events,
+                },
+                CampaignMissionZone {
+                    level: Level1,
+                    units: 10,
+                    events: goblin_events,
+                },
+            ],
+        },
     }
 }
 

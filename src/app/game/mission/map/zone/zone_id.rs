@@ -1,6 +1,6 @@
 use crate::app::common::map_spec::MapSpec;
 
-#[derive(Copy, Clone, Debug)]
+#[derive(Copy, Clone, Debug, Eq, PartialEq)]
 pub struct ZoneId(i32);
 
 impl ZoneId {

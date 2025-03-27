@@ -15,6 +15,15 @@ pub struct CharacterStats {
 }
 
 #[derive(Copy, Clone, Debug)]
+pub enum CharacterStatsEnum {
+    STR,
+    AGL,
+    INT,
+    STA,
+    LCK,
+}
+
+#[derive(Copy, Clone, Debug)]
 pub struct CharacterStatsSnapshot {
     pub class: CharacterClass,
     pub level: i32,

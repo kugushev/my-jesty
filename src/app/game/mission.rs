@@ -2,6 +2,7 @@ mod constants;
 mod cursor;
 mod deck;
 mod enemies;
+pub mod events;
 mod foliages;
 mod heroes;
 mod main_menu;
@@ -20,6 +21,7 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::cursor::PlayerCursor;
 use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::events::MissionEvents;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::main_menu::MainMenu;
 use crate::app::game::mission::map::Map;
@@ -40,6 +42,7 @@ pub struct Mission {
     main_menu: MainMenu,
     deck: Deck,
     tracker: Tracker,
+    events: MissionEvents,
 }
 
 impl Mission {
@@ -52,8 +55,8 @@ impl Mission {
         let map = Map::new(&campaign_mission, map_spec, app_ctx);
         let player_squad = Heroes::new(heroes_info, &map, app_ctx);
         let enemies = Enemies::new(&map, app_ctx);
+        let events = MissionEvents::new(campaign_mission.clone(), &map);
         Self {
-            mission: campaign_mission,
             context: Default::default(),
             player_cursor: PlayerCursor::new(map_spec),
             v_screen: VScreen::new(map_spec),
@@ -64,6 +67,8 @@ impl Mission {
             main_menu: MainMenu::None,
             deck: Deck::default(),
             tracker: Tracker::default(),
+            events,
+            mission: campaign_mission,
         }
     }
 
@@ -115,6 +120,8 @@ impl Mission {
                 .update(&mut self.heroes, &mut self.player, app_ctx, game_ctx);
             self.tracker
                 .update(&mut self.heroes, &mut self.enemies, game_ctx);
+            self.events
+                .update(&self.enemies, &self.v_screen, app_ctx);
         } else {
             self.main_menu
                 .update(&mut self.heroes, &mut self.context, app_ctx, game_ctx);

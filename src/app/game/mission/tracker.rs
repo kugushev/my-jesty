@@ -30,7 +30,7 @@ impl Tracker {
             }
         }
 
-        if enemies.enemies().is_empty() {
+        if enemies.enemies().count() == 0 {
             if let Some(mission) = game_ctx.incomplete_mission() {
                 game_ctx.complete_mission();
                 game_ctx.open_game_scene(GameStateIntent::Debriefing {

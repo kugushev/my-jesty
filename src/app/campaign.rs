@@ -1,5 +1,6 @@
 pub mod green_invaders;
 
+use crate::app::event::Event;
 use crate::app::game::mission::map::zone::zone_level::ZoneLevel;
 use alloc::vec::Vec;
 use core::fmt::Debug;
@@ -53,4 +54,5 @@ impl Clone for CampaignMissionSpec {
 pub struct CampaignMissionZone {
     pub level: ZoneLevel,
     pub units: i32,
+    pub events: Vec<Event>,
 }

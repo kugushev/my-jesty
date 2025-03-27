@@ -33,6 +33,10 @@ impl Zone {
         }
     }
 
+    pub fn id(&self) -> ZoneId {
+        self.id
+    }
+
     pub fn level(&self) -> ZoneLevel {
         self.level
     }
