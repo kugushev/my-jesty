@@ -1,7 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::ui::buttons_list::ButtonsList;
 use crate::app::common::ui::text_box::TextBox;
-use crate::app::common::ui::{UI_MARGIN_X, UI_MARGIN_Y};
+use crate::app::common::ui::{UI_MARGIN_X, UI_MARGIN_Y, UI_PADDING_Y};
 use crate::app::game::mission::main_menu::event_menu::{
     EVENT_MENU_DESCRIPTION_HEIGHT, EVENT_MENU_WIDTH,
 };
@@ -21,7 +21,7 @@ impl EventMenuPage {
 
         let buttons_list = {
             let button_x = UI_MARGIN_X;
-            let button_y = UI_MARGIN_Y + EVENT_MENU_DESCRIPTION_HEIGHT;
+            let button_y = UI_MARGIN_Y + EVENT_MENU_DESCRIPTION_HEIGHT + UI_PADDING_Y * 2;
             ButtonsList::new(buttons, button_x, button_y, EVENT_MENU_WIDTH)
         };
 

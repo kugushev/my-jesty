@@ -86,9 +86,9 @@ impl PlayerCursor {
         app_ctx: &mut AppContext,
     ) {
         if app_ctx.buttons_tracker().a().pressed_this_frame() {
-            for (position, event) in events.visible_events() {
+            for (position, zone, event) in events.visible_events() {
                 if self.hit_test(position) {
-                    mission_ctx.open_menu(MainMenuIntent::Event(event.clone()));
+                    mission_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
                     return;
                 }
             }

@@ -72,8 +72,8 @@ impl Enemies {
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        let mut i = 0;
         for enemies_per_zone in &mut self.enemies_per_zones {
+            let mut i = 0;
             let mut dead = vec![];
             for enemy in enemies_per_zone.iter_mut() {
                 enemy.update(v_screen, heroes, app_ctx, game_ctx);
@@ -84,8 +84,10 @@ impl Enemies {
             }
 
             for idx in dead.iter().rev() {
-                if enemies_per_zone.len() >= *idx {
+                if enemies_per_zone.len() > *idx {
                     enemies_per_zone.remove(*idx);
+                } else {
+                    println!("Can't delete dead {} in {}", idx, enemies_per_zone.len())
                 }
             }
         }

@@ -14,6 +14,7 @@ use crate::app::game::mission::main_menu::hero_info_menu::HeroInfoMenu;
 use crate::app::game::mission::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::mission::mission_context::MissionContext;
 use alloc::boxed::Box;
+use crate::app::game::mission::events::MissionEvents;
 
 pub(super) enum MainMenu {
     None,
@@ -32,8 +33,8 @@ impl MainMenu {
             MainMenuIntent::EnemyInfo(state, stats) => {
                 *self = MainMenu::EnemyInfo(Box::new(EnemyInfoMenu::new(state, stats)))
             }
-            MainMenuIntent::Event(event) => {
-                *self = MainMenu::Event(Box::new(EventMenu::new(event)))
+            MainMenuIntent::Event(event, zone) => {
+                *self = MainMenu::Event(Box::new(EventMenu::new(event, zone)))
             }
         }
     }
@@ -42,6 +43,7 @@ impl MainMenu {
         &mut self,
         player_squad: &mut Heroes,
         deck: &mut Deck,
+        events: &mut MissionEvents,
         mission_ctx: &mut MissionContext,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -65,7 +67,7 @@ impl MainMenu {
                 model.update(app_ctx, game_ctx);
             }
             MainMenu::Event(model) => {
-                model.update(player_squad, deck, app_ctx, game_ctx, mission_ctx);
+                model.update(player_squad, deck, events, app_ctx, game_ctx, mission_ctx);
             }
         }
     }

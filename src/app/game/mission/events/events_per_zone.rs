@@ -31,6 +31,10 @@ impl EventsPerZone {
         &self.status
     }
 
+    pub fn status_mut(&mut self) -> &mut EventsZoneStatus {
+        &mut self.status
+    }
+
     pub fn event(&self) -> &Event {
         &self.event
     }
@@ -50,7 +54,7 @@ impl EventsPerZone {
             EventsZoneStatus::Shown(icon) => {
                 icon.update(question, dot, v_screen, app_ctx);
             }
-            EventsZoneStatus::Triggered => {}
+            EventsZoneStatus::Completed => {}
         }
     }
 

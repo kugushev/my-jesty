@@ -10,6 +10,8 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::event::Event;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::events::events_per_zone::EventsPerZone;
+use crate::app::game::mission::events::events_zone_status::EventsZoneStatus;
+use crate::app::game::mission::map::zone::Zone;
 use crate::app::game::mission::map::Map;
 use crate::utils::SimpleRand;
 use alloc::vec::Vec;
@@ -56,14 +58,24 @@ impl MissionEvents {
         }
     }
 
-    pub fn visible_events(&self) -> impl Iterator<Item = (Position, &Event)> {
+    pub fn visible_events(&self) -> impl Iterator<Item = (Position, Zone, &Event)> {
         self.zones.iter().filter_map(|epz| {
             if let Some(icon) = epz.status().as_shown() {
-                Some((icon.position(), epz.event()))
+                Some((icon.position(), *epz.zone(), epz.event()))
             } else {
                 None
             }
         })
+    }
+
+    pub(crate) fn complete_event(&mut self, zone: Zone) {
+        let found = self.zones.iter_mut().find(|z| z.zone().id() == zone.id());
+        if let Some(epz) = found {
+            let status = epz.status_mut();
+            *status = EventsZoneStatus::Completed
+        } else {
+            println!("Zone not found {:?}", zone.id());
+        }
     }
 }
 

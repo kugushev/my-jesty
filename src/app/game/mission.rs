@@ -127,7 +127,7 @@ impl Mission {
             );
         } else {
             self.main_menu
-                .update(&mut self.heroes, &mut self.deck, &mut self.context, app_ctx, game_ctx);
+                .update(&mut self.heroes, &mut self.deck, &mut self.events, &mut self.context, app_ctx, game_ctx);
         }
     }
 }

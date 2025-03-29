@@ -5,12 +5,14 @@ use crate::app::event::action::Action;
 use crate::app::event::Event;
 use crate::app::game::common::heroes_info::hero_id::HeroID;
 use crate::app::game::mission::deck::Deck;
+use crate::app::game::mission::events::MissionEvents;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::main_menu::event_menu::event_menu_page::EventMenuPage;
 use crate::app::game::mission::main_menu::event_menu::event_menu_results::EventMenuResults;
 use crate::app::game::mission::main_menu::event_menu::event_menu_select_action::EventMenuSelectAction;
 use crate::app::game::mission::main_menu::event_menu::event_menu_select_hero::EventMenuSelectHero;
 use crate::app::game::mission::main_menu::main_menu_intent::MainMenuIntent;
+use crate::app::game::mission::map::zone::Zone;
 use crate::app::game::mission::mission_context::MissionContext;
 use alloc::vec::Vec;
 use pd::graphics::api::Cache;
@@ -52,6 +54,8 @@ impl EventMenuState {
         &mut self,
         player_squad: &mut Heroes,
         deck: &mut Deck,
+        events: &mut MissionEvents,
+        event_zone: Zone,
         app_ctx: &mut AppContext,
         mission_ctx: &mut MissionContext,
     ) -> Option<EventMenuState> {
@@ -70,7 +74,8 @@ impl EventMenuState {
             EventMenuState::SelectHero(obj) => obj.handle_selected(player_squad, selected, app_ctx),
             EventMenuState::Results(obj) => {
                 obj.apply_results(player_squad, deck, app_ctx);
-                
+
+                events.complete_event(event_zone);
                 mission_ctx.open_menu(MainMenuIntent::BackToGame);
                 None
             }

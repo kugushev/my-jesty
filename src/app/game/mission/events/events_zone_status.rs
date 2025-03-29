@@ -3,7 +3,7 @@ use crate::app::game::mission::events::events_icon::EventIcon;
 pub enum EventsZoneStatus {
     Hidden,
     Shown(EventIcon),
-    Triggered,
+    Completed,
 }
 
 impl EventsZoneStatus {
