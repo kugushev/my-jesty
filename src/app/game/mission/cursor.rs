@@ -7,6 +7,7 @@ use crate::app::game::common::character::character_aggregator::CharacterAggregat
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::constants::UI_FOOTER_HEIGHT;
 use crate::app::game::mission::enemies::Enemies;
+use crate::app::game::mission::events::MissionEvents;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::mission::map::Map;
@@ -47,6 +48,7 @@ impl PlayerCursor {
         enemies: &Enemies,
         map: &mut Map,
         mission_ctx: &mut MissionContext,
+        events: &mut MissionEvents,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
     ) {
@@ -55,7 +57,7 @@ impl PlayerCursor {
         self.update_position(v_screen);
         self.draw(app_ctx);
 
-        self.handle_a(heroes, enemies, app_ctx, mission_ctx);
+        self.handle_a(heroes, enemies, mission_ctx, events, app_ctx);
         self.handle_b(player, map, app_ctx);
     }
 
@@ -79,33 +81,44 @@ impl PlayerCursor {
         &mut self,
         heroes: &Heroes,
         enemies: &Enemies,
-        app_ctx: &mut AppContext,
         mission_ctx: &mut MissionContext,
+        events: &mut MissionEvents,
+        app_ctx: &mut AppContext,
     ) {
         if app_ctx.buttons_tracker().a().pressed_this_frame() {
+            for (position, event) in events.visible_events() {
+                if self.hit_test(position) {
+                    mission_ctx.open_menu(MainMenuIntent::Event(event.clone()));
+                    return;
+                }
+            }
+
             for hero in heroes.heroes() {
-                let distance = hero.position().vec().distance(self.position.vec());
-                if distance <= CURSOR_SIZE_F32 {
+                if self.hit_test(hero.position()) {
                     mission_ctx.open_menu(MainMenuIntent::HeroInfo(
                         hero.id(),
                         hero.character().state().snapshot(),
-                        hero.character().stats_snapshot()
+                        hero.character().stats_snapshot(),
                     ));
                     return;
                 }
             }
 
             for enemy in enemies.enemies() {
-                let distance = enemy.position().vec().distance(self.position.vec());
-                if distance <= CURSOR_SIZE_F32 {
+                if self.hit_test(enemy.position()) {
                     mission_ctx.open_menu(MainMenuIntent::EnemyInfo(
                         enemy.character().state().snapshot(),
-                        enemy.character().stats_snapshot()
+                        enemy.character().stats_snapshot(),
                     ));
                     return;
                 }
             }
         }
+    }
+
+    fn hit_test(&self, position: Position) -> bool {
+        let distance = position.vec().distance(self.position.vec());
+        distance <= CURSOR_SIZE_F32
     }
 
     fn handle_b(&mut self, player: &mut Player, map: &mut Map, app_ctx: &mut AppContext) {

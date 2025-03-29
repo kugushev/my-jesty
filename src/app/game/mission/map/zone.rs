@@ -1,6 +1,7 @@
 pub mod zone_id;
 pub mod zone_level;
 
+use crate::app::campaign::CampaignMissionZone;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::SCREEN_HEIGHT;

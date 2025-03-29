@@ -1,7 +1,6 @@
-use crate::app::common::ui::LineGen;
+use crate::app::common::ui::{LineGen, UI_MARGIN_X};
 use crate::app::game::common::character::character_state::CharacterStateSnapshot;
 use crate::app::game::common::character::character_stats::CharacterStatsSnapshot;
-use crate::app::game::mission::main_menu::MENU_MARGIN_X;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use pd::graphics::api::Cache;
@@ -14,7 +13,7 @@ pub(super) fn draw_hp(
     stats: CharacterStatsSnapshot,
 ) {
     let hp = format!("HP: {}/{}", state.hp, stats.max_hp);
-    gfx.draw_text(hp, MENU_MARGIN_X, line.next()).fine();
+    gfx.draw_text(hp, UI_MARGIN_X, line.next()).fine();
 }
 
 pub(super) fn draw_stats(
@@ -30,6 +29,6 @@ pub(super) fn draw_stats(
 
     fn draw_stat(gfx: &mut Graphics<Cache>, line: &mut LineGen, stat: i32, name: &'static str) {
         let text = format!("{}: {}", name, stat);
-        gfx.draw_text(text, MENU_MARGIN_X, line.next()).fine();
+        gfx.draw_text(text, UI_MARGIN_X, line.next()).fine();
     }
 }

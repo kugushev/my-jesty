@@ -1,39 +1,39 @@
 mod common;
-mod enemy_info;
-mod hero_info;
+mod enemy_info_menu;
+mod event_menu;
+mod hero_info_menu;
 pub mod main_menu_intent;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::ui::{UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y, UI_PADDING_Y};
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::heroes::Heroes;
-use crate::app::game::mission::main_menu::enemy_info::EnemyInfo;
-use crate::app::game::mission::main_menu::hero_info::HeroInfo;
+use crate::app::game::mission::main_menu::enemy_info_menu::EnemyInfoMenu;
+use crate::app::game::mission::main_menu::event_menu::EventMenu;
+use crate::app::game::mission::main_menu::hero_info_menu::HeroInfoMenu;
 use crate::app::game::mission::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::mission::mission_context::MissionContext;
 use alloc::boxed::Box;
 
 pub(super) enum MainMenu {
     None,
-    HeroInfo(Box<HeroInfo>),
-    EnemyInfo(Box<EnemyInfo>),
+    HeroInfo(Box<HeroInfoMenu>),
+    EnemyInfo(Box<EnemyInfoMenu>),
+    Event(Box<EventMenu>),
 }
-
-const MENU_MARGIN_X: i32 = UI_MARGIN_X;
-const MENU_MARGIN_Y: i32 = UI_MARGIN_Y;
-const MENU_PADDING_Y: i32 = UI_PADDING_Y;
-const MENU_LINE_HEIGHT: i32 = UI_LINE_HEIGHT;
 
 impl MainMenu {
     pub(crate) fn switch(&mut self, intent: MainMenuIntent) {
         match intent {
-            MainMenuIntent::NotSpecified => {}
             MainMenuIntent::BackToGame => *self = MainMenu::None,
             MainMenuIntent::HeroInfo(heroId, state, stats) => {
-                *self = MainMenu::HeroInfo(Box::new(HeroInfo::new(heroId, state, stats)))
+                *self = MainMenu::HeroInfo(Box::new(HeroInfoMenu::new(heroId, state, stats)))
             }
             MainMenuIntent::EnemyInfo(state, stats) => {
-                *self = MainMenu::EnemyInfo(Box::new(EnemyInfo::new(state, stats)))
+                *self = MainMenu::EnemyInfo(Box::new(EnemyInfoMenu::new(state, stats)))
+            }
+            MainMenuIntent::Event(event) => {
+                *self = MainMenu::Event(Box::new(EventMenu::new(event)))
             }
         }
     }
@@ -60,6 +60,9 @@ impl MainMenu {
             }
             MainMenu::EnemyInfo(model) => {
                 model.update(app_ctx, game_ctx);
+            }
+            MainMenu::Event(model) => {
+                model.update(player_squad, app_ctx, game_ctx);
             }
         }
     }

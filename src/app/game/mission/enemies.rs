@@ -20,7 +20,7 @@ pub struct Enemies {
 
 impl Enemies {
     pub fn new(map: &Map, app_ctx: &mut AppContext) -> Enemies {
-        let enemies_zones = map.enemies_zones().iter().map(|z| z.id()).collect();
+        let enemies_zones = map.enemies_zones().map(|z| z.id()).collect();
         let mut enemies_per_zones = vec![];
 
         for zone in map.enemies_zones() {
@@ -38,7 +38,7 @@ impl Enemies {
             let mut enemies = vec![];
             for _ in 0..zone.units() {
                 let position = zone.get_random_position(app_ctx.random());
-                let bound = NpcBound::Zone(*zone);
+                let bound = NpcBound::Zone(zone);
                 let enemy = Enemy::new(class, position, bound);
                 enemies.push(enemy);
             }

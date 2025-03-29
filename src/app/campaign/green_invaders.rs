@@ -139,7 +139,7 @@ fn mission1() -> CampaignMission {
                 },
                 CampaignMissionZone {
                     level: Level1,
-                    units: 2,
+                    units: 0,
                     events: events.clone(),
                 },
                 CampaignMissionZone {
@@ -149,7 +149,7 @@ fn mission1() -> CampaignMission {
                 },
                 CampaignMissionZone {
                     level: Level1,
-                    units: 3,
+                    units: 0,
                     events: events,
                 },
             ],

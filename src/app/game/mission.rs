@@ -55,7 +55,7 @@ impl Mission {
         let map = Map::new(&campaign_mission, map_spec, app_ctx);
         let player_squad = Heroes::new(heroes_info, &map, app_ctx);
         let enemies = Enemies::new(&map, app_ctx);
-        let events = MissionEvents::new(campaign_mission.clone(), &map);
+        let events = MissionEvents::new(campaign_mission.clone(), &map, app_ctx.random());
         Self {
             context: Default::default(),
             player_cursor: PlayerCursor::new(map_spec),
@@ -84,20 +84,12 @@ impl Mission {
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
-        self.main_menu.switch(self.context.take_main_menu_intent());
+        if let Some(menu) = self.context.take_main_menu_intent() {
+            self.main_menu.switch(menu);
+        }
 
         if matches!(self.main_menu, MainMenu::None) {
             self.v_screen.update();
-            self.player_cursor.update(
-                &self.v_screen,
-                &mut self.player,
-                &self.heroes,
-                &self.enemies,
-                &mut self.map,
-                &mut self.context,
-                app_ctx,
-                game_ctx,
-            );
             self.player.update(
                 &mut self.map,
                 &self.player_cursor,
@@ -120,8 +112,19 @@ impl Mission {
                 .update(&mut self.heroes, &mut self.player, app_ctx, game_ctx);
             self.tracker
                 .update(&mut self.heroes, &mut self.enemies, game_ctx);
-            self.events
-                .update(&self.enemies, &self.v_screen, app_ctx);
+            self.events.update(&self.enemies, &self.v_screen, app_ctx);
+
+            self.player_cursor.update(
+                &self.v_screen,
+                &mut self.player,
+                &self.heroes,
+                &self.enemies,
+                &mut self.map,
+                &mut self.context,
+                &mut self.events,
+                app_ctx,
+                game_ctx,
+            );
         } else {
             self.main_menu
                 .update(&mut self.heroes, &mut self.context, app_ctx, game_ctx);

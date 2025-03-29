@@ -24,6 +24,10 @@ impl EventIcon {
         }
     }
 
+    pub fn position(&self) -> Position {
+        self.position
+    }
+
     pub(super) fn update(
         &mut self,
         question: &Bitmap<bitmap::api::Cache>,

@@ -6,9 +6,9 @@ use alloc::vec::Vec;
 
 #[derive(Clone)]
 pub struct Event {
-    caption: String,
-    description: String,
-    actions: Vec<Action>,
+    pub caption: String,
+    pub description: String,
+    pub actions: Vec<Action>,
 }
 
 impl Event {

@@ -1,12 +1,11 @@
 use crate::app::app_context::AppContext;
-use crate::app::common::ui::LineGen;
+use crate::app::common::ui::{LineGen, UI_MARGIN_X};
 use crate::app::game::common::character::character_state::CharacterStateSnapshot;
 use crate::app::game::common::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::common::heroes_info::hero_id::HeroID;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::main_menu::common::{draw_hp, draw_stats};
-use crate::app::game::mission::main_menu::MENU_MARGIN_X;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use alloc::rc::Rc;
@@ -14,19 +13,19 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 
-pub(super) struct HeroInfo {
+pub(super) struct HeroInfoMenu {
     hero_id: HeroID,
     state: CharacterStateSnapshot,
     stats: CharacterStatsSnapshot,
     background: Rc<Bitmap<bitmap::api::Cache>>,
 }
 
-impl HeroInfo {
+impl HeroInfoMenu {
     pub(super) fn new(
         hero_id: HeroID,
         state: CharacterStateSnapshot,
         stats: CharacterStatsSnapshot,
-    ) -> HeroInfo {
+    ) -> HeroInfoMenu {
         let background =
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal")
                 .expect("papyrusPaper");
@@ -55,16 +54,16 @@ impl HeroInfo {
             gfx.draw(background.as_ref(), 0, 0, BitmapFlip::Unflipped);
 
             let mut line = LineGen::default();
-            gfx.draw_text(id.name(), MENU_MARGIN_X, line.next()).fine();
+            gfx.draw_text(id.name(), UI_MARGIN_X, line.next()).fine();
             gfx.draw_text(
                 format!("Class: {}", state.class),
-                MENU_MARGIN_X,
+                UI_MARGIN_X,
                 line.next(),
             )
             .fine();
             gfx.draw_text(
                 format!("Level: {}", stats.level),
-                MENU_MARGIN_X,
+                UI_MARGIN_X,
                 line.next(),
             )
             .fine();

@@ -3,18 +3,17 @@ use crate::app::game::common::character::character_state::CharacterStateSnapshot
 use crate::app::game::common::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::mission::main_menu::common::{draw_hp, draw_stats};
-use crate::app::game::mission::main_menu::MENU_MARGIN_X;
 use crate::utils::ThatIsFine;
 use alloc::string::ToString;
 use pd::graphics::color::Color;
-use crate::app::common::ui::LineGen;
+use crate::app::common::ui::{LineGen, UI_MARGIN_X};
 
-pub(super) struct EnemyInfo {
+pub(super) struct EnemyInfoMenu {
     state: CharacterStateSnapshot,
     stats: CharacterStatsSnapshot,
 }
 
-impl EnemyInfo {
+impl EnemyInfoMenu {
     pub(super) fn new(state: CharacterStateSnapshot, stats: CharacterStatsSnapshot) -> Self {
         Self { state, stats }
     }
@@ -26,7 +25,7 @@ impl EnemyInfo {
             gfx.clear(Color::WHITE.into());
 
             let mut line = LineGen::default();
-            gfx.draw_text(state.class.to_string(), MENU_MARGIN_X, line.next())
+            gfx.draw_text(state.class.to_string(), UI_MARGIN_X, line.next())
                 .fine();
             draw_hp(gfx, &mut line, state, stats);
             draw_stats(gfx, &mut line, stats);

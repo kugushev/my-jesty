@@ -1,13 +1,17 @@
 mod events_icon;
 pub mod events_menu;
 mod events_per_zone;
+mod events_zone_status;
 
 use crate::app::app_context::AppContext;
-use crate::app::campaign::CampaignMission;
+use crate::app::campaign::{CampaignMission, CampaignMissionZone};
+use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
+use crate::app::event::Event;
 use crate::app::game::mission::enemies::Enemies;
 use crate::app::game::mission::events::events_per_zone::EventsPerZone;
 use crate::app::game::mission::map::Map;
+use crate::utils::SimpleRand;
 use alloc::vec::Vec;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{bitmap, BitmapFlipExt};
@@ -20,16 +24,17 @@ pub struct MissionEvents {
 }
 
 impl MissionEvents {
-    pub fn new(mission: CampaignMission, map: &Map) -> Self {
+    pub(super) fn new(mission: CampaignMission, map: &Map, random: &mut SimpleRand) -> Self {
         let question =
             Bitmap::<bitmap::api::Cache>::load("assets/img/icons/events/question_dotles")
                 .expect("question_dotles");
         let dot = Bitmap::<bitmap::api::Cache>::load("assets/img/icons/events/dot").expect("dot");
 
         let zones = map
-            .enemies_zones()
-            .iter()
-            .map(|z| EventsPerZone::new(z.clone()))
+            .enemies_zone_data()
+            .filter_map(|z| {
+                get_random_event(z.data(), random).map(|e| EventsPerZone::new(z.zone(), e))
+            })
             .collect();
 
         Self {
@@ -46,8 +51,26 @@ impl MissionEvents {
         v_screen: &VScreen,
         app_ctx: &mut AppContext,
     ) {
-        for eventsPerZone in self.zones.iter_mut() {
-            eventsPerZone.update(enemies, &self.question, &self.dot, v_screen, app_ctx);
+        for events_per_zone in self.zones.iter_mut() {
+            events_per_zone.update(enemies, &self.question, &self.dot, v_screen, app_ctx);
         }
     }
+
+    pub fn visible_events(&self) -> impl Iterator<Item = (Position, &Event)> {
+        self.zones.iter().filter_map(|epz| {
+            if let Some(icon) = epz.status().as_shown() {
+                Some((icon.position(), epz.event()))
+            } else {
+                None
+            }
+        })
+    }
+}
+
+fn get_random_event(mission_zone: &CampaignMissionZone, random: &mut SimpleRand) -> Option<Event> {
+    if mission_zone.events.is_empty() {
+        return None;
+    }
+
+    random.next_item(&mission_zone.events).map(|e| e.clone())
 }
