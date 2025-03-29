@@ -1,3 +1,7 @@
+use alloc::format;
+use alloc::string::String;
+use core::fmt::{Display, Formatter};
+
 #[derive(Clone)]
 pub struct AttributeRequirements {
     pub str: Option<RollRequirements>,
@@ -22,6 +26,28 @@ impl AttributeRequirements {
     }
 }
 
+impl Display for AttributeRequirements {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
+        let mut string = String::new();
+        if let Some(r) = &self.str {
+            string.push_str(format!(" STR:{}-{}", r.partial_success, r.success).as_str());
+        }
+        if let Some(r) = &self.agl {
+            string.push_str(format!(" AGL:{}-{}", r.partial_success, r.success).as_str())
+        }
+        if let Some(r) = &self.int {
+            string.push_str(format!(" INT:{}-{}", r.partial_success, r.success).as_str())
+        }
+        if let Some(r) = &self.sta {
+            string.push_str(format!(" STA:{}-{}", r.partial_success, r.success).as_str())
+        }
+        if let Some(r) = &self.lck {
+            string.push_str(format!(" LCK:{}-{}", r.partial_success, r.success).as_str())
+        }
+        write!(f, "{}", string)
+    }
+}
+
 #[derive(Clone)]
 pub struct RollRequirements {
     pub success: i32,
@@ -30,6 +56,9 @@ pub struct RollRequirements {
 
 impl RollRequirements {
     pub fn new(success: i32, partial_success: i32) -> Self {
-        Self { success, partial_success }
+        Self {
+            success,
+            partial_success,
+        }
     }
 }

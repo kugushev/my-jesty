@@ -1,6 +1,6 @@
 mod constants;
 mod cursor;
-mod deck;
+pub mod deck;
 mod enemies;
 pub mod events;
 mod foliages;
@@ -127,7 +127,7 @@ impl Mission {
             );
         } else {
             self.main_menu
-                .update(&mut self.heroes, &mut self.context, app_ctx, game_ctx);
+                .update(&mut self.heroes, &mut self.deck, &mut self.context, app_ctx, game_ctx);
         }
     }
 }

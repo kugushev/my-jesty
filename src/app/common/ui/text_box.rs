@@ -80,7 +80,8 @@ pub fn multiline_string(string: &str, width: i32) -> Result<(String, i32), NulEr
     let mut multiline = String::with_capacity(string.len());
     let mut line = String::with_capacity(width as usize / 5);
     let mut lines = 0;
-    for word in string.split_whitespace() {
+
+    for word in string.split(|p| p == ' ') {
         let mut exceed_line = line.clone();
         exceed_line.push_str(word);
         let exceed_line_width = gfx.get_text_width(exceed_line, None, 0)?;

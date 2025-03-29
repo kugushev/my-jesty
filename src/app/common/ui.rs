@@ -5,6 +5,7 @@ use pd::graphics::color::Color;
 use pd::graphics::Graphics;
 
 pub mod text_box;
+pub mod buttons_list;
 
 pub const UI_MARGIN_X: i32 = 32;
 pub const UI_MARGIN_Y: i32 = 32;

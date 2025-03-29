@@ -86,7 +86,11 @@ impl CharacterState {
 
     pub fn apply_damage(&mut self, damage: Damage) {
         let reduced = self.stats.borrow().reduce_damage(damage);
-        self.hp -= reduced as f32;
+        self.apply_direct_damage(reduced);
+    }
+
+    pub fn apply_direct_damage(&mut self, amount: i32) {
+        self.hp -= amount as f32;
         if self.hp <= 0.0 {
             const DYING_TIME: f32 = 2.0;
             self.dead_counter = Some(DYING_TIME);
@@ -109,7 +113,11 @@ impl CharacterState {
         *random.next_item(&attacks).expect("No attack kind 0_o")
     }
 
-    pub(in crate::app::game) fn update(&mut self, app_ctx: &mut AppContext, _game_ctx: &mut GameContext) {
+    pub(in crate::app::game) fn update(
+        &mut self,
+        app_ctx: &mut AppContext,
+        _game_ctx: &mut GameContext,
+    ) {
         if let Some(dead_counter) = &mut self.dead_counter {
             *dead_counter -= app_ctx.delta_time();
         }

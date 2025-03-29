@@ -27,7 +27,7 @@ impl HeroInfoMenu {
         stats: CharacterStatsSnapshot,
     ) -> HeroInfoMenu {
         let background =
-            Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal")
+            Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal0")
                 .expect("papyrusPaper");
 
         Self {

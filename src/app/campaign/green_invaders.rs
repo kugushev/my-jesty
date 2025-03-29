@@ -41,8 +41,8 @@ fn mission1() -> CampaignMission {
                             vec![LvlUpToHero(1)],
                         ),
                         AttributeCheckResult::new(
-                            "Some goblins escape.".into(),
-                            vec![BonusToHeroAttribute(AGL, 1), EnemiesSpawn(1)],
+                            "Some goblins escape and hit the hero".into(),
+                            vec![BonusToHeroAttribute(AGL, 1), DamageToHero(5)],
                         ),
                         AttributeCheckResult::new(
                             "Goblins spot you and counterattack.".into(),
@@ -61,7 +61,7 @@ fn mission1() -> CampaignMission {
                         ),
                         AttributeCheckResult::new(
                             "Goblins notice the trick late.".into(),
-                            vec![PotionsToHero(1), EnemiesSpawn(1)],
+                            vec![PotionsToHero(1), DamageToAll(5)],
                         ),
                         AttributeCheckResult::new(
                             "Hero caught off guard.".into(),
@@ -94,7 +94,7 @@ fn mission1() -> CampaignMission {
                         ),
                         AttributeCheckResult::new(
                             "The wagon breaks apart.".into(),
-                            vec![EnemiesSpawn(1), DamageToHeroAttribute(STA, 1)],
+                            vec![DamageToHeroAttribute(STA, 2)],
                         ),
                     )),
                 ),
@@ -112,8 +112,8 @@ fn mission1() -> CampaignMission {
                             vec![PotionsToHero(1), DamageToHeroAttribute(INT, 1)],
                         ),
                         AttributeCheckResult::new(
-                            "Wagon collapses, attracting enemies.".into(),
-                            vec![EnemiesSpawn(2), DamageToHeroAttribute(STA, 1)],
+                            "Wagon collapses".into(),
+                            vec![DamageToHeroAttribute(STA, 2)],
                         ),
                     )),
                 ),

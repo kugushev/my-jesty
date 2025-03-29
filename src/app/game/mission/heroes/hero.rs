@@ -54,6 +54,10 @@ impl Hero {
         &self.character
     }
 
+    pub fn character_mut(&mut self) -> &mut Character {
+        &mut self.character
+    }
+
     pub fn exp(&self) -> &HeroExp {
         &self.exp
     }

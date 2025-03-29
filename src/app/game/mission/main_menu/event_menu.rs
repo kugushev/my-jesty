@@ -1,51 +1,76 @@
+mod event_menu_page;
+mod event_menu_results;
+mod event_menu_select_action;
+mod event_menu_select_hero;
+mod event_menu_state;
+
 use crate::app::app_context::AppContext;
-use crate::app::common::ui::text_box::TextBox;
-use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X, UI_MARGIN_Y};
+use crate::app::common::ui::UI_MARGIN_X;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::event::Event;
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::heroes::Heroes;
-use crate::utils::ThatIsFine;
+use crate::app::game::mission::main_menu::event_menu::event_menu_state::EventMenuState;
+use crate::app::game::mission::mission_context::MissionContext;
 use alloc::rc::Rc;
 use core::cell::RefCell;
+use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
+use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 
 pub(super) struct EventMenu {
-    event: Event,
-    tb_description: Rc<RefCell<TextBox>>,
+    event: Rc<Event>,
+    frame: Rc<Bitmap<bitmap::api::Cache>>,
+    state: Rc<RefCell<EventMenuState>>,
 }
 
-const DESCRIPTION_HEIGHT: i32 = SCREEN_HEIGHT_I32 / 2;
+const EVENT_MENU_DESCRIPTION_HEIGHT: i32 = SCREEN_HEIGHT_I32 / 3;
+const EVENT_MENU_WIDTH: i32 = SCREEN_WIDTH_I32 - UI_MARGIN_X * 2;
 
 impl EventMenu {
     pub(super) fn new(event: Event) -> Self {
-        let description = TextBox::new(SCREEN_WIDTH_I32 - UI_MARGIN_X * 2, &event.description);
+        let background =
+            Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal1")
+                .expect("papyrusPaper");
+
+        let state = EventMenuState::new(&event);
+
         Self {
-            event,
-            tb_description: Rc::new(RefCell::new(description)),
+            event: Rc::new(event),
+            frame: Rc::new(background),
+            state: Rc::new(RefCell::new(state)),
         }
     }
 
     pub(super) fn update(
         &mut self,
         player_squad: &mut Heroes,
+        deck: &mut Deck,
         app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
+        _game_ctx: &mut GameContext,
+        mission_ctx: &mut MissionContext,
     ) {
-        self.tb_description.borrow_mut().update(app_ctx);
+        {
+            // update
+            let mut state = self.state.borrow_mut();
+            let next_state = state.update(player_squad, deck, app_ctx, mission_ctx);
+            if let Some(next_state) = next_state {
+                *state = next_state;
+            }
+        }
 
-        let description = self.tb_description.clone();
-        app_ctx.gfx().defer(move |gfx| {
-            gfx.clear(Color::WHITE.into());
+        {
+            // draw
+            let state = self.state.clone();
 
-            description.borrow().draw_and_clean_topdown(
-                UI_MARGIN_X,
-                UI_MARGIN_Y,
-                DESCRIPTION_HEIGHT,
-                gfx,
-            );
+            let frame = self.frame.clone();
+            app_ctx.gfx().defer(move |gfx| {
+                gfx.clear(Color::WHITE.into());
 
-            draw_navigation_tips(gfx, true).fine();
-        });
+                state.borrow_mut().draw(gfx);
+                gfx.draw(frame.as_ref(), 0, 0, BitmapFlip::Unflipped);
+            });
+        }
     }
 }

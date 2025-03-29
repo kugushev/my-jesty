@@ -1,0 +1,96 @@
+use crate::app::app_context::AppContext;
+use crate::app::common::ui::{LineGen, UI_LINE_HEIGHT};
+use crate::utils::ThatIsFine;
+use alloc::string::String;
+use alloc::vec::Vec;
+use pd::graphics::api::Cache;
+use pd::graphics::color::Color;
+use pd::graphics::Graphics;
+
+pub struct ButtonsList {
+    items: Vec<String>,
+    selected: usize,
+    x: i32,
+    y: i32,
+    width: i32,
+}
+
+impl ButtonsList {
+    pub fn new(items: Vec<String>, x: i32, y: i32, width: i32) -> Self {
+        Self {
+            items,
+            selected: 0,
+            x,
+            y,
+            width,
+        }
+    }
+
+    pub fn update(&mut self, app_ctx: &mut AppContext) -> Option<usize> {
+        let a_clicked = self.handle_input(app_ctx);
+
+        if a_clicked {
+            Some(self.selected)
+        } else {
+            None
+        }
+    }
+
+    fn handle_input(&mut self, app_ctx: &mut AppContext) -> bool {
+        let tracker = app_ctx.buttons_tracker();
+
+        if tracker.a().pressed_this_frame() {
+            return true;
+        } else if tracker.up().pressed_this_frame() {
+            if self.selected == 0 {
+                self.selected = self.items.len() - 1;
+            } else {
+                self.selected = self.selected - 1;
+            }
+        } else if tracker.down().pressed_this_frame() {
+            self.selected = self.selected + 1;
+            if self.selected >= self.items.len() {
+                self.selected = 0;
+            }
+        }
+        false
+    }
+
+    pub fn draw(&self, gfx: &mut Graphics<Cache>) {
+        let mut line = LineGen::new(self.y);
+        let mut i = 0;
+        for item in self.items.iter() {
+            let is_selected = self.selected == i;
+            self.draw_button(gfx, &mut line, item, is_selected);
+            i += 1;
+        }
+    }
+
+    fn draw_button(
+        &self,
+        gfx: &Graphics<Cache>,
+        line: &mut LineGen,
+        text: &String,
+        is_selected: bool,
+    ) {
+        let button_width = self.width;
+        let button_height = UI_LINE_HEIGHT;
+        let start_x = self.x;
+        let start_y = line.next();
+
+        if is_selected {
+            gfx.draw_rect(
+                start_x,
+                start_y,
+                button_width,
+                button_height,
+                Color::BLACK.into(),
+            );
+        }
+
+        let margin_x = 5;
+        let margin_y = 2;
+        gfx.draw_text(text, start_x + margin_x, start_y + margin_y)
+            .fine();
+    }
+}

@@ -18,11 +18,20 @@ impl Roll {
         if let Some(expected) = expected {
             let roll = actual + rand.next_range(0, 6) + 1;
             if roll >= expected.success {
+                println!("Roll Success {} >= {}", roll, expected.success);
                 Some(Success)
             } else if roll >= expected.partial_success {
-                Some(Roll::PartialSuccess)
+                println!(
+                    "Roll Partial Success {} >= {}",
+                    roll, expected.partial_success
+                );
+                Some(PartialSuccess)
             } else {
-                Some(Roll::Failure)
+                println!(
+                    "Roll Failure Success {} < {}",
+                    roll, expected.partial_success
+                );
+                Some(Failure)
             }
         } else {
             None

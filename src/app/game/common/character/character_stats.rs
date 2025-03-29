@@ -2,6 +2,7 @@ use crate::app::game::common::attack::attack_kind::AttackKind;
 use crate::app::game::common::attack::damage::Damage;
 use crate::app::game::common::character::character_class::CharacterClass;
 use crate::utils::SimpleRand;
+use core::fmt::{Display, Formatter};
 use CharacterClass::*;
 
 pub struct CharacterStats {
@@ -21,6 +22,18 @@ pub enum CharacterStatsEnum {
     INT,
     STA,
     LCK,
+}
+
+impl Display for CharacterStatsEnum {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
+        match self {
+            CharacterStatsEnum::STR => write!(f, "STR"),
+            CharacterStatsEnum::AGL => write!(f, "AGL"),
+            CharacterStatsEnum::INT => write!(f, "INT"),
+            CharacterStatsEnum::STA => write!(f, "STA"),
+            CharacterStatsEnum::LCK => write!(f, "LCK"),
+        }
+    }
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -170,6 +183,16 @@ impl CharacterStats {
         }
 
         self.level = level;
+    }
+
+    pub fn change_attribute(&mut self, attribute: CharacterStatsEnum, value: i32) {
+        match attribute {
+            CharacterStatsEnum::STR => self.str += value,
+            CharacterStatsEnum::AGL => self.agl += value,
+            CharacterStatsEnum::INT => self.int += value,
+            CharacterStatsEnum::STA => self.sta += value,
+            CharacterStatsEnum::LCK => self.lck += value,
+        }
     }
 
     fn weapon_damage(&self, random: &mut SimpleRand) -> i32 {

@@ -1,9 +1,9 @@
-pub mod consequence;
-pub mod executor;
-pub mod roll;
 pub mod attribute_check;
 pub mod attribute_check_result;
 pub mod attribute_requirements;
+pub mod consequence;
+pub mod executor;
+pub mod roll;
 
 use crate::app::event::action::executor::Executor;
 use alloc::string::String;
@@ -17,6 +17,10 @@ pub struct Action {
 impl Action {
     pub fn new(caption: String, executor: Executor) -> Self {
         Self { caption, executor }
+    }
+
+    pub fn caption(&self) -> &str {
+        &self.caption
     }
 
     pub fn executor(&self) -> &Executor {

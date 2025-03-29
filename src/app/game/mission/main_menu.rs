@@ -5,8 +5,8 @@ mod hero_info_menu;
 pub mod main_menu_intent;
 
 use crate::app::app_context::AppContext;
-use crate::app::common::ui::{UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y, UI_PADDING_Y};
 use crate::app::game::game_context::GameContext;
+use crate::app::game::mission::deck::Deck;
 use crate::app::game::mission::heroes::Heroes;
 use crate::app::game::mission::main_menu::enemy_info_menu::EnemyInfoMenu;
 use crate::app::game::mission::main_menu::event_menu::EventMenu;
@@ -41,14 +41,17 @@ impl MainMenu {
     pub(crate) fn update(
         &mut self,
         player_squad: &mut Heroes,
+        deck: &mut Deck,
         mission_ctx: &mut MissionContext,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) {
-        let tracker = app_ctx.buttons_tracker();
-        if tracker.b().pressed_this_frame() {
-            mission_ctx.open_menu(MainMenuIntent::BackToGame);
-            return;
+        if self.use_default_b() {
+            let tracker = app_ctx.buttons_tracker();
+            if tracker.b().pressed_this_frame() {
+                mission_ctx.open_menu(MainMenuIntent::BackToGame);
+                return;
+            }
         }
 
         match self {
@@ -62,8 +65,17 @@ impl MainMenu {
                 model.update(app_ctx, game_ctx);
             }
             MainMenu::Event(model) => {
-                model.update(player_squad, app_ctx, game_ctx);
+                model.update(player_squad, deck, app_ctx, game_ctx, mission_ctx);
             }
+        }
+    }
+
+    fn use_default_b(&self) -> bool {
+        match self {
+            MainMenu::HeroInfo(_) => true,
+            MainMenu::EnemyInfo(_) => true,
+            MainMenu::None => false,
+            MainMenu::Event(_) => false,
         }
     }
 }

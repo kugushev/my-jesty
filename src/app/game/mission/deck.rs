@@ -12,7 +12,7 @@ use pd::graphics::text::{load_font, Font};
 use pd::graphics::Graphics;
 use pd::menu::SimpleMenuItem;
 
-pub(super) struct Deck {
+pub struct Deck {
     cards: Vec<(HeroID, HeroSkill)>,
     cards_view: Vec<SimpleMenuItem<(usize, bool)>>,
     font: Font,

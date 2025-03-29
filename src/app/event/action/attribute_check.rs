@@ -1,6 +1,6 @@
-use crate::app::event::action::roll::Roll;
 use crate::app::event::action::attribute_check_result::AttributeCheckResult;
 use crate::app::event::action::attribute_requirements::AttributeRequirements;
+use crate::app::event::action::roll::Roll;
 use crate::app::game::common::character::character_stats::CharacterStatsSnapshot;
 use crate::utils::SimpleRand;
 
@@ -27,11 +27,15 @@ impl AttributeCheck {
         }
     }
 
+    pub fn requirements(&self) -> &AttributeRequirements {
+        &self.requirements
+    }
+
     pub fn execute(
         &self,
         character: CharacterStatsSnapshot,
         rand: &mut SimpleRand,
-    ) -> Option<AttributeCheckResult> {
+    ) -> AttributeCheckResult {
         let requirements = &self.requirements;
 
         let str_roll = Roll::roll(&requirements.str, character.str, rand);
@@ -48,11 +52,15 @@ impl AttributeCheck {
         merge(sta_roll, &mut result_roll);
         merge(lck_roll, &mut result_roll);
 
-        result_roll.map(|r| match r {
-            Roll::Success => self.success.clone(),
-            Roll::PartialSuccess => self.partial_success.clone(),
-            Roll::Failure => self.failure.clone(),
-        })
+        if let Some(r) = result_roll {
+            match r {
+                Roll::Success => self.success.clone(),
+                Roll::PartialSuccess => self.partial_success.clone(),
+                Roll::Failure => self.failure.clone(),
+            }
+        } else {
+            self.failure.clone()
+        }
     }
 }
 

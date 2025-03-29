@@ -9,4 +9,11 @@ impl AttributeCheckResult {
     pub fn new(label: String, also: Vec<Consequence>) -> Self {
         Self(label, also)
     }
+
+    pub fn label(&self) -> &str {
+        &self.0
+    }
+    pub fn also(&self) -> &Vec<Consequence> {
+        &self.1
+    }
 }
