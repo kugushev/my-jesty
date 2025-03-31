@@ -36,7 +36,7 @@ impl Briefing {
         Self {
             tb_description: Rc::new(RefCell::new(TextBox::new(
                 BRIEFING_TAB_WIDTH,
-                next_mission.briefing,
+                &next_mission.briefing,
             ))),
             mission: Rc::new(next_mission),
             heroes: Rc::new(heroes),
@@ -103,7 +103,7 @@ fn draw_ui(
     );
 
     gfx.draw_text("BRIEFING", UI_MARGIN_X, caption_y)?;
-    gfx.draw_text(next_mission.name, UI_MARGIN_X, name_y)?;
+    gfx.draw_text(&next_mission.name, UI_MARGIN_X, name_y)?;
 
     let heroes_x = UI_MARGIN_X + BRIEFING_TAB_WIDTH + TAB_PADDING_X;
     heroes.draw_ui(gfx, heroes_x, caption_y)?;

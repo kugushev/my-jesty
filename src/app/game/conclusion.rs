@@ -35,7 +35,7 @@ impl Conclusion {
         Self {
             tb_description: Rc::new(RefCell::new(TextBox::new(
                 SCREEN_WIDTH_I32 - MARGIN_X * 2,
-                campaign.ending,
+                &campaign.ending,
             ))),
             campaign: Rc::new(campaign),
             background: Rc::new(background),

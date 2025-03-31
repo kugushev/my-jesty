@@ -6,9 +6,10 @@ use crate::app::game::common::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::mission::deck::Deck;
 use alloc::vec::Vec;
 use core::fmt::{Display, Formatter};
+use serde::{Deserialize, Serialize};
 use Consequence::*;
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub enum Consequence {
     None,
 

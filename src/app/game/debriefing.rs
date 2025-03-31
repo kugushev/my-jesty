@@ -35,9 +35,9 @@ impl Debriefing {
             .expect("papyrusPaper");
 
         let description = if success {
-            mission.debriefing_success
+            &mission.debriefing_success
         } else {
-            mission.debriefing_failure
+            &mission.debriefing_failure
         };
 
         Self {
@@ -118,7 +118,7 @@ fn draw_ui(
         "MISSION FAILED"
     };
     gfx.draw_text(caption, UI_MARGIN_X, caption_y)?;
-    gfx.draw_text(next_mission.name, UI_MARGIN_X, name_y)?;
+    gfx.draw_text(&next_mission.name, UI_MARGIN_X, name_y)?;
 
     let heroes_x = UI_MARGIN_X + BRIEFING_TAB_WIDTH + TAB_PADDING_X;
     heroes.draw_ui(gfx, heroes_x, caption_y)?;

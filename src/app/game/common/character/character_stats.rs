@@ -3,6 +3,7 @@ use crate::app::game::common::attack::damage::Damage;
 use crate::app::game::common::character::character_class::CharacterClass;
 use crate::utils::SimpleRand;
 use core::fmt::{Display, Formatter};
+use serde::{Deserialize, Serialize};
 use CharacterClass::*;
 
 pub struct CharacterStats {
@@ -15,7 +16,7 @@ pub struct CharacterStats {
     lck: i32,
 }
 
-#[derive(Copy, Clone, Debug)]
+#[derive(Copy, Clone, Debug, Serialize, Deserialize)]
 pub enum CharacterStatsEnum {
     STR,
     AGL,

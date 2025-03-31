@@ -1,9 +1,11 @@
-use crate::app::event::action::consequence::Consequence;
 use crate::app::event::action::attribute_check::AttributeCheck;
+use crate::app::event::action::consequence::Consequence;
+use alloc::string::String;
 use alloc::vec::Vec;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub enum Executor {
-    Simple(&'static str, Vec<Consequence>),
+    Simple(String, Vec<Consequence>),
     AttributeCheck(AttributeCheck),
 }

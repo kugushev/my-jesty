@@ -1,10 +1,11 @@
+use serde::{Deserialize, Serialize};
 use crate::app::event::action::attribute_check_result::AttributeCheckResult;
 use crate::app::event::action::attribute_requirements::AttributeRequirements;
 use crate::app::event::action::roll::Roll;
 use crate::app::game::common::character::character_stats::CharacterStatsSnapshot;
 use crate::utils::SimpleRand;
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct AttributeCheck {
     requirements: AttributeRequirements,
     success: AttributeCheckResult,

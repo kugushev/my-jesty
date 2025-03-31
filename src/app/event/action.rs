@@ -7,8 +7,9 @@ pub mod roll;
 
 use crate::app::event::action::executor::Executor;
 use alloc::string::String;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Action {
     caption: String,
     executor: Executor,

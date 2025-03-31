@@ -38,7 +38,7 @@ impl Intro {
         Self {
             tb_description: Rc::new(RefCell::new(TextBox::new(
                 SCREEN_WIDTH_I32 - MARGIN_X * 2,
-                campaign.description,
+                &campaign.description,
             ))),
             campaign: Rc::new(campaign),
             background: Rc::new(background),

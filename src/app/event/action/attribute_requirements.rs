@@ -1,8 +1,9 @@
 use alloc::format;
 use alloc::string::String;
 use core::fmt::{Display, Formatter};
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct AttributeRequirements {
     pub str: Option<RollRequirements>,
     pub agl: Option<RollRequirements>,
@@ -48,7 +49,7 @@ impl Display for AttributeRequirements {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct RollRequirements {
     pub success: i32,
     pub partial_success: i32,
