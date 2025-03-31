@@ -6,13 +6,11 @@ use crate::app::event::action::consequence::Consequence;
 use crate::app::event::action::executor::Executor;
 use crate::app::event::action::Action;
 use crate::app::event::Event;
-use crate::app::game::common::character::character_stats::CharacterStatsEnum;
 use crate::app::game::mission::map::zone::zone_level::ZoneLevel::*;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use pd::fs;
 use pd::fs::{FileOptions, FileOptionsExt, Fs, Path};
-use CharacterStatsEnum::*;
 use Consequence::*;
 
 pub fn green_invaders_old() -> Campaign {
@@ -22,8 +20,8 @@ pub fn green_invaders_old() -> Campaign {
         ending: ENDING.to_string(),
         missions: vec![mission1(), mission2(), mission3()],
     };
-    // let json = serde_json::to_string(&campaign).expect("CampaignJson serialization failed");
-    // dump(json);
+    let json = serde_json::to_string(&campaign).expect("CampaignJson serialization failed");
+    dump(json);
 
     campaign
 }
@@ -31,10 +29,8 @@ pub fn green_invaders_old() -> Campaign {
 fn dump(campaign: String) -> Result<(), fs::error::ApiError> {
     let fs = Fs::Cached();
 
-
-
     const DIR: &Path = "temp";
-    const FILE: &Path = "temp/temp-file";
+    const FILE: &Path = "temp/dump.json";
 
     let exists = fs.metadata(FILE).is_ok();
 
@@ -62,7 +58,10 @@ fn mission1() -> CampaignMission {
             vec![
                 Action::new(
                     "Charge into the ambush!".into(),
-                    Executor::Simple("Heroes take damage, but goblins are eliminated.".to_string(), vec![DamageToAll(5)]),
+                    Executor::Simple {
+                        label: "Heroes take damage, but goblins are eliminated.".to_string(),
+                        consequences: vec![SmallDamageToAll]
+                    },
                 ),
                 Action::new(
                     "Flank around and attack first.".into(),
@@ -71,15 +70,15 @@ fn mission1() -> CampaignMission {
                             .also(|s| s.agl = Some(RollRequirements::new(6, 2))),
                         AttributeCheckResult::new(
                             "Enemies defeated before they react.".into(),
-                            vec![LvlUpToHero(1)],
+                            vec![LvlUpHero],
                         ),
                         AttributeCheckResult::new(
                             "Some goblins escape and hit the hero".into(),
-                            vec![BonusToHeroAttribute(AGL, 1), DamageToHero(5)],
+                            vec![BonusToHeroAGL, MediumDamageToHero],
                         ),
                         AttributeCheckResult::new(
                             "Goblins spot you and counterattack.".into(),
-                            vec![DamageToAll(10)],
+                            vec![MediumDamageToAll],
                         ),
                     )),
                 ),
@@ -90,21 +89,24 @@ fn mission1() -> CampaignMission {
                             .also(|s| s.lck = Some(RollRequirements::new(5, 2))),
                         AttributeCheckResult::new(
                             "Ambush neutralized with no harm.".into(),
-                            vec![LvlUpToHero(1)],
+                            vec![LvlUpHero],
                         ),
                         AttributeCheckResult::new(
                             "Goblins notice the trick late.".into(),
-                            vec![PotionsToHero(1), DamageToAll(5)],
+                            vec![OnePotionToHero, SmallDamageToAll],
                         ),
                         AttributeCheckResult::new(
                             "Hero caught off guard.".into(),
-                            vec![DamageToHero(20)],
+                            vec![CriticalDamageToHero],
                         ),
                     )),
                 ),
                 Action::new(
                     "Retreat and avoid confrontation.".into(),
-                    Executor::Simple("Leave it behind. No risk, but no reward.".to_string(), vec![]),
+                    Executor::Simple{
+                        label: "Leave it behind. No risk, but no reward.".to_string(),
+                        consequences: vec![]
+                    },
                 ),
             ],
         ),
@@ -119,15 +121,15 @@ fn mission1() -> CampaignMission {
                             .also(|s| s.str = Some(RollRequirements::new(7, 3))),
                         AttributeCheckResult::new(
                             "Supplies retrieved.".into(),
-                            vec![PotionsToHero(2), LvlUpToHero(1)],
+                            vec![CoupleOfPotionsToHero, LvlUpHero],
                         ),
                         AttributeCheckResult::new(
                             "Some supplies lost.".into(),
-                            vec![PotionsToHero(1), DamageToAll(5)],
+                            vec![OnePotionToHero, SmallDamageToAll],
                         ),
                         AttributeCheckResult::new(
                             "The wagon breaks apart.".into(),
-                            vec![DamageToHeroAttribute(STA, 2)],
+                            vec![TraumaToAllSTA],
                         ),
                     )),
                 ),
@@ -138,21 +140,24 @@ fn mission1() -> CampaignMission {
                             .also(|s| s.int = Some(RollRequirements::new(6, 2))),
                         AttributeCheckResult::new(
                             "Supplies secured effortlessly.".into(),
-                            vec![BonusToHeroAttribute(INT, 1), PotionsToAll(1)],
+                            vec![BonusToHeroINT, OnePotionToAll],
                         ),
                         AttributeCheckResult::new(
                             "Magic backfires.".into(),
-                            vec![PotionsToHero(1), DamageToHeroAttribute(INT, 1)],
+                            vec![OnePotionToHero, TraumaToHeroINT],
                         ),
                         AttributeCheckResult::new(
                             "Wagon collapses".into(),
-                            vec![DamageToHeroAttribute(STA, 2)],
+                            vec![TraumaToHeroSTA, TraumaToHeroSTA],
                         ),
                     )),
                 ),
                 Action::new(
                     "Try to push the wagon free.".into(),
-                    Executor::Simple("Leave it behind. No risk, but no reward.".to_string(), vec![]),
+                    Executor::Simple {
+                        label: "Leave it behind. No risk, but no reward.".to_string(),
+                        consequences: vec![]
+                    },
                 ),
             ],
         ),

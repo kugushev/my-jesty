@@ -4,17 +4,23 @@ use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize, Deserialize)]
-pub struct AttributeCheckResult(String, Vec<Consequence>);
+pub struct AttributeCheckResult {
+    label: String,
+    consequences: Vec<Consequence>,
+}
 
 impl AttributeCheckResult {
-    pub fn new(label: String, also: Vec<Consequence>) -> Self {
-        Self(label, also)
+    pub fn new(label: String, consequences: Vec<Consequence>) -> Self {
+        Self {
+            label,
+            consequences,
+        }
     }
 
     pub fn label(&self) -> &str {
-        &self.0
+        &self.label
     }
-    pub fn also(&self) -> &Vec<Consequence> {
-        &self.1
+    pub fn consequences(&self) -> &Vec<Consequence> {
+        &self.consequences
     }
 }

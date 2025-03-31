@@ -6,6 +6,9 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize, Deserialize)]
 pub enum Executor {
-    Simple(String, Vec<Consequence>),
+    Simple {
+        label: String,
+        consequences: Vec<Consequence>
+    },
     AttributeCheck(AttributeCheck),
 }

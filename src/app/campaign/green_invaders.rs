@@ -1,8 +1,8 @@
 pub const GREEN_INVADERS: &str = r#"
 {
   "name": "Green Invaders",
-  "description": "The land of Eldoria is under siege. A relentless horde of goblins, orcs, and dark knights have stormed across the borders, pillaging villages and spreading chaos. As the commander of the Allied Defense Forces, you must reclaim lost territory, protect civilians, and put an end to this invasion before it engulfs the kingdom.\nYour strategy and tactical decisions will determine the fate of Eldoria. Stand firm, rally your forces, and drive back the green-skinned menace!",
-  "ending": "With Malgrin’s defeat, the Green Invaders have been scattered, and the kingdom is safe once more. The people of Eldoria rejoice, singing songs of your bravery and leadership. But war is never truly over—new threats will rise, and the kingdom will look to its defenders again. For now, enjoy the peace you have won, Commander.",
+  "description": "\nThe land of Eldoria is under siege. A relentless horde of goblins, orcs, and dark knights have stormed across the borders, pillaging villages and spreading chaos. As the commander of the Allied Defense Forces, you must reclaim lost territory, protect civilians, and put an end to this invasion before it engulfs the kingdom.\nYour strategy and tactical decisions will determine the fate of Eldoria. Stand firm, rally your forces, and drive back the green-skinned menace!",
+  "ending": "\nWith Malgrin’s defeat, the Green Invaders have been scattered, and the kingdom is safe once more. The people of Eldoria rejoice, singing songs of your bravery and leadership. But war is never truly over—new threats will rise, and the kingdom will look to its defenders again. For now, enjoy the peace you have won, Commander.\n",
   "missions": [
     {
       "name": "First Contact",
@@ -27,14 +27,12 @@ pub const GREEN_INVADERS: &str = r#"
                   {
                     "caption": "Charge into the ambush!",
                     "executor": {
-                      "Simple": [
-                        "Heroes take damage, but goblins are eliminated.",
-                        [
-                          {
-                            "DamageToAll": 5
-                          }
+                      "Simple": {
+                        "label": "Heroes take damage, but goblins are eliminated.",
+                        "consequences": [
+                          "SmallDamageToAll"
                         ]
-                      ]
+                      }
                     }
                   },
                   {
@@ -51,36 +49,25 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Enemies defeated before they react.",
-                          [
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Enemies defeated before they react.",
+                          "consequences": [
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Some goblins escape and hit the hero",
-                          [
-                            {
-                              "BonusToHeroAttribute": [
-                                "AGL",
-                                1
-                              ]
-                            },
-                            {
-                              "DamageToHero": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Some goblins escape and hit the hero",
+                          "consequences": [
+                            "BonusToHeroAGL",
+                            "MediumDamageToHero"
                           ]
-                        ],
-                        "failure": [
-                          "Goblins spot you and counterattack.",
-                          [
-                            {
-                              "DamageToAll": 10
-                            }
+                        },
+                        "failure": {
+                          "label": "Goblins spot you and counterattack.",
+                          "consequences": [
+                            "MediumDamageToAll"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
@@ -98,43 +85,35 @@ pub const GREEN_INVADERS: &str = r#"
                             "partial_success": 2
                           }
                         },
-                        "success": [
-                          "Ambush neutralized with no harm.",
-                          [
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Ambush neutralized with no harm.",
+                          "consequences": [
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Goblins notice the trick late.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToAll": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Goblins notice the trick late.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "SmallDamageToAll"
                           ]
-                        ],
-                        "failure": [
-                          "Hero caught off guard.",
-                          [
-                            {
-                              "DamageToHero": 20
-                            }
+                        },
+                        "failure": {
+                          "label": "Hero caught off guard.",
+                          "consequences": [
+                            "CriticalDamageToHero"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
                   {
                     "caption": "Retreat and avoid confrontation.",
                     "executor": {
-                      "Simple": [
-                        "Leave it behind. No risk, but no reward.",
-                        []
-                      ]
+                      "Simple": {
+                        "label": "Leave it behind. No risk, but no reward.",
+                        "consequences": []
+                      }
                     }
                   }
                 ]
@@ -157,39 +136,26 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Supplies retrieved.",
-                          [
-                            {
-                              "PotionsToHero": 2
-                            },
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Supplies retrieved.",
+                          "consequences": [
+                            "CoupleOfPotionsToHero",
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Some supplies lost.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToAll": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Some supplies lost.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "SmallDamageToAll"
                           ]
-                        ],
-                        "failure": [
-                          "The wagon breaks apart.",
-                          [
-                            {
-                              "DamageToHeroAttribute": [
-                                "STA",
-                                2
-                              ]
-                            }
+                        },
+                        "failure": {
+                          "label": "The wagon breaks apart.",
+                          "consequences": [
+                            "TraumaToAllSTA"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
@@ -207,55 +173,37 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Supplies secured effortlessly.",
-                          [
-                            {
-                              "BonusToHeroAttribute": [
-                                "INT",
-                                1
-                              ]
-                            },
-                            {
-                              "PotionsToAll": 1
-                            }
+                        "success": {
+                          "label": "Supplies secured effortlessly.",
+                          "consequences": [
+                            "BonusToHeroINT",
+                            "OnePotionToAll"
                           ]
-                        ],
-                        "partial_success": [
-                          "Magic backfires.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToHeroAttribute": [
-                                "INT",
-                                1
-                              ]
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Magic backfires.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "TraumaToHeroINT"
                           ]
-                        ],
-                        "failure": [
-                          "Wagon collapses",
-                          [
-                            {
-                              "DamageToHeroAttribute": [
-                                "STA",
-                                2
-                              ]
-                            }
+                        },
+                        "failure": {
+                          "label": "Wagon collapses",
+                          "consequences": [
+                            "TraumaToHeroSTA",
+                            "TraumaToHeroSTA"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
                   {
                     "caption": "Try to push the wagon free.",
                     "executor": {
-                      "Simple": [
-                        "Leave it behind. No risk, but no reward.",
-                        []
-                      ]
+                      "Simple": {
+                        "label": "Leave it behind. No risk, but no reward.",
+                        "consequences": []
+                      }
                     }
                   }
                 ]
@@ -273,14 +221,12 @@ pub const GREEN_INVADERS: &str = r#"
                   {
                     "caption": "Charge into the ambush!",
                     "executor": {
-                      "Simple": [
-                        "Heroes take damage, but goblins are eliminated.",
-                        [
-                          {
-                            "DamageToAll": 5
-                          }
+                      "Simple": {
+                        "label": "Heroes take damage, but goblins are eliminated.",
+                        "consequences": [
+                          "SmallDamageToAll"
                         ]
-                      ]
+                      }
                     }
                   },
                   {
@@ -297,36 +243,25 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Enemies defeated before they react.",
-                          [
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Enemies defeated before they react.",
+                          "consequences": [
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Some goblins escape and hit the hero",
-                          [
-                            {
-                              "BonusToHeroAttribute": [
-                                "AGL",
-                                1
-                              ]
-                            },
-                            {
-                              "DamageToHero": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Some goblins escape and hit the hero",
+                          "consequences": [
+                            "BonusToHeroAGL",
+                            "MediumDamageToHero"
                           ]
-                        ],
-                        "failure": [
-                          "Goblins spot you and counterattack.",
-                          [
-                            {
-                              "DamageToAll": 10
-                            }
+                        },
+                        "failure": {
+                          "label": "Goblins spot you and counterattack.",
+                          "consequences": [
+                            "MediumDamageToAll"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
@@ -344,43 +279,35 @@ pub const GREEN_INVADERS: &str = r#"
                             "partial_success": 2
                           }
                         },
-                        "success": [
-                          "Ambush neutralized with no harm.",
-                          [
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Ambush neutralized with no harm.",
+                          "consequences": [
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Goblins notice the trick late.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToAll": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Goblins notice the trick late.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "SmallDamageToAll"
                           ]
-                        ],
-                        "failure": [
-                          "Hero caught off guard.",
-                          [
-                            {
-                              "DamageToHero": 20
-                            }
+                        },
+                        "failure": {
+                          "label": "Hero caught off guard.",
+                          "consequences": [
+                            "CriticalDamageToHero"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
                   {
                     "caption": "Retreat and avoid confrontation.",
                     "executor": {
-                      "Simple": [
-                        "Leave it behind. No risk, but no reward.",
-                        []
-                      ]
+                      "Simple": {
+                        "label": "Leave it behind. No risk, but no reward.",
+                        "consequences": []
+                      }
                     }
                   }
                 ]
@@ -403,39 +330,26 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Supplies retrieved.",
-                          [
-                            {
-                              "PotionsToHero": 2
-                            },
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Supplies retrieved.",
+                          "consequences": [
+                            "CoupleOfPotionsToHero",
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Some supplies lost.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToAll": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Some supplies lost.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "SmallDamageToAll"
                           ]
-                        ],
-                        "failure": [
-                          "The wagon breaks apart.",
-                          [
-                            {
-                              "DamageToHeroAttribute": [
-                                "STA",
-                                2
-                              ]
-                            }
+                        },
+                        "failure": {
+                          "label": "The wagon breaks apart.",
+                          "consequences": [
+                            "TraumaToAllSTA"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
@@ -453,55 +367,37 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Supplies secured effortlessly.",
-                          [
-                            {
-                              "BonusToHeroAttribute": [
-                                "INT",
-                                1
-                              ]
-                            },
-                            {
-                              "PotionsToAll": 1
-                            }
+                        "success": {
+                          "label": "Supplies secured effortlessly.",
+                          "consequences": [
+                            "BonusToHeroINT",
+                            "OnePotionToAll"
                           ]
-                        ],
-                        "partial_success": [
-                          "Magic backfires.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToHeroAttribute": [
-                                "INT",
-                                1
-                              ]
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Magic backfires.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "TraumaToHeroINT"
                           ]
-                        ],
-                        "failure": [
-                          "Wagon collapses",
-                          [
-                            {
-                              "DamageToHeroAttribute": [
-                                "STA",
-                                2
-                              ]
-                            }
+                        },
+                        "failure": {
+                          "label": "Wagon collapses",
+                          "consequences": [
+                            "TraumaToHeroSTA",
+                            "TraumaToHeroSTA"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
                   {
                     "caption": "Try to push the wagon free.",
                     "executor": {
-                      "Simple": [
-                        "Leave it behind. No risk, but no reward.",
-                        []
-                      ]
+                      "Simple": {
+                        "label": "Leave it behind. No risk, but no reward.",
+                        "consequences": []
+                      }
                     }
                   }
                 ]
@@ -519,14 +415,12 @@ pub const GREEN_INVADERS: &str = r#"
                   {
                     "caption": "Charge into the ambush!",
                     "executor": {
-                      "Simple": [
-                        "Heroes take damage, but goblins are eliminated.",
-                        [
-                          {
-                            "DamageToAll": 5
-                          }
+                      "Simple": {
+                        "label": "Heroes take damage, but goblins are eliminated.",
+                        "consequences": [
+                          "SmallDamageToAll"
                         ]
-                      ]
+                      }
                     }
                   },
                   {
@@ -543,36 +437,25 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Enemies defeated before they react.",
-                          [
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Enemies defeated before they react.",
+                          "consequences": [
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Some goblins escape and hit the hero",
-                          [
-                            {
-                              "BonusToHeroAttribute": [
-                                "AGL",
-                                1
-                              ]
-                            },
-                            {
-                              "DamageToHero": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Some goblins escape and hit the hero",
+                          "consequences": [
+                            "BonusToHeroAGL",
+                            "MediumDamageToHero"
                           ]
-                        ],
-                        "failure": [
-                          "Goblins spot you and counterattack.",
-                          [
-                            {
-                              "DamageToAll": 10
-                            }
+                        },
+                        "failure": {
+                          "label": "Goblins spot you and counterattack.",
+                          "consequences": [
+                            "MediumDamageToAll"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
@@ -590,43 +473,35 @@ pub const GREEN_INVADERS: &str = r#"
                             "partial_success": 2
                           }
                         },
-                        "success": [
-                          "Ambush neutralized with no harm.",
-                          [
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Ambush neutralized with no harm.",
+                          "consequences": [
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Goblins notice the trick late.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToAll": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Goblins notice the trick late.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "SmallDamageToAll"
                           ]
-                        ],
-                        "failure": [
-                          "Hero caught off guard.",
-                          [
-                            {
-                              "DamageToHero": 20
-                            }
+                        },
+                        "failure": {
+                          "label": "Hero caught off guard.",
+                          "consequences": [
+                            "CriticalDamageToHero"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
                   {
                     "caption": "Retreat and avoid confrontation.",
                     "executor": {
-                      "Simple": [
-                        "Leave it behind. No risk, but no reward.",
-                        []
-                      ]
+                      "Simple": {
+                        "label": "Leave it behind. No risk, but no reward.",
+                        "consequences": []
+                      }
                     }
                   }
                 ]
@@ -649,39 +524,26 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Supplies retrieved.",
-                          [
-                            {
-                              "PotionsToHero": 2
-                            },
-                            {
-                              "LvlUpToHero": 1
-                            }
+                        "success": {
+                          "label": "Supplies retrieved.",
+                          "consequences": [
+                            "CoupleOfPotionsToHero",
+                            "LvlUpHero"
                           ]
-                        ],
-                        "partial_success": [
-                          "Some supplies lost.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToAll": 5
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Some supplies lost.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "SmallDamageToAll"
                           ]
-                        ],
-                        "failure": [
-                          "The wagon breaks apart.",
-                          [
-                            {
-                              "DamageToHeroAttribute": [
-                                "STA",
-                                2
-                              ]
-                            }
+                        },
+                        "failure": {
+                          "label": "The wagon breaks apart.",
+                          "consequences": [
+                            "TraumaToAllSTA"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
@@ -699,55 +561,37 @@ pub const GREEN_INVADERS: &str = r#"
                           "sta": null,
                           "lck": null
                         },
-                        "success": [
-                          "Supplies secured effortlessly.",
-                          [
-                            {
-                              "BonusToHeroAttribute": [
-                                "INT",
-                                1
-                              ]
-                            },
-                            {
-                              "PotionsToAll": 1
-                            }
+                        "success": {
+                          "label": "Supplies secured effortlessly.",
+                          "consequences": [
+                            "BonusToHeroINT",
+                            "OnePotionToAll"
                           ]
-                        ],
-                        "partial_success": [
-                          "Magic backfires.",
-                          [
-                            {
-                              "PotionsToHero": 1
-                            },
-                            {
-                              "DamageToHeroAttribute": [
-                                "INT",
-                                1
-                              ]
-                            }
+                        },
+                        "partial_success": {
+                          "label": "Magic backfires.",
+                          "consequences": [
+                            "OnePotionToHero",
+                            "TraumaToHeroINT"
                           ]
-                        ],
-                        "failure": [
-                          "Wagon collapses",
-                          [
-                            {
-                              "DamageToHeroAttribute": [
-                                "STA",
-                                2
-                              ]
-                            }
+                        },
+                        "failure": {
+                          "label": "Wagon collapses",
+                          "consequences": [
+                            "TraumaToHeroSTA",
+                            "TraumaToHeroSTA"
                           ]
-                        ]
+                        }
                       }
                     }
                   },
                   {
                     "caption": "Try to push the wagon free.",
                     "executor": {
-                      "Simple": [
-                        "Leave it behind. No risk, but no reward.",
-                        []
-                      ]
+                      "Simple": {
+                        "label": "Leave it behind. No risk, but no reward.",
+                        "consequences": []
+                      }
                     }
                   }
                 ]

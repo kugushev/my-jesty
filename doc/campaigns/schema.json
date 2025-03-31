@@ -1,0 +1,498 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "name": "Game Scenario Schema",
+  "title": "Game Scenario Schema",
+  "description": "JSON schema describing the structure of the game scenario data.",
+  "type": "object",
+  "required": [
+    "name",
+    "description",
+    "ending",
+    "missions"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The title or name of the game/scenario."
+    },
+    "description": {
+      "type": "string",
+      "description": "Broad description or introduction to the game's storyline."
+    },
+    "ending": {
+      "type": "string",
+      "description": "Narrative text describing the conclusion of the game."
+    },
+    "missions": {
+      "type": "array",
+      "description": "List of missions in the game scenario.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "briefing",
+          "debriefing_success",
+          "debriefing_failure",
+          "spec"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the mission."
+          },
+          "briefing": {
+            "type": "string",
+            "description": "Briefing text shown before starting the mission."
+          },
+          "debriefing_success": {
+            "type": "string",
+            "description": "Text shown upon successfully completing the mission."
+          },
+          "debriefing_failure": {
+            "type": "string",
+            "description": "Text shown if the mission fails."
+          },
+          "spec": {
+            "type": "object",
+            "description": "Technical details specifying mission layout and events.",
+            "required": [
+              "zones"
+            ],
+            "properties": {
+              "zones": {
+                "type": "array",
+                "description": "Areas or levels involved in the mission.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "level",
+                    "units",
+                    "events"
+                  ],
+                  "properties": {
+                    "level": {
+                      "type": "string",
+                      "description": "Identifier or name of the zone level.",
+                      "enum": [
+                        "Home",
+                        "Level1",
+                        "Level2",
+                        "Level3"
+                      ]
+                    },
+                    "units": {
+                      "type": "number",
+                      "description": "Number of enemy units in this zone."
+                    },
+                    "events": {
+                      "type": "array",
+                      "description": "Encounterable events in this zone, such as ambushes, potential prizes or puzzles.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "caption",
+                          "description",
+                          "actions"
+                        ],
+                        "properties": {
+                          "caption": {
+                            "type": "string",
+                            "description": "Short name or title of the event."
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "A more detailed explanation or setting for the event."
+                          },
+                          "actions": {
+                            "type": "array",
+                            "description": "Possible actions the player can choose for this event.",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "caption",
+                                "executor"
+                              ],
+                              "properties": {
+                                "caption": {
+                                  "type": "string",
+                                  "description": "Display text describing the action."
+                                },
+                                "executor": {
+                                  "description": "Definition of the action logic (simple or attribute-based checks).",
+                                  "type": "object",
+                                  "oneOf": [
+                                    {
+                                      "description": "Simple executor with fixed outcome.",
+                                      "properties": {
+                                        "Simple": {
+                                          "type": "object",
+                                          "required": [
+                                            "label",
+                                            "consequences"
+                                          ],
+                                          "properties": {
+                                            "label": {
+                                              "type": "string",
+                                              "description": "Summary of the outcome."
+                                            },
+                                            "consequences": {
+                                              "type": "array",
+                                              "description": "List of consequence identifiers describing game effects.",
+                                              "items": {
+                                                "type": "string",
+                                                "enum": [
+                                                  "HealHero",
+                                                  "HealAll",
+                                                  "OnePotionToHero",
+                                                  "CoupleOfPotionsToHero",
+                                                  "OnePotionToAll",
+                                                  "LvlUpHero",
+                                                  "LvlUpAll",
+                                                  "BonusToHeroSTR",
+                                                  "BonusToHeroAGL",
+                                                  "BonusToHeroINT",
+                                                  "BonusToHeroSTA",
+                                                  "BonusToHeroLCK",
+                                                  "DoubleBonusToHeroSTR",
+                                                  "DoubleBonusToHeroAGL",
+                                                  "DoubleBonusToHeroINT",
+                                                  "DoubleBonusToHeroSTA",
+                                                  "DoubleBonusToHeroLCK",
+                                                  "BonusToAllSTR",
+                                                  "BonusToAllAGL",
+                                                  "BonusToAllINT",
+                                                  "BonusToAllSTA",
+                                                  "BonusToAllLCK",
+                                                  "SmallDamageToHero",
+                                                  "MediumDamageToHero",
+                                                  "CriticalDamageToHero",
+                                                  "SmallDamageToAll",
+                                                  "MediumDamageToAll",
+                                                  "TraumaToHeroSTR",
+                                                  "TraumaToHeroAGL",
+                                                  "TraumaToHeroINT",
+                                                  "TraumaToHeroSTA",
+                                                  "TraumaToHeroLCK",
+                                                  "TraumaToAllSTR",
+                                                  "TraumaToAllAGL",
+                                                  "TraumaToAllINT",
+                                                  "TraumaToAllSTA",
+                                                  "TraumaToAllLCK"
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "Simple"
+                                      ]
+                                    },
+                                    {
+                                      "description": "Attribute check executor with variable outcomes based on player attributes.",
+                                      "properties": {
+                                        "AttributeCheck": {
+                                          "type": "object",
+                                          "required": [
+                                            "requirements",
+                                            "success",
+                                            "partial_success",
+                                            "failure"
+                                          ],
+                                          "properties": {
+                                            "requirements": {
+                                              "type": "object",
+                                              "description": "Attribute thresholds dictating success, partial success, or failure.",
+                                              "properties": {
+                                                "str": {
+                                                  "type": [
+                                                    "null",
+                                                    "object"
+                                                  ],
+                                                  "properties": {
+                                                    "success": {
+                                                      "type": "number"
+                                                    },
+                                                    "partial_success": {
+                                                      "type": "number"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "success",
+                                                    "partial_success"
+                                                  ]
+                                                },
+                                                "agl": {
+                                                  "type": [
+                                                    "null",
+                                                    "object"
+                                                  ],
+                                                  "properties": {
+                                                    "success": {
+                                                      "type": "number"
+                                                    },
+                                                    "partial_success": {
+                                                      "type": "number"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "success",
+                                                    "partial_success"
+                                                  ]
+                                                },
+                                                "int": {
+                                                  "type": [
+                                                    "null",
+                                                    "object"
+                                                  ],
+                                                  "properties": {
+                                                    "success": {
+                                                      "type": "number"
+                                                    },
+                                                    "partial_success": {
+                                                      "type": "number"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "success",
+                                                    "partial_success"
+                                                  ]
+                                                },
+                                                "sta": {
+                                                  "type": [
+                                                    "null",
+                                                    "object"
+                                                  ],
+                                                  "properties": {
+                                                    "success": {
+                                                      "type": "number"
+                                                    },
+                                                    "partial_success": {
+                                                      "type": "number"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "success",
+                                                    "partial_success"
+                                                  ]
+                                                },
+                                                "lck": {
+                                                  "type": [
+                                                    "null",
+                                                    "object"
+                                                  ],
+                                                  "properties": {
+                                                    "success": {
+                                                      "type": "number"
+                                                    },
+                                                    "partial_success": {
+                                                      "type": "number"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "success",
+                                                    "partial_success"
+                                                  ]
+                                                }
+                                              },
+                                              "additionalProperties": false
+                                            },
+                                            "success": {
+                                              "type": "object",
+                                              "required": [
+                                                "label",
+                                                "consequences"
+                                              ],
+                                              "properties": {
+                                                "label": {
+                                                  "type": "string",
+                                                  "description": "Text describing the success outcome."
+                                                },
+                                                "consequences": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "HealHero",
+                                                      "HealAll",
+                                                      "OnePotionToHero",
+                                                      "CoupleOfPotionsToHero",
+                                                      "OnePotionToAll",
+                                                      "LvlUpHero",
+                                                      "LvlUpAll",
+                                                      "BonusToHeroSTR",
+                                                      "BonusToHeroAGL",
+                                                      "BonusToHeroINT",
+                                                      "BonusToHeroSTA",
+                                                      "BonusToHeroLCK",
+                                                      "DoubleBonusToHeroSTR",
+                                                      "DoubleBonusToHeroAGL",
+                                                      "DoubleBonusToHeroINT",
+                                                      "DoubleBonusToHeroSTA",
+                                                      "DoubleBonusToHeroLCK",
+                                                      "BonusToAllSTR",
+                                                      "BonusToAllAGL",
+                                                      "BonusToAllINT",
+                                                      "BonusToAllSTA",
+                                                      "BonusToAllLCK",
+                                                      "SmallDamageToHero",
+                                                      "MediumDamageToHero",
+                                                      "CriticalDamageToHero",
+                                                      "SmallDamageToAll",
+                                                      "MediumDamageToAll",
+                                                      "TraumaToHeroSTR",
+                                                      "TraumaToHeroAGL",
+                                                      "TraumaToHeroINT",
+                                                      "TraumaToHeroSTA",
+                                                      "TraumaToHeroLCK",
+                                                      "TraumaToAllSTR",
+                                                      "TraumaToAllAGL",
+                                                      "TraumaToAllINT",
+                                                      "TraumaToAllSTA",
+                                                      "TraumaToAllLCK"
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "partial_success": {
+                                              "type": "object",
+                                              "required": [
+                                                "label",
+                                                "consequences"
+                                              ],
+                                              "properties": {
+                                                "label": {
+                                                  "type": "string",
+                                                  "description": "Text describing the partial success outcome."
+                                                },
+                                                "consequences": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "HealHero",
+                                                      "HealAll",
+                                                      "OnePotionToHero",
+                                                      "CoupleOfPotionsToHero",
+                                                      "OnePotionToAll",
+                                                      "LvlUpHero",
+                                                      "LvlUpAll",
+                                                      "BonusToHeroSTR",
+                                                      "BonusToHeroAGL",
+                                                      "BonusToHeroINT",
+                                                      "BonusToHeroSTA",
+                                                      "BonusToHeroLCK",
+                                                      "DoubleBonusToHeroSTR",
+                                                      "DoubleBonusToHeroAGL",
+                                                      "DoubleBonusToHeroINT",
+                                                      "DoubleBonusToHeroSTA",
+                                                      "DoubleBonusToHeroLCK",
+                                                      "BonusToAllSTR",
+                                                      "BonusToAllAGL",
+                                                      "BonusToAllINT",
+                                                      "BonusToAllSTA",
+                                                      "BonusToAllLCK",
+                                                      "SmallDamageToHero",
+                                                      "MediumDamageToHero",
+                                                      "CriticalDamageToHero",
+                                                      "SmallDamageToAll",
+                                                      "MediumDamageToAll",
+                                                      "TraumaToHeroSTR",
+                                                      "TraumaToHeroAGL",
+                                                      "TraumaToHeroINT",
+                                                      "TraumaToHeroSTA",
+                                                      "TraumaToHeroLCK",
+                                                      "TraumaToAllSTR",
+                                                      "TraumaToAllAGL",
+                                                      "TraumaToAllINT",
+                                                      "TraumaToAllSTA",
+                                                      "TraumaToAllLCK"
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "failure": {
+                                              "type": "object",
+                                              "required": [
+                                                "label",
+                                                "consequences"
+                                              ],
+                                              "properties": {
+                                                "label": {
+                                                  "type": "string",
+                                                  "description": "Text describing the failure outcome."
+                                                },
+                                                "consequences": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                      "HealHero",
+                                                      "HealAll",
+                                                      "OnePotionToHero",
+                                                      "CoupleOfPotionsToHero",
+                                                      "OnePotionToAll",
+                                                      "LvlUpHero",
+                                                      "LvlUpAll",
+                                                      "BonusToHeroSTR",
+                                                      "BonusToHeroAGL",
+                                                      "BonusToHeroINT",
+                                                      "BonusToHeroSTA",
+                                                      "BonusToHeroLCK",
+                                                      "DoubleBonusToHeroSTR",
+                                                      "DoubleBonusToHeroAGL",
+                                                      "DoubleBonusToHeroINT",
+                                                      "DoubleBonusToHeroSTA",
+                                                      "DoubleBonusToHeroLCK",
+                                                      "BonusToAllSTR",
+                                                      "BonusToAllAGL",
+                                                      "BonusToAllINT",
+                                                      "BonusToAllSTA",
+                                                      "BonusToAllLCK",
+                                                      "SmallDamageToHero",
+                                                      "MediumDamageToHero",
+                                                      "CriticalDamageToHero",
+                                                      "SmallDamageToAll",
+                                                      "MediumDamageToAll",
+                                                      "TraumaToHeroSTR",
+                                                      "TraumaToHeroAGL",
+                                                      "TraumaToHeroINT",
+                                                      "TraumaToHeroSTA",
+                                                      "TraumaToHeroLCK",
+                                                      "TraumaToAllSTR",
+                                                      "TraumaToAllAGL",
+                                                      "TraumaToAllINT",
+                                                      "TraumaToAllSTA",
+                                                      "TraumaToAllLCK"
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "required": [
+                                        "AttributeCheck"
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

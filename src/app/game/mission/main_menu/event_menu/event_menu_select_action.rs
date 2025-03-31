@@ -18,7 +18,7 @@ impl EventMenuSelectAction {
             .actions
             .iter()
             .map(|a| match a.executor() {
-                Executor::Simple(_, _) => a.caption().to_string(),
+                Executor::Simple { .. } => a.caption().to_string(),
                 Executor::AttributeCheck(check) => {
                     format!("{} {}", a.caption(), check.requirements())
                 }
@@ -50,13 +50,13 @@ impl EventMenuSelectAction {
         };
 
         let new_state = match selected_action.executor() {
-            Executor::Simple(text, consequences) => {
+            Executor::Simple { label, consequences} => {
                 let rand_hero = app_ctx
                     .random()
                     .next_range(0, player_squad.heroes().len() as i32);
                 let rand_hero = &player_squad.heroes()[rand_hero as usize];
 
-                EventMenuState::results(rand_hero.id(), text, consequences.clone())
+                EventMenuState::results(rand_hero.id(), label, consequences.clone())
             }
             Executor::AttributeCheck(check) => EventMenuState::select_hero(
                 self.event.clone(),

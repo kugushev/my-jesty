@@ -95,7 +95,7 @@ impl EventMenuSelectHero {
         Some(EventMenuState::results(
             selected_hero.id(),
             result.label(),
-            result.also().clone(),
+            result.consequences().clone(),
         ))
     }
 }

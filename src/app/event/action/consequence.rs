@@ -1,5 +1,6 @@
 use crate::app::app_context::AppContext;
 use crate::app::game::common::character::character_stats::CharacterStatsEnum;
+use crate::app::game::common::character::character_stats::CharacterStatsEnum::*;
 use crate::app::game::common::character::Character;
 use crate::app::game::common::heroes_info::hero_id::HeroID;
 use crate::app::game::common::heroes_info::hero_skill::HeroSkill;
@@ -11,70 +12,91 @@ use Consequence::*;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub enum Consequence {
-    None,
-
-    // positive
     HealHero,
     HealAll,
-    PotionsToHero(i32),
-    PotionsToAll(i32),
-    LvlUpToHero(i32),
-    LvlUpAll(i32),
-    BonusToHeroAttribute(CharacterStatsEnum, i32),
-    BonusToAllAttribute(CharacterStatsEnum, i32),
-
-    // negative
-    DamageToHero(i32),
-    DamageToAll(i32),
-    DamageToHeroAttribute(CharacterStatsEnum, i32),
-    DamageToAllAttribute(CharacterStatsEnum, i32),
+    OnePotionToHero,
+    CoupleOfPotionsToHero,
+    OnePotionToAll,
+    LvlUpHero,
+    LvlUpAll,
+    BonusToHeroSTR,
+    BonusToHeroAGL,
+    BonusToHeroINT,
+    BonusToHeroSTA,
+    BonusToHeroLCK,
+    DoubleBonusToHeroSTR,
+    DoubleBonusToHeroAGL,
+    DoubleBonusToHeroINT,
+    DoubleBonusToHeroSTA,
+    DoubleBonusToHeroLCK,
+    BonusToAllSTR,
+    BonusToAllAGL,
+    BonusToAllINT,
+    BonusToAllSTA,
+    BonusToAllLCK,
+    SmallDamageToHero,
+    MediumDamageToHero,
+    CriticalDamageToHero,
+    SmallDamageToAll,
+    MediumDamageToAll,
+    TraumaToHeroSTR,
+    TraumaToHeroAGL,
+    TraumaToHeroINT,
+    TraumaToHeroSTA,
+    TraumaToHeroLCK,
+    TraumaToAllSTR,
+    TraumaToAllAGL,
+    TraumaToAllINT,
+    TraumaToAllSTA,
+    TraumaToAllLCK,
 }
 
 impl Consequence {
     pub fn apply_to_hero(
         &self,
-        selected_hero: &mut Character,
+        character: &mut Character,
         deck: &mut Deck,
         hero_id: HeroID,
         app_ctx: &mut AppContext,
     ) {
         match self {
             HealHero => {
-                let amount = selected_hero.state().max_hp();
-                selected_hero.state_mut().heal(amount)
+                let amount = character.state().max_hp();
+                character.state_mut().heal(amount)
             }
-            PotionsToHero(count) => {
-                for _ in 0..*count {
-                    deck.push(hero_id, HeroSkill::Heal)
-                }
+            OnePotionToHero => deck.push(hero_id, HeroSkill::Heal),
+            CoupleOfPotionsToHero => {
+                deck.push(hero_id, HeroSkill::Heal);
+                deck.push(hero_id, HeroSkill::Heal);
             }
-            LvlUpToHero(ups) => {
-                let stats_ref = selected_hero.stats();
+            LvlUpHero => {
+                let stats_ref = character.stats();
                 let mut stats = stats_ref.borrow_mut();
                 let current = stats.level();
-                stats.set_level(app_ctx.random(), current + ups);
+                stats.set_level(app_ctx.random(), current + 1);
             }
-            BonusToHeroAttribute(attribute, value) => {
-                let stats_ref = selected_hero.stats();
-                let mut stats = stats_ref.borrow_mut();
-                stats.change_attribute(*attribute, *value);
-            }
-            DamageToHero(amount) => {
-                selected_hero.state_mut().apply_direct_damage(*amount);
-            }
-            DamageToHeroAttribute(attribute, value) => {
-                let stats_ref = selected_hero.stats();
-                let mut stats = stats_ref.borrow_mut();
-                stats.change_attribute(*attribute, -*value);
-            }
-            // all
-            None
-            | HealAll
-            | PotionsToAll(_)
-            | LvlUpAll(_)
-            | BonusToAllAttribute(_, _)
-            | DamageToAll(_)
-            | DamageToAllAttribute(_, _) => {}
+            BonusToHeroSTR => apply_to_attribute(character, STR, 1),
+            BonusToHeroAGL => apply_to_attribute(character, AGL, 1),
+            BonusToHeroINT => apply_to_attribute(character, INT, 1),
+            BonusToHeroSTA => apply_to_attribute(character, STA, 1),
+            BonusToHeroLCK => apply_to_attribute(character, LCK, 1),
+            DoubleBonusToHeroSTR => apply_to_attribute(character, STR, 2),
+            DoubleBonusToHeroAGL => apply_to_attribute(character, AGL, 2),
+            DoubleBonusToHeroINT => apply_to_attribute(character, INT, 2),
+            DoubleBonusToHeroSTA => apply_to_attribute(character, STA, 2),
+            DoubleBonusToHeroLCK => apply_to_attribute(character, LCK, 2),
+            SmallDamageToHero => character.state_mut().apply_direct_damage(3),
+            MediumDamageToHero => character.state_mut().apply_direct_damage(8),
+            CriticalDamageToHero => character.state_mut().apply_direct_damage(15),
+            TraumaToHeroSTR => apply_to_attribute(character, STR, -1),
+            TraumaToHeroAGL => apply_to_attribute(character, AGL, -1),
+            TraumaToHeroINT => apply_to_attribute(character, INT, -1),
+            TraumaToHeroSTA => apply_to_attribute(character, STA, -1),
+            TraumaToHeroLCK => apply_to_attribute(character, LCK, -1),
+            HealAll | OnePotionToAll | LvlUpAll | BonusToAllSTR | BonusToAllAGL | BonusToAllINT
+            | BonusToAllSTA | BonusToAllLCK | SmallDamageToAll | MediumDamageToAll
+            | TraumaToAllSTR | TraumaToAllAGL | TraumaToAllINT | TraumaToAllSTA
+            | TraumaToAllLCK => {}
         }
     }
 
@@ -90,39 +112,47 @@ impl Consequence {
                     let amount = character.state().max_hp();
                     character.state_mut().heal(amount)
                 }
-                PotionsToAll(count) => {
-                    for _ in 0..*count {
-                        deck.push(*hero_id, HeroSkill::Heal)
-                    }
-                }
-                LvlUpAll(ups) => {
+                OnePotionToAll => deck.push(*hero_id, HeroSkill::Heal),
+                LvlUpAll => {
                     let stats_ref = character.stats();
                     let mut stats = stats_ref.borrow_mut();
                     let current = stats.level();
-                    stats.set_level(app_ctx.random(), current + ups);
+                    stats.set_level(app_ctx.random(), current + 1);
                 }
-                BonusToAllAttribute(attribute, value) => {
-                    let stats_ref = character.stats();
-                    let mut stats = stats_ref.borrow_mut();
-                    stats.change_attribute(*attribute, *value);
-                }
-                DamageToAll(amount) => {
-                    character.state_mut().apply_direct_damage(*amount);
-                }
-                DamageToAllAttribute(attribute, value) => {
-                    let stats_ref = character.stats();
-                    let mut stats = stats_ref.borrow_mut();
-                    stats.change_attribute(*attribute, -*value);
-                }
-
-                // hero
-                None
-                | HealHero
-                | PotionsToHero(_)
-                | LvlUpToHero(_)
-                | BonusToHeroAttribute(_, _)
-                | DamageToHero(_)
-                | DamageToHeroAttribute(_, _) => {}
+                BonusToAllSTR => apply_to_attribute(character, STR, 1),
+                BonusToAllAGL => apply_to_attribute(character, AGL, 1),
+                BonusToAllINT => apply_to_attribute(character, INT, 1),
+                BonusToAllSTA => apply_to_attribute(character, STA, 1),
+                BonusToAllLCK => apply_to_attribute(character, LCK, 1),
+                SmallDamageToAll => character.state_mut().apply_direct_damage(3),
+                MediumDamageToAll => character.state_mut().apply_direct_damage(8),
+                TraumaToAllSTR => apply_to_attribute(character, STR, -1),
+                TraumaToAllAGL => apply_to_attribute(character, AGL, -1),
+                TraumaToAllINT => apply_to_attribute(character, INT, -1),
+                TraumaToAllSTA => apply_to_attribute(character, STA, -1),
+                TraumaToAllLCK => apply_to_attribute(character, LCK, -1),
+                HealHero
+                | OnePotionToHero
+                | CoupleOfPotionsToHero
+                | LvlUpHero
+                | BonusToHeroSTR
+                | BonusToHeroAGL
+                | BonusToHeroINT
+                | BonusToHeroSTA
+                | BonusToHeroLCK
+                | DoubleBonusToHeroSTR
+                | DoubleBonusToHeroAGL
+                | DoubleBonusToHeroINT
+                | DoubleBonusToHeroSTA
+                | DoubleBonusToHeroLCK
+                | SmallDamageToHero
+                | MediumDamageToHero
+                | CriticalDamageToHero
+                | TraumaToHeroSTR
+                | TraumaToHeroAGL
+                | TraumaToHeroINT
+                | TraumaToHeroSTA
+                | TraumaToHeroLCK => {}
             }
         }
     }
@@ -131,30 +161,49 @@ impl Consequence {
 impl Display for Consequence {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self {
-            // positive
-            None => write!(f, "None"),
-            HealHero => write!(f, "Heal Hero"),
-            HealAll => write!(f, "Heal All Heroes"),
-            PotionsToHero(count) => write!(f, "Get Potions to Hero {}", count),
-            PotionsToAll(count) => write!(f, "Get Potions to All Heroes {}", count),
-            LvlUpToHero(up) => write!(f, "Level Up to Hero, {} levels", up),
-            LvlUpAll(up) => write!(f, "Level Up to All Heroes, {} levels", up),
-            BonusToHeroAttribute(attribute, value) => {
-                write!(f, "Bonus To Hero {} +{}", attribute, value)
-            }
-            BonusToAllAttribute(attribute, value) => {
-                write!(f, "Bonus To All Heroes {} +{}", attribute, value)
-            }
-
-            // negative
-            DamageToHero(amount) => write!(f, "Damage To Hero {}", amount),
-            DamageToAll(amount) => write!(f, "Damage To All Heroes {}", amount),
-            DamageToHeroAttribute(attribute, value) => {
-                write!(f, "Damage To Hero {} -{}", attribute, value)
-            }
-            DamageToAllAttribute(attribute, value) => {
-                write!(f, "Damage To All Heroes {} -{}", attribute, value)
-            }
+            HealHero => write!(f, "Heal hero"),
+            HealAll => write!(f, "Heal all"),
+            OnePotionToHero => write!(f, "One potion to hero"),
+            CoupleOfPotionsToHero => write!(f, "Couple of potions to hero"),
+            OnePotionToAll => write!(f, "One potion to all"),
+            LvlUpHero => write!(f, "LvlUp hero"),
+            LvlUpAll => write!(f, "LvlUp all"),
+            BonusToHeroSTR => write!(f, "Bonus hero STR"),
+            BonusToHeroAGL => write!(f, "Bonus hero AGL"),
+            BonusToHeroINT => write!(f, "Bonus hero INT"),
+            BonusToHeroSTA => write!(f, "Bonus hero STA"),
+            BonusToHeroLCK => write!(f, "Bonus hero LCK"),
+            DoubleBonusToHeroSTR => write!(f, "Double bonus to hero STR"),
+            DoubleBonusToHeroAGL => write!(f, "Double bonus to hero AGL"),
+            DoubleBonusToHeroINT => write!(f, "Double bonus to hero INT"),
+            DoubleBonusToHeroSTA => write!(f, "Double bonus to hero STA"),
+            DoubleBonusToHeroLCK => write!(f, "Double bonus to hero LCK"),
+            BonusToAllSTR => write!(f, "Bonus all STR"),
+            BonusToAllAGL => write!(f, "Bonus all AGL"),
+            BonusToAllINT => write!(f, "Bonus all INT"),
+            BonusToAllSTA => write!(f, "Bonus all STA"),
+            BonusToAllLCK => write!(f, "Bonus all LCK"),
+            SmallDamageToHero => write!(f, "Small damage to hero"),
+            MediumDamageToHero => write!(f, "Medium damage to hero"),
+            CriticalDamageToHero => write!(f, "Critical damage to hero"),
+            SmallDamageToAll => write!(f, "Small damage to all"),
+            MediumDamageToAll => write!(f, "Medium damage to all"),
+            TraumaToHeroSTR => write!(f, "Trauma to hero STR"),
+            TraumaToHeroAGL => write!(f, "Trauma to hero AGL"),
+            TraumaToHeroINT => write!(f, "Trauma to hero INT"),
+            TraumaToHeroSTA => write!(f, "Trauma to hero STA"),
+            TraumaToHeroLCK => write!(f, "Trauma to hero LCK"),
+            TraumaToAllSTR => write!(f, "Trauma to all STR"),
+            TraumaToAllAGL => write!(f, "Trauma to all AGL"),
+            TraumaToAllINT => write!(f, "Trauma to all INT"),
+            TraumaToAllSTA => write!(f, "Trauma to all STA"),
+            TraumaToAllLCK => write!(f, "Trauma to all LCK"),
         }
     }
+}
+
+fn apply_to_attribute(character: &mut Character, attribute: CharacterStatsEnum, value: i32) {
+    let stats_ref = character.stats();
+    let mut stats = stats_ref.borrow_mut();
+    stats.change_attribute(attribute, value);
 }

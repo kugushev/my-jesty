@@ -1,10 +1,17 @@
+mod darkest_age;
 mod green_invaders;
 pub mod green_invaders_old;
+mod homecoming;
+mod mercenaries;
 
-use alloc::string::String;
+use alloc::boxed::Box;
+use crate::app::campaign::darkest_age::DARKEST_AGE;
 use crate::app::campaign::green_invaders::GREEN_INVADERS;
+use crate::app::campaign::homecoming::HOMECOMING;
+use crate::app::campaign::mercenaries::MERCENARIES;
 use crate::app::event::Event;
 use crate::app::game::mission::map::zone::zone_level::ZoneLevel;
+use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::fmt::Debug;
@@ -25,7 +32,7 @@ impl Debug for Campaign {
 }
 
 impl Campaign {
-    pub fn deserialize(json: &'static str) -> Option<Campaign> {
+    pub fn deserialize(json: &'static str) -> Option<Box<Campaign>> {
         match serde_json::from_str(json) {
             Ok(campaign) => Some(campaign),
             Err(err) => {
@@ -36,7 +43,7 @@ impl Campaign {
     }
 
     pub fn all_campaigns() -> Vec<&'static str> {
-        vec![GREEN_INVADERS]
+        vec![GREEN_INVADERS, DARKEST_AGE, MERCENARIES, HOMECOMING]
     }
 }
 

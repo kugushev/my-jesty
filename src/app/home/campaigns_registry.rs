@@ -1,5 +1,7 @@
 use crate::app::campaign::green_invaders_old::green_invaders_old;
 use crate::app::campaign::Campaign;
+use alloc::boxed::Box;
+use alloc::rc::Rc;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -9,12 +11,11 @@ pub struct CampaignsRegistry {
 
 impl Default for CampaignsRegistry {
     fn default() -> Self {
-        let mut campaigns = vec![green_invaders_old()];
+        let mut campaigns = vec![];
+        // campaigns.push(green_invaders_old());
 
         for json in Campaign::all_campaigns() {
-            if let Some(campaign) = Campaign::deserialize(json) {
-                campaigns.push(campaign);
-            }
+            handle_campaigns(&mut campaigns, json);
         }
 
         Self { campaigns }
@@ -30,5 +31,11 @@ impl Default for CampaignsRegistry {
 impl CampaignsRegistry {
     pub fn campaigns(&self) -> &[Campaign] {
         &self.campaigns[..]
+    }
+}
+
+fn handle_campaigns(campaigns: &mut Vec<Campaign>, json: &'static str) {
+    if let Some(campaign) = Campaign::deserialize(json) {
+        campaigns.push(*campaign);
     }
 }
