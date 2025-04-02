@@ -1,9 +1,9 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
+use crate::app::campaign::Campaign;
 use crate::app::common::ui::buttons_list::ButtonsList;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::common::heroes_info::HeroesInfo;
-use crate::app::home::campaigns_registry::CampaignsRegistry;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
 use alloc::string::{String, ToString};
@@ -13,12 +13,9 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt, Graphics};
 
-mod campaigns_registry;
-
 pub struct Home {
     background: Rc<Bitmap<bitmap::api::Cache>>,
     buttons_list: Rc<RefCell<ButtonsList>>,
-    campaigns_registry: CampaignsRegistry,
 }
 
 impl Home {
@@ -26,13 +23,10 @@ impl Home {
         let home_bitmap = Bitmap::<bitmap::api::Cache>::load("assets/img/background/home")
             .expect("Missing home.png");
 
-        let campaigns = CampaignsRegistry::default();
-
         let buttons_list = {
-            let buttons = campaigns
-                .campaigns()
+            let buttons = Campaign::all_campaigns()
                 .iter()
-                .map(|c| c.name.to_string())
+                .map(|c| c.to_string())
                 .collect();
             let button_width = 200;
             let padding = 10;
@@ -43,16 +37,20 @@ impl Home {
         Self {
             background: Rc::new(home_bitmap),
             buttons_list: Rc::new(RefCell::new(buttons_list)),
-            campaigns_registry: campaigns,
         }
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext) {
         let selected = self.buttons_list.borrow_mut().update(app_ctx);
         if let Some(selected) = selected {
-            let selected = self.campaigns_registry.campaigns()[selected].clone();
-            let heroes = HeroesInfo::generate(app_ctx.random());
-            app_ctx.open_scene(AppStateIntent::Game(selected, heroes));
+            let selected = Campaign::all_campaigns()[selected];
+            if let Some(loaded) = Campaign::load(selected) {
+                let heroes = HeroesInfo::generate(app_ctx.random());
+                app_ctx.open_scene(AppStateIntent::Game(*loaded, heroes));
+            }
+            else {
+                println!("Failed to load campaign!");
+            }
         }
 
         self.draw(app_ctx);

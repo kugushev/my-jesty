@@ -19,14 +19,16 @@ pub struct Game {
     context: GameContext,
     state: GameState,
     scene_changed: bool,
+    campaign: Campaign,
 }
 
 impl Game {
     pub(super) fn new(campaign: Campaign, heroes: HeroesInfo) -> Self {
         Self {
             context: GameContext::new(campaign.clone()),
-            state: GameState::new(campaign, heroes),
+            state: GameState::new(campaign.clone(), heroes),
             scene_changed: false,
+            campaign,
         }
     }
 

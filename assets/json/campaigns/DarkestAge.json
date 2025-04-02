@@ -1,0 +1,109 @@
+{
+  "name": "Darkest Age",
+  "description": "\nA grim kingdom under endless greed and misery. The King’s promises to peasants are empty, and everyone pays in blood. You are forced to serve the crown, crushing rebellions and strange horrors. No one knows if true justice will be born or destroyed in these lands. Enter the Darkest Age, where laughter is bitter, and the poor suffer most.\n",
+  "ending": "\nThe realm stands quieter now, soaked in blood and tears. Your deeds kept the King on his shaky throne, while peasants starve or lie dead in the fields. He rewards your services with hollow titles and a few coins. The land remains bleak, and the future offers little hope. Even victory here tastes like defeat.\n",
+  "missions": [
+    {
+      "name": "Bleak Harvest",
+      "briefing": "The baron demands more grain from starving peasants. They set their own fields on fire, preferring ashes to more taxes. The King orders you to restore order, by buttering up the baron or butchering the riots—your choice.",
+      "debriefing_success": "The peasant riot is crushed and the baron happily collects his grains. Smoke covers the fields, while the King smiles upon your loyal service.",
+      "debriefing_failure": "The peasants overpowered or outsmarted you. The baron fumes at your failure. You can rally new forces and try again when you are ready.",
+      "spec": {
+        "zones": [
+          {
+            "level": "Home",
+            "units": 0
+          },
+          {
+            "level": "Level1",
+            "units": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "Night of the Bloated Tax Agents",
+      "briefing": "Obese tax collectors feast on every morsel they find. They rob peasants and devour entire meals. The King wants them stopped or controlled before they bankrupt the realm.",
+      "debriefing_success": "You slew the monstrous tax agents in a gruesome farce. The peasants are relieved for a moment, until the next wave of taxes.",
+      "debriefing_failure": "The tax agents remain fat with stolen goods. The King is displeased, but you can attempt to overthrow them again later.",
+      "spec": {
+        "zones": [
+          {
+            "level": "Home",
+            "units": 0
+          },
+          {
+            "level": "Level2",
+            "units": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "Carnival of Filth",
+      "briefing": "Strange clowns and jesters roam a traveling carnival, luring soldiers and then butchering them in twisted games. The King wants their vile show ended. Expect illusions, mania, and blood.",
+      "debriefing_success": "The carnival’s chaotic laughter is silenced. Torn costumes and shattered tents remain, as you show the King you can crush any bizarre uprising.",
+      "debriefing_failure": "Their twisted pranks and illusions got the best of you. The King threatens to brand you a traitor unless you retry and destroy the carnival.",
+      "spec": {
+        "zones": [
+          {
+            "level": "Home",
+            "units": 0
+          },
+          {
+            "level": "Level3",
+            "units": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "The Duke's War Machines",
+      "briefing": "A cunning Duke has built mechanical horrors using forced peasant labor. The King wants them tested or sabotaged before they become a threat to his power.",
+      "debriefing_success": "You smashed the Duke’s monstrous inventions. Freed or killed the peasants locked within, and left the Duke cursing his own genius.",
+      "debriefing_failure": "The war machines ground you down or drove you away. The Duke gloats, but the King demands another attempt soon.",
+      "spec": {
+        "zones": [
+          {
+            "level": "Home",
+            "units": 0
+          },
+          {
+            "level": "Level3",
+            "units": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "Feast of Eternal Night",
+      "briefing": "The King’s final banquet draws undead nobles from across the land. They feast on rotten dishes and mock mortal life. You must ensure the crown’s dominion—even if it leads to more carnage.",
+      "debriefing_success": "You ended the unholy banquet with steel and wit. The King grudgingly rewards you, and the undead scatter into shadows. The land remains steeped in sorrow.",
+      "debriefing_failure": "The undead overwhelmed you or forced your retreat. The King demands another attempt, or your head will roll next.",
+      "spec": {
+        "zones": [
+          {
+            "level": "Home",
+            "units": 0
+          },
+          {
+            "level": "Level3",
+            "units": 5
+          }
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "actions": [
+        {
+          "caption": "Circle around the burning field.",
+          "attribute_check": null
+        }
+      ]
+    }
+  ]
+}

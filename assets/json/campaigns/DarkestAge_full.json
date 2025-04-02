@@ -17,325 +17,7 @@
           },
           {
             "level": "Level1",
-            "units": 3,
-            "events": [
-              {
-                "caption": "Smell of Burning Hay",
-                "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
-                "actions": [
-                  {
-                    "caption": "March right through the flames.",
-                    "executor": {
-                      "Simple": {
-                        "label": "You charge bravely but get singed. The flames hurt your group.",
-                        "consequences": [
-                          "SmallDamageToAll"
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Toss aside the flaming hay.",
-                    "executor": {
-                      "AttributeCheck": {
-                        "requirements": {
-                          "str": {
-                            "success": 7,
-                            "partial_success": 3
-                          },
-                          "agl": null,
-                          "int": null,
-                          "sta": null,
-                          "lck": null
-                        },
-                        "success": {
-                          "label": "You clear the flaming piles and find hidden coins.",
-                          "consequences": [
-                            "OnePotionToHero",
-                            "LvlUpHero"
-                          ]
-                        },
-                        "partial_success": {
-                          "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
-                          "consequences": [
-                            "SmallDamageToHero",
-                            "BonusToAllSTR"
-                          ]
-                        },
-                        "failure": {
-                          "label": "The hay falls on you, setting your clothes on fire.",
-                          "consequences": [
-                            "CriticalDamageToHero"
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Circle around the burning field.",
-                    "executor": {
-                      "Simple": {
-                        "label": "You avoid the flames entirely. Takes more time but no harm done.",
-                        "consequences": []
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "caption": "Desperate Mother",
-                "description": "A thin mother pleads you not to kill her rebel sons. She offers her last hen to spare their lives.",
-                "actions": [
-                  {
-                    "caption": "Accept the hen and ignore her sons.",
-                    "executor": {
-                      "Simple": {
-                        "label": "You take the hen for your meal. The mother’s relief is pathetic but genuine.",
-                        "consequences": [
-                          "OnePotionToHero"
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Refuse her plea and attack at once.",
-                    "executor": {
-                      "Simple": {
-                        "label": "Her sons are butchered in a bloody skirmish. You suffer minor wounds.",
-                        "consequences": [
-                          "SmallDamageToAll"
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Try your luck in avoiding a fight.",
-                    "executor": {
-                      "AttributeCheck": {
-                        "requirements": {
-                          "str": null,
-                          "agl": null,
-                          "int": null,
-                          "sta": null,
-                          "lck": {
-                            "success": 7,
-                            "partial_success": 3
-                          }
-                        },
-                        "success": {
-                          "label": "By sheer luck you find a hidden vegetable patch, and no one is hurt.",
-                          "consequences": [
-                            "HealAll",
-                            "OnePotionToAll"
-                          ]
-                        },
-                        "partial_success": {
-                          "label": "You get some stale vegetables but your luck is tainted by the mother’s wails.",
-                          "consequences": [
-                            "HealHero",
-                            "TraumaToHeroLCK"
-                          ]
-                        },
-                        "failure": {
-                          "label": "The mother curses you, your fortune darkens.",
-                          "consequences": [
-                            "TraumaToHeroLCK"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "caption": "Tax Collector's Corpses",
-                "description": "Two crooked tax collectors lie dismembered. The peasants left the rotting bodies as a warning.",
-                "actions": [
-                  {
-                    "caption": "Search their remains for coins.",
-                    "executor": {
-                      "Simple": {
-                        "label": "You rummage through guts and find a few coins.",
-                        "consequences": [
-                          "BonusToHeroLCK"
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Avoid hidden traps around the bodies.",
-                    "executor": {
-                      "AttributeCheck": {
-                        "requirements": {
-                          "str": null,
-                          "agl": {
-                            "success": 7,
-                            "partial_success": 3
-                          },
-                          "int": null,
-                          "sta": null,
-                          "lck": null
-                        },
-                        "success": {
-                          "label": "You deftly disarm the traps and loot safely.",
-                          "consequences": [
-                            "CoupleOfPotionsToHero"
-                          ]
-                        },
-                        "partial_success": {
-                          "label": "You miss one trap, getting wounded but still grabbing some loot.",
-                          "consequences": [
-                            "SmallDamageToHero",
-                            "OnePotionToHero"
-                          ]
-                        },
-                        "failure": {
-                          "label": "A spiked pit opens under you. Terrible injuries follow.",
-                          "consequences": [
-                            "CriticalDamageToHero"
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Leave the corpses untouched.",
-                    "executor": {
-                      "Simple": {
-                        "label": "You keep your distance. The crows feast on them.",
-                        "consequences": []
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "caption": "Free Booze",
-                "description": "A group of drunken peasants share a barrel of sour ale, claiming to want ‘friendly talks.’",
-                "actions": [
-                  {
-                    "caption": "Drink with them.",
-                    "executor": {
-                      "Simple": {
-                        "label": "You gulp the foul ale, it burns your throat. They laugh.",
-                        "consequences": [
-                          "SmallDamageToHero"
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Outdrink the peasants.",
-                    "executor": {
-                      "AttributeCheck": {
-                        "requirements": {
-                          "str": null,
-                          "agl": null,
-                          "int": null,
-                          "sta": {
-                            "success": 7,
-                            "partial_success": 3
-                          },
-                          "lck": null
-                        },
-                        "success": {
-                          "label": "You keep drinking until the peasants pass out, impressed by your stamina.",
-                          "consequences": [
-                            "LvlUpHero",
-                            "BonusToAllSTA"
-                          ]
-                        },
-                        "partial_success": {
-                          "label": "You feel sick, but they respect your effort. You get some supplies.",
-                          "consequences": [
-                            "SmallDamageToAll",
-                            "OnePotionToAll"
-                          ]
-                        },
-                        "failure": {
-                          "label": "You collapse from too much ale. They rob your camp.",
-                          "consequences": [
-                            "MediumDamageToAll"
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Refuse the 'hospitality'.",
-                    "executor": {
-                      "Simple": {
-                        "label": "You march on, ignoring their drunken calls.",
-                        "consequences": []
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "caption": "The Baron's Scribe",
-                "description": "A trembling scribe with broken eyeglasses offers to change official logs in your favor.",
-                "actions": [
-                  {
-                    "caption": "Force her to rewrite the records.",
-                    "executor": {
-                      "Simple": {
-                        "label": "She forges flattering reports for you. The baron is happy.",
-                        "consequences": [
-                          "BonusToHeroINT"
-                        ]
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Correct her grammar personally.",
-                    "executor": {
-                      "AttributeCheck": {
-                        "requirements": {
-                          "str": null,
-                          "agl": null,
-                          "int": {
-                            "success": 7,
-                            "partial_success": 3
-                          },
-                          "sta": null,
-                          "lck": null
-                        },
-                        "success": {
-                          "label": "You elegantly fix the records, proving your wisdom.",
-                          "consequences": [
-                            "LvlUpHero",
-                            "BonusToHeroINT"
-                          ]
-                        },
-                        "partial_success": {
-                          "label": "Your corrections cause confusion. You gain a small insight but also chaos.",
-                          "consequences": [
-                            "BonusToHeroINT",
-                            "SmallDamageToAll"
-                          ]
-                        },
-                        "failure": {
-                          "label": "Your scribbles are worse than her writing. The King sees your folly.",
-                          "consequences": [
-                            "TraumaToHeroINT"
-                          ]
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "caption": "Leave her alone.",
-                    "executor": {
-                      "Simple": {
-                        "label": "No advantage gained. She remains shaken.",
-                        "consequences": []
-                      }
-                    }
-                  }
-                ]
-              }
-            ]
+            "units": 3
           }
         ]
       }
@@ -1877,6 +1559,324 @@
           }
         ]
       }
+    }
+  ],
+  "events": [
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "actions": [
+        {
+          "caption": "March right through the flames.",
+          "executor": {
+            "Simple": {
+              "label": "You charge bravely but get singed. The flames hurt your group.",
+              "consequences": [
+                "SmallDamageToAll"
+              ]
+            }
+          }
+        },
+        {
+          "caption": "Toss aside the flaming hay.",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": {
+                  "success": 7,
+                  "partial_success": 3
+                },
+                "agl": null,
+                "int": null,
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "You clear the flaming piles and find hidden coins.",
+                "consequences": [
+                  "OnePotionToHero",
+                  "LvlUpHero"
+                ]
+              },
+              "partial_success": {
+                "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+                "consequences": [
+                  "SmallDamageToHero",
+                  "BonusToAllSTR"
+                ]
+              },
+              "failure": {
+                "label": "The hay falls on you, setting your clothes on fire.",
+                "consequences": [
+                  "CriticalDamageToHero"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Circle around the burning field.",
+          "executor": {
+            "Simple": {
+              "label": "You avoid the flames entirely. Takes more time but no harm done.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Desperate Mother",
+      "description": "A thin mother pleads you not to kill her rebel sons. She offers her last hen to spare their lives.",
+      "actions": [
+        {
+          "caption": "Accept the hen and ignore her sons.",
+          "executor": {
+            "Simple": {
+              "label": "You take the hen for your meal. The mother’s relief is pathetic but genuine.",
+              "consequences": [
+                "OnePotionToHero"
+              ]
+            }
+          }
+        },
+        {
+          "caption": "Refuse her plea and attack at once.",
+          "executor": {
+            "Simple": {
+              "label": "Her sons are butchered in a bloody skirmish. You suffer minor wounds.",
+              "consequences": [
+                "SmallDamageToAll"
+              ]
+            }
+          }
+        },
+        {
+          "caption": "Try your luck in avoiding a fight.",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": null,
+                "int": null,
+                "sta": null,
+                "lck": {
+                  "success": 7,
+                  "partial_success": 3
+                }
+              },
+              "success": {
+                "label": "By sheer luck you find a hidden vegetable patch, and no one is hurt.",
+                "consequences": [
+                  "HealAll",
+                  "OnePotionToAll"
+                ]
+              },
+              "partial_success": {
+                "label": "You get some stale vegetables but your luck is tainted by the mother’s wails.",
+                "consequences": [
+                  "HealHero",
+                  "TraumaToHeroLCK"
+                ]
+              },
+              "failure": {
+                "label": "The mother curses you, your fortune darkens.",
+                "consequences": [
+                  "TraumaToHeroLCK"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Tax Collector's Corpses",
+      "description": "Two crooked tax collectors lie dismembered. The peasants left the rotting bodies as a warning.",
+      "actions": [
+        {
+          "caption": "Search their remains for coins.",
+          "executor": {
+            "Simple": {
+              "label": "You rummage through guts and find a few coins.",
+              "consequences": [
+                "BonusToHeroLCK"
+              ]
+            }
+          }
+        },
+        {
+          "caption": "Avoid hidden traps around the bodies.",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": {
+                  "success": 7,
+                  "partial_success": 3
+                },
+                "int": null,
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "You deftly disarm the traps and loot safely.",
+                "consequences": [
+                  "CoupleOfPotionsToHero"
+                ]
+              },
+              "partial_success": {
+                "label": "You miss one trap, getting wounded but still grabbing some loot.",
+                "consequences": [
+                  "SmallDamageToHero",
+                  "OnePotionToHero"
+                ]
+              },
+              "failure": {
+                "label": "A spiked pit opens under you. Terrible injuries follow.",
+                "consequences": [
+                  "CriticalDamageToHero"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Leave the corpses untouched.",
+          "executor": {
+            "Simple": {
+              "label": "You keep your distance. The crows feast on them.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Free Booze",
+      "description": "A group of drunken peasants share a barrel of sour ale, claiming to want ‘friendly talks.’",
+      "actions": [
+        {
+          "caption": "Drink with them.",
+          "executor": {
+            "Simple": {
+              "label": "You gulp the foul ale, it burns your throat. They laugh.",
+              "consequences": [
+                "SmallDamageToHero"
+              ]
+            }
+          }
+        },
+        {
+          "caption": "Outdrink the peasants.",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": null,
+                "int": null,
+                "sta": {
+                  "success": 7,
+                  "partial_success": 3
+                },
+                "lck": null
+              },
+              "success": {
+                "label": "You keep drinking until the peasants pass out, impressed by your stamina.",
+                "consequences": [
+                  "LvlUpHero",
+                  "BonusToAllSTA"
+                ]
+              },
+              "partial_success": {
+                "label": "You feel sick, but they respect your effort. You get some supplies.",
+                "consequences": [
+                  "SmallDamageToAll",
+                  "OnePotionToAll"
+                ]
+              },
+              "failure": {
+                "label": "You collapse from too much ale. They rob your camp.",
+                "consequences": [
+                  "MediumDamageToAll"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Refuse the 'hospitality'.",
+          "executor": {
+            "Simple": {
+              "label": "You march on, ignoring their drunken calls.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "The Baron's Scribe",
+      "description": "A trembling scribe with broken eyeglasses offers to change official logs in your favor.",
+      "actions": [
+        {
+          "caption": "Force her to rewrite the records.",
+          "executor": {
+            "Simple": {
+              "label": "She forges flattering reports for you. The baron is happy.",
+              "consequences": [
+                "BonusToHeroINT"
+              ]
+            }
+          }
+        },
+        {
+          "caption": "Correct her grammar personally.",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": null,
+                "int": {
+                  "success": 7,
+                  "partial_success": 3
+                },
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "You elegantly fix the records, proving your wisdom.",
+                "consequences": [
+                  "LvlUpHero",
+                  "BonusToHeroINT"
+                ]
+              },
+              "partial_success": {
+                "label": "Your corrections cause confusion. You gain a small insight but also chaos.",
+                "consequences": [
+                  "BonusToHeroINT",
+                  "SmallDamageToAll"
+                ]
+              },
+              "failure": {
+                "label": "Your scribbles are worse than her writing. The King sees your folly.",
+                "consequences": [
+                  "TraumaToHeroINT"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Leave her alone.",
+          "executor": {
+            "Simple": {
+              "label": "No advantage gained. She remains shaken.",
+              "consequences": []
+            }
+          }
+        }
+      ]
     }
   ]
 }
