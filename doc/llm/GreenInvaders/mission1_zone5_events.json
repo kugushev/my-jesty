@@ -1,0 +1,233 @@
+{
+  "events": [
+    {
+      "caption": "Hidden Cache",
+      "description": "Behind the forge, you spot a suspiciously loose stone hiding a cache of supplies.",
+      "actions": [
+        {
+          "caption": "Check carefully for traps",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": {
+                  "success": 8,
+                  "partial_success": 4
+                },
+                "int": {
+                  "success": 7,
+                  "partial_success": 3
+                },
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "You deftly avoid a hidden blade trap. The cache is yours for the taking!",
+                "consequences": ["OnePotionToAll", "BonusToHeroAGL"]
+              },
+              "partial_success": {
+                "label": "You narrowly dodge the trap, picking up minor cuts but securing the hidden supplies.",
+                "consequences": ["SmallDamageToHero", "OnePotionToHero"]
+              },
+              "failure": {
+                "label": "You trigger the trap full-force, suffering multiple painful wounds.",
+                "consequences": ["MediumDamageToHero", "TraumaToHeroSTA"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Ignore it, let’s move on",
+          "executor": {
+            "Simple": {
+              "label": "You decide it's not worth the risk, leaving potential rewards behind.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Surviving Apprentice",
+      "description": "A frightened apprentice emerges from hiding beneath some scorched metal, thanking you profusely for saving him.",
+      "actions": [
+        {
+          "caption": "Ask apprentice about secret techniques",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": null,
+                "int": {
+                  "success": 8,
+                  "partial_success": 4
+                },
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "Apprentice shares a secret smithing technique, boosting your group's tactical knowledge.",
+                "consequences": ["BonusToAllINT", "LvlUpHero"]
+              },
+              "partial_success": {
+                "label": "His explanation is confused and unclear, but you still learn something useful.",
+                "consequences": ["BonusToHeroINT", "SmallDamageToHero"]
+              },
+              "failure": {
+                "label": "You just become more confused, wasting your time and patience.",
+                "consequences": ["TraumaToHeroINT"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Help apprentice safely leave the area",
+          "executor": {
+            "Simple": {
+              "label": "The grateful apprentice gifts you some healing potions from his hidden stash.",
+              "consequences": ["CoupleOfPotionsToHero"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Cooling Forge",
+      "description": "The forge looks unstable due to goblin mischief, its supports buckling as sparks continue to fly dangerously.",
+      "actions": [
+        {
+          "caption": "Quickly stabilize the forge supports",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": {
+                  "success": 9,
+                  "partial_success": 5
+                },
+                "agl": null,
+                "int": null,
+                "sta": {
+                  "success": 8,
+                  "partial_success": 4
+                },
+                "lck": null
+              },
+              "success": {
+                "label": "With brute muscle and resilience you stabilize the forge, learning valuable strength lessons in process.",
+                "consequences": ["BonusToHeroSTR", "BonusToHeroSTA"]
+              },
+              "partial_success": {
+                "label": "You barely stabilize the structure, suffering burns and strain but averting disaster.",
+                "consequences": ["SmallDamageToAll", "BonusToHeroSTA"]
+              },
+              "failure": {
+                "label": "The forge collapses, exploding sparks cause serious harm to everyone.",
+                "consequences": ["MediumDamageToAll"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Run away immediately",
+          "executor": {
+            "Simple": {
+              "label": "You narrowly avoid injury as the forge collapses moments after departure.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Gleaming Metal",
+      "description": "You notice a piece of armor heated and shaped by goblins, still glowing red-hot on an anvil.",
+      "actions": [
+        {
+          "caption": "Handle the hot metal carefully",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": {
+                  "success": 8,
+                  "partial_success": 4
+                },
+                "int": null,
+                "sta": null,
+                "lck": {
+                  "success": 7,
+                  "partial_success": 3
+                }
+              },
+              "success": {
+                "label": "You skillfully handle the armor without harm, finding it to be superb craftmanship.",
+                "consequences": ["BonusToHeroAGL", "BonusToHeroLCK"]
+              },
+              "partial_success": {
+                "label": "You procure the metal but catch minor burns due to haste.",
+                "consequences": ["SmallDamageToHero", "BonusToHeroAGL"]
+              },
+              "failure": {
+                "label": "You badly burn your hands trying to grab the hot metal unwisely.",
+                "consequences": ["CriticalDamageToHero", "TraumaToHeroAGL"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Let it cool naturally",
+          "executor": {
+            "Simple": {
+              "label": "Patience pays off; you pick up the armor safely, though it's now slightly warped.",
+              "consequences": ["BonusToHeroSTA"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Shifty Shadows",
+      "description": "Shadows suddenly shift. A third Goblin watches with fearful eyes, seemingly wounded and hiding.",
+      "actions": [
+        {
+          "caption": "Question the goblin",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": null,
+                "int": {
+                  "success": 7,
+                  "partial_success": 3
+                },
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "The scared Goblin spills useful information to spare his life before fleeing.",
+                "consequences": ["BonusToAllLCK"]
+              },
+              "partial_success": {
+                "label": "You gather fragmented intel before the Goblin slips away swiftly and disappears.",
+                "consequences": ["BonusToHeroLCK", "SmallDamageToHero"]
+              },
+              "failure": {
+                "label": "The Goblin tricks you and stabs suddenly before escaping into the darkness.",
+                "consequences": ["MediumDamageToHero", "TraumaToHeroLCK"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Let him flee",
+          "executor": {
+            "Simple": {
+              "label": "The Goblin scurries away without incident and quickly vanishes from sight.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

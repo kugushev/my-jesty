@@ -1,0 +1,489 @@
+{
+  "events": [
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "actions": [
+        {
+          "caption": "March right through the flames.",
+          "requirement": null,
+          "success": {
+            "label": "You charge bravely but get singed. The flames hurt your group.",
+            "consequence": "LevelUp"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "tags" : [
+        "Goblins",
+        "Orc",
+        "Homecoming"
+      ],
+      "actions": [
+        {
+          "caption": "March right through the flames.",
+          "requirement": null,
+          "success": {
+            "label": "You charge bravely but get singed. The flames hurt your group.",
+            "consequence": "LevelUp"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "tags" : [
+        "Goblins",
+        "Orc",
+        "Homecoming"
+      ],
+      "actions": [
+        {
+          "caption": "March right through the flames.",
+          "requirement": null,
+          "success": {
+            "label": "You charge bravely but get singed. The flames hurt your group.",
+            "consequence": "LevelUp"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "tags" : [
+        "Goblins",
+        "Orc",
+        "Homecoming"
+      ],
+      "actions": [
+        {
+          "caption": "March right through the flames.",
+          "requirement": null,
+          "success": {
+            "label": "You charge bravely but get singed. The flames hurt your group.",
+            "consequence": "LevelUp"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "tags" : [
+        "Goblins",
+        "Orc",
+        "Homecoming"
+      ],
+      "actions": [
+        {
+          "caption": "March right through the flames.",
+          "requirement": null,
+          "success": {
+            "label": "You charge bravely but get singed. The flames hurt your group.",
+            "consequence": "LevelUp"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "tags" : [
+        "Goblins",
+        "Orc",
+        "Homecoming"
+      ],
+      "actions": [
+        {
+          "caption": "March right through the flames.",
+          "requirement": null,
+          "success": {
+            "label": "You charge bravely but get singed. The flames hurt your group.",
+            "consequence": "LevelUp"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Smell of Burning Hay",
+      "description": "Peasants set the haystacks on fire to halt your advance and hide their tracks.",
+      "tags" : [
+        "Goblins",
+        "Orc",
+        "Homecoming"
+      ],
+      "actions": [
+        {
+          "caption": "March right through the flames.",
+          "requirement": null,
+          "success": {
+            "label": "You charge bravely but get singed. The flames hurt your group.",
+            "consequence": "LevelUp"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        },
+        {
+          "caption": "Try to break.",
+          "requirement": "STR",
+          "success": {
+            "label": "You clear the flaming piles and find hidden coins.",
+            "bonus": "Potion"
+          },
+          "partial_success": {
+            "label": "You remove some hay but suffer minor burns. Your muscles tense with anger.",
+            "bonus": "Attribute",
+            "consequence": "Damage"
+          },
+          "failure": {
+            "label": "The hay falls on you, setting your clothes on fire.",
+            "consequence": "Damage"
+          }
+        }
+      ]
+    }
+  ]
+}

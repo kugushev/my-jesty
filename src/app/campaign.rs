@@ -9,6 +9,7 @@ use crate::app::campaign::campaign_info::CampaignInfo;
 use crate::app::event::Event;
 use crate::app::game::mission::map::zone::zone_level::ZoneLevel;
 use alloc::boxed::Box;
+use alloc::ffi::{CString, NulError};
 use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -16,9 +17,10 @@ use core::fmt::Debug;
 use pd::fs::api::Cache;
 use pd::fs::error::ApiError;
 use pd::fs::{FileOptions, FileOptionsExt, Fs};
-use pd::sys::API;
 use pd::sys::ffi::{playdate_json, PlaydateAPI};
+use pd::sys::API;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Campaign {
@@ -54,16 +56,59 @@ impl Campaign {
                 return None;
             }
         };
-        
 
-        let campaign = serde_json::from_str::<Box<Campaign>>(&json);
-        match campaign {
-            Ok(campaign) => Some(campaign),
+        // unsafe {
+        //     let mut pd_json = (*pd::sys::API).json;
+        //     let decode = (*pd_json).decodeString.unwrap();
+        //
+        //     let path = CString::new(json.as_ref());
+        //     let path = match path {
+        //         Ok(p) => {p}
+        //         Err(e) => {
+        //             println!("Null error {e}");
+        //             return None;
+        //         }
+        //     };
+        //
+        //     decode()
+        // }
+        // let parsed = JSONValue::load(&json);
+        // let name = parsed.get_key_value("name");
+        // match name {
+        //     Ok(_) => {}
+        //     Err(e) => {
+        //         println!("Parsing campaign name error: {e}");
+        //     }
+        // }
+        //
+        // let events = parsed.get_key_value("events");
+        // match events {
+        //     Ok(e) => {
+        //
+        //
+        //     }
+        //     Err(e) => {
+        //         println!("Parsing campaign name error: {e}");
+        //     }
+        // }
+
+        let values= serde_json::from_str::<Value>(&json);
+        match values {
+            Ok(value) => {}
             Err(err) => {
-                println!("Error parsing json: {}", err);
-                None
+                  println!("Error parsing json: {}", err);
             }
         }
+
+        None
+        // let campaign = serde_json::from_str::<Box<Campaign>>(&json);
+        // match campaign {
+        //     Ok(campaign) => Some(campaign),
+        //     Err(err) => {
+        //         println!("Error parsing json: {}", err);
+        //         None
+        //     }
+        // }
     }
 
     fn open_file(info: CampaignInfo) -> Result<Vec<u8>, ApiError> {

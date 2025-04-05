@@ -1,0 +1,51 @@
+{
+  "caption": "Terrified Livestock",
+  "description": "The remaining cows and chickens are panicking and could hurt someone or themselves.",
+  "actions": [
+    {
+      "caption": "Calm the animals",
+      "executor": {
+        "AttributeCheck": {
+          "requirements": {
+            "str": null,
+            "agl": null,
+            "int": {
+              "success": 7,
+              "partial_success": 3
+            },
+            "sta": null,
+            "lck": null
+          },
+          "success": {
+            "label": "Your calm demeanor soothes the livestock; Farmer Elden rewards your efforts with useful supplies.",
+            "consequences": [
+              "OnePotionToAll"
+            ]
+          },
+          "partial_success": {
+            "label": "You partially calm down the animals, but a frightened cow knocks you down slightly.",
+            "consequences": [
+              "OnePotionToHero",
+              "SmallDamageToHero"
+            ]
+          },
+          "failure": {
+            "label": "Your shouting terrifies the livestock further, leading to chaos and you receiving injury from the stampede.",
+            "consequences": [
+              "MediumDamageToHero"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "caption": "Open the barn door to let them flee",
+      "executor": {
+        "Simple": {
+          "label": "Animals run away, unharmed but frightened. No rewards, but also no harm done.",
+          "consequences": []
+        }
+      }
+    }
+  ]
+}

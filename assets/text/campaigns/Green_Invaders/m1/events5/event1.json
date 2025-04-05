@@ -1,0 +1,54 @@
+{
+  "caption": "Surviving Apprentice",
+  "description": "A frightened apprentice emerges from hiding beneath some scorched metal, thanking you profusely for saving him.",
+  "actions": [
+    {
+      "caption": "Ask apprentice about secret techniques",
+      "executor": {
+        "AttributeCheck": {
+          "requirements": {
+            "str": null,
+            "agl": null,
+            "int": {
+              "success": 8,
+              "partial_success": 4
+            },
+            "sta": null,
+            "lck": null
+          },
+          "success": {
+            "label": "Apprentice shares a secret smithing technique, boosting your group's tactical knowledge.",
+            "consequences": [
+              "BonusToAllINT",
+              "LvlUpHero"
+            ]
+          },
+          "partial_success": {
+            "label": "His explanation is confused and unclear, but you still learn something useful.",
+            "consequences": [
+              "BonusToHeroINT",
+              "SmallDamageToHero"
+            ]
+          },
+          "failure": {
+            "label": "You just become more confused, wasting your time and patience.",
+            "consequences": [
+              "TraumaToHeroINT"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "caption": "Help apprentice safely leave the area",
+      "executor": {
+        "Simple": {
+          "label": "The grateful apprentice gifts you some healing potions from his hidden stash.",
+          "consequences": [
+            "CoupleOfPotionsToHero"
+          ]
+        }
+      }
+    }
+  ]
+}

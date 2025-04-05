@@ -1,0 +1,39 @@
+{
+  "missions": [
+    {
+      "id": 1,
+      "name": "Goblin Welcome",
+      "next_mission_success": 2,
+      "next_mission_failure": 3
+    },
+    {
+      "id": 2,
+      "next_mission_success": 4,
+      "next_mission_failure": 3
+    },
+    {
+      "id": 3,
+      "name": "Goblin Redemption",
+      "next_mission_success": 2,
+      "next_mission_failure": -1
+    },
+    {
+      "id": 4,
+      "name": "Dark Knights Rising",
+      "next_mission_success": 5,
+      "next_mission_failure": 6
+    },
+    {
+      "id": 5,
+      "name": "Final Green Offensive",
+      "next_mission_success": 0,
+      "next_mission_failure": -1
+    },
+    {
+      "id": 6,
+      "name": "Folly's Last Chance",
+      "next_mission_success": 5,
+      "next_mission_failure": -1
+    }
+  ]
+}

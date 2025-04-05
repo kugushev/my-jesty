@@ -1,0 +1,51 @@
+{
+  "caption": "Hidden Goblin Under Haystack",
+  "description": "You hear a faint rustle under a suspicious heap of straw in the corner of the barn.",
+  "actions": [
+    {
+      "caption": "Quickly stab the haystack",
+      "executor": {
+        "AttributeCheck": {
+          "requirements": {
+            "str": {
+              "success": 7,
+              "partial_success": 3
+            },
+            "agl": null,
+            "int": null,
+            "sta": null,
+            "lck": null
+          },
+          "success": {
+            "label": "Your quick stab defeats the hiding goblin instantly; you feel stronger from your triumph.",
+            "consequences": [
+              "BonusToHeroSTR"
+            ]
+          },
+          "partial_success": {
+            "label": "You injure the goblin but it fights back weakly, scratching your arm.",
+            "consequences": [
+              "SmallDamageToHero",
+              "OnePotionToHero"
+            ]
+          },
+          "failure": {
+            "label": "You miss terribly. The goblin jumps out and lands a critical hit on you before escaping.",
+            "consequences": [
+              "CriticalDamageToHero"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "caption": "Step away quietly",
+      "executor": {
+        "Simple": {
+          "label": "You avoid possible danger but miss a chance for extra rewards.",
+          "consequences": []
+        }
+      }
+    }
+  ]
+}

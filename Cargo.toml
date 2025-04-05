@@ -30,7 +30,7 @@ description = "Majesty-like game"
 # Assets Rules
 # doc: https://github.com/boozook/playdate/blob/main/support/build/README.md#assets
 # for assets/**/*.wav it will be foo/some.wav, if assets contains foo dir
-assets = ["assets/**/*.png", "assets/**/*.aif", "assets/**/*.wav", "assets/**/*.json"]
+assets = ["assets/**/*.png", "assets/**/*.aif", "assets/**/*.wav", "assets/**/*.json", "assets/**/*.txt"]
 
 image-path = "assets/img/launch"
 

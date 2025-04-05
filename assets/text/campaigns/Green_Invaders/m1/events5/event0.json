@@ -1,0 +1,56 @@
+{
+  "caption": "Hidden Cache",
+  "description": "Behind the forge, you spot a suspiciously loose stone hiding a cache of supplies.",
+  "actions": [
+    {
+      "caption": "Check carefully for traps",
+      "executor": {
+        "AttributeCheck": {
+          "requirements": {
+            "str": null,
+            "agl": {
+              "success": 8,
+              "partial_success": 4
+            },
+            "int": {
+              "success": 7,
+              "partial_success": 3
+            },
+            "sta": null,
+            "lck": null
+          },
+          "success": {
+            "label": "You deftly avoid a hidden blade trap. The cache is yours for the taking!",
+            "consequences": [
+              "OnePotionToAll",
+              "BonusToHeroAGL"
+            ]
+          },
+          "partial_success": {
+            "label": "You narrowly dodge the trap, picking up minor cuts but securing the hidden supplies.",
+            "consequences": [
+              "SmallDamageToHero",
+              "OnePotionToHero"
+            ]
+          },
+          "failure": {
+            "label": "You trigger the trap full-force, suffering multiple painful wounds.",
+            "consequences": [
+              "MediumDamageToHero",
+              "TraumaToHeroSTA"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "caption": "Ignore it, let’s move on",
+      "executor": {
+        "Simple": {
+          "label": "You decide it's not worth the risk, leaving potential rewards behind.",
+          "consequences": []
+        }
+      }
+    }
+  ]
+}

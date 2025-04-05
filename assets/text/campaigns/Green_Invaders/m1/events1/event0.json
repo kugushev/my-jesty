@@ -1,0 +1,54 @@
+{
+  "caption": "Hidden Tool Rack",
+  "description": "As the dust settles after combat, you notice a hidden tool rack behind the haystacks.",
+  "actions": [
+    {
+      "caption": "Inspect the rack carefully",
+      "executor": {
+        "AttributeCheck": {
+          "requirements": {
+            "str": null,
+            "agl": {
+              "success": 8,
+              "partial_success": 4
+            },
+            "int": {
+              "success": 8,
+              "partial_success": 4
+            },
+            "sta": null,
+            "lck": null
+          },
+          "success": {
+            "label": "You carefully dismantle the tool rack, uncovering healing potions safely nestled inside.",
+            "consequences": [
+              "CoupleOfPotionsToHero"
+            ]
+          },
+          "partial_success": {
+            "label": "You roughly shake the rack, causing one potion to fall into your hands. Another breaks on the ground.",
+            "consequences": [
+              "OnePotionToHero",
+              "SmallDamageToHero"
+            ]
+          },
+          "failure": {
+            "label": "You clumsily attempt to dismantle the rack, but a tool falls and hurts you badly.",
+            "consequences": [
+              "MediumDamageToHero"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "caption": "Ignore the rack, it's probably empty",
+      "executor": {
+        "Simple": {
+          "label": "You decide there's nothing worthwhile there and move forward.",
+          "consequences": []
+        }
+      }
+    }
+  ]
+}

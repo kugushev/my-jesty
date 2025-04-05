@@ -1,0 +1,58 @@
+{
+  "caption": "Gleaming Metal",
+  "description": "You notice a piece of armor heated and shaped by goblins, still glowing red-hot on an anvil.",
+  "actions": [
+    {
+      "caption": "Handle the hot metal carefully",
+      "executor": {
+        "AttributeCheck": {
+          "requirements": {
+            "str": null,
+            "agl": {
+              "success": 8,
+              "partial_success": 4
+            },
+            "int": null,
+            "sta": null,
+            "lck": {
+              "success": 7,
+              "partial_success": 3
+            }
+          },
+          "success": {
+            "label": "You skillfully handle the armor without harm, finding it to be superb craftmanship.",
+            "consequences": [
+              "BonusToHeroAGL",
+              "BonusToHeroLCK"
+            ]
+          },
+          "partial_success": {
+            "label": "You procure the metal but catch minor burns due to haste.",
+            "consequences": [
+              "SmallDamageToHero",
+              "BonusToHeroAGL"
+            ]
+          },
+          "failure": {
+            "label": "You badly burn your hands trying to grab the hot metal unwisely.",
+            "consequences": [
+              "CriticalDamageToHero",
+              "TraumaToHeroAGL"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "caption": "Let it cool naturally",
+      "executor": {
+        "Simple": {
+          "label": "Patience pays off; you pick up the armor safely, though it's now slightly warped.",
+          "consequences": [
+            "BonusToHeroSTA"
+          ]
+        }
+      }
+    }
+  ]
+}

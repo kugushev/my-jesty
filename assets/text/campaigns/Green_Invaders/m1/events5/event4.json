@@ -1,0 +1,52 @@
+{
+  "caption": "Shifty Shadows",
+  "description": "Shadows suddenly shift. A third Goblin watches with fearful eyes, seemingly wounded and hiding.",
+  "actions": [
+    {
+      "caption": "Question the goblin",
+      "executor": {
+        "AttributeCheck": {
+          "requirements": {
+            "str": null,
+            "agl": null,
+            "int": {
+              "success": 7,
+              "partial_success": 3
+            },
+            "sta": null,
+            "lck": null
+          },
+          "success": {
+            "label": "The scared Goblin spills useful information to spare his life before fleeing.",
+            "consequences": [
+              "BonusToAllLCK"
+            ]
+          },
+          "partial_success": {
+            "label": "You gather fragmented intel before the Goblin slips away swiftly and disappears.",
+            "consequences": [
+              "BonusToHeroLCK",
+              "SmallDamageToHero"
+            ]
+          },
+          "failure": {
+            "label": "The Goblin tricks you and stabs suddenly before escaping into the darkness.",
+            "consequences": [
+              "MediumDamageToHero",
+              "TraumaToHeroLCK"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "caption": "Let him flee",
+      "executor": {
+        "Simple": {
+          "label": "The Goblin scurries away without incident and quickly vanishes from sight.",
+          "consequences": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "caption": "Goblin Treasure Sack",
+  "description": "Near the slain goblins is a small bulging sack, possibly containing spoils.",
+  "actions": [
+    {
+      "caption": "Open the sack eagerly",
+      "executor": {
+        "AttributeCheck": {
+          "requirements": {
+            "str": null,
+            "agl": null,
+            "int": null,
+            "sta": null,
+            "lck": {
+              "success": 7,
+              "partial_success": 3
+            }
+          },
+          "success": {
+            "label": "Fortune smiles upon you as you discover special herbs and trinkets inside.",
+            "consequences": [
+              "BonusToHeroLCK",
+              "OnePotionToHero"
+            ]
+          },
+          "partial_success": {
+            "label": "You find some minor useful trinkets but accidentally trigger a small trap inside.",
+            "consequences": [
+              "SmallDamageToHero",
+              "OnePotionToHero"
+            ]
+          },
+          "failure": {
+            "label": "Unlucky! the sack was trapped and explodes with a small burst.",
+            "consequences": [
+              "MediumDamageToHero"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "caption": "Leave it alone",
+      "executor": {
+        "Simple": {
+          "label": "You leave the suspicious sack untouched and carry on safely.",
+          "consequences": []
+        }
+      }
+    }
+  ]
+}

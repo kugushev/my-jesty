@@ -9,6 +9,7 @@ use crate::app::event::Event;
 use crate::app::game::mission::map::zone::zone_level::ZoneLevel::*;
 use alloc::string::{String, ToString};
 use alloc::vec;
+use alloc::vec::Vec;
 use pd::fs;
 use pd::fs::{FileOptions, FileOptionsExt, Fs, Path};
 use Consequence::*;
@@ -19,9 +20,10 @@ pub fn green_invaders_old() -> Campaign {
         description: DESCRIPTION.to_string(),
         ending: ENDING.to_string(),
         missions: vec![mission1(), mission2(), mission3()],
+        events: events()
     };
-    let json = serde_json::to_string(&campaign).expect("CampaignJson serialization failed");
-    dump(json);
+    // let json = serde_json::to_string(&campaign).expect("CampaignJson serialization failed");
+    // dump(json);
 
     campaign
 }
@@ -51,118 +53,6 @@ fn dump(campaign: String) -> Result<(), fs::error::ApiError> {
 }
 
 fn mission1() -> CampaignMission {
-    let events = vec![
-        Event::new(
-            "Goblin Ambush".into(),
-            "Your scouts report goblins hiding in the trees, waiting for the perfect moment to strike.".into(),
-            vec![
-                Action::new(
-                    "Charge into the ambush!".into(),
-                    Executor::Simple {
-                        label: "Heroes take damage, but goblins are eliminated.".to_string(),
-                        consequences: vec![SmallDamageToAll]
-                    },
-                ),
-                Action::new(
-                    "Flank around and attack first.".into(),
-                    Executor::AttributeCheck(AttributeCheck::new(
-                        AttributeRequirements::ZERO
-                            .also(|s| s.agl = Some(RollRequirements::new(6, 2))),
-                        AttributeCheckResult::new(
-                            "Enemies defeated before they react.".into(),
-                            vec![LvlUpHero],
-                        ),
-                        AttributeCheckResult::new(
-                            "Some goblins escape and hit the hero".into(),
-                            vec![BonusToHeroAGL, MediumDamageToHero],
-                        ),
-                        AttributeCheckResult::new(
-                            "Goblins spot you and counterattack.".into(),
-                            vec![MediumDamageToAll],
-                        ),
-                    )),
-                ),
-                Action::new(
-                    "Send a single hero as bait.".into(),
-                    Executor::AttributeCheck(AttributeCheck::new(
-                        AttributeRequirements::ZERO
-                            .also(|s| s.lck = Some(RollRequirements::new(5, 2))),
-                        AttributeCheckResult::new(
-                            "Ambush neutralized with no harm.".into(),
-                            vec![LvlUpHero],
-                        ),
-                        AttributeCheckResult::new(
-                            "Goblins notice the trick late.".into(),
-                            vec![OnePotionToHero, SmallDamageToAll],
-                        ),
-                        AttributeCheckResult::new(
-                            "Hero caught off guard.".into(),
-                            vec![CriticalDamageToHero],
-                        ),
-                    )),
-                ),
-                Action::new(
-                    "Retreat and avoid confrontation.".into(),
-                    Executor::Simple{
-                        label: "Leave it behind. No risk, but no reward.".to_string(),
-                        consequences: vec![]
-                    },
-                ),
-            ],
-        ),
-        Event::new(
-            "Trapped Supply Wagon".into(),
-            "A supply wagon with valuable resources is stuck in a ravine.".into(),
-            vec![
-                Action::new(
-                    "Try to push the wagon free.".into(),
-                    Executor::AttributeCheck(AttributeCheck::new(
-                        AttributeRequirements::ZERO
-                            .also(|s| s.str = Some(RollRequirements::new(7, 3))),
-                        AttributeCheckResult::new(
-                            "Supplies retrieved.".into(),
-                            vec![CoupleOfPotionsToHero, LvlUpHero],
-                        ),
-                        AttributeCheckResult::new(
-                            "Some supplies lost.".into(),
-                            vec![OnePotionToHero, SmallDamageToAll],
-                        ),
-                        AttributeCheckResult::new(
-                            "The wagon breaks apart.".into(),
-                            vec![TraumaToAllSTA],
-                        ),
-                    )),
-                ),
-                Action::new(
-                    "Use magic to lift the wagon.".into(),
-                    Executor::AttributeCheck(AttributeCheck::new(
-                        AttributeRequirements::ZERO
-                            .also(|s| s.int = Some(RollRequirements::new(6, 2))),
-                        AttributeCheckResult::new(
-                            "Supplies secured effortlessly.".into(),
-                            vec![BonusToHeroINT, OnePotionToAll],
-                        ),
-                        AttributeCheckResult::new(
-                            "Magic backfires.".into(),
-                            vec![OnePotionToHero, TraumaToHeroINT],
-                        ),
-                        AttributeCheckResult::new(
-                            "Wagon collapses".into(),
-                            vec![TraumaToHeroSTA, TraumaToHeroSTA],
-                        ),
-                    )),
-                ),
-                Action::new(
-                    "Try to push the wagon free.".into(),
-                    Executor::Simple {
-                        label: "Leave it behind. No risk, but no reward.".to_string(),
-                        consequences: vec![]
-                    },
-                ),
-            ],
-        ),
-    ];
-
     CampaignMission {
         name: "First Contact".to_string(),
         briefing: BRIEFING_1.to_string(),
@@ -173,22 +63,18 @@ fn mission1() -> CampaignMission {
                 CampaignMissionZone {
                     level: Home,
                     units: 0,
-                    events: vec![],
                 },
                 CampaignMissionZone {
                     level: Level1,
                     units: 2,
-                    events: events.clone(),
                 },
                 CampaignMissionZone {
                     level: Level1,
                     units: 5,
-                    events: events.clone(),
                 },
                 CampaignMissionZone {
                     level: Level1,
                     units: 3,
-                    events,
                 },
             ],
         },
@@ -196,8 +82,6 @@ fn mission1() -> CampaignMission {
 }
 
 fn mission2() -> CampaignMission {
-    let goblin_events = vec![];
-    let orcs_events = vec![];
     CampaignMission {
         name: "Orcish Onslaught".to_string(),
         briefing: BRIEFING_2.to_string(),
@@ -208,27 +92,22 @@ fn mission2() -> CampaignMission {
                 CampaignMissionZone {
                     level: Home,
                     units: 0,
-                    events: vec![],
                 },
                 CampaignMissionZone {
                     level: Level1,
                     units: 6,
-                    events: goblin_events.clone(),
                 },
                 CampaignMissionZone {
                     level: Level2,
                     units: 4,
-                    events: orcs_events.clone(),
                 },
                 CampaignMissionZone {
                     level: Level2,
                     units: 3,
-                    events: orcs_events,
                 },
                 CampaignMissionZone {
                     level: Level1,
                     units: 5,
-                    events: goblin_events.clone(),
                 },
             ],
         },
@@ -236,10 +115,6 @@ fn mission2() -> CampaignMission {
 }
 
 fn mission3() -> CampaignMission {
-    let goblin_events = vec![];
-    let orcs_events = vec![];
-    let dk_events = vec![];
-
     CampaignMission {
         name: "The Black Blade".to_string(),
         briefing: BRIEFING_3.to_string(),
@@ -250,32 +125,26 @@ fn mission3() -> CampaignMission {
                 CampaignMissionZone {
                     level: Home,
                     units: 0,
-                    events: vec![],
                 },
                 CampaignMissionZone {
                     level: Level1,
                     units: 8,
-                    events: goblin_events.clone(),
                 },
                 CampaignMissionZone {
                     level: Level2,
                     units: 7,
-                    events: orcs_events.clone(),
                 },
                 CampaignMissionZone {
                     level: Level3,
                     units: 1,
-                    events: dk_events,
                 },
                 CampaignMissionZone {
                     level: Level2,
                     units: 6,
-                    events: orcs_events,
                 },
                 CampaignMissionZone {
                     level: Level1,
                     units: 10,
-                    events: goblin_events,
                 },
             ],
         },
@@ -301,3 +170,117 @@ const DEBRIEFING_FAILURE_2: &'static str = "Dawnkeep has fallen. The orcs have r
 const BRIEFING_3: &'static str = "The mastermind behind this invasion has revealed himself—a Dark Knight known as Lord Malgrin. He commands the remnants of the goblin and orc forces, and he has fortified his stronghold deep within the Blackstone Mountains. This is our final chance to end the invasion. You must infiltrate the stronghold, defeat Malgrin, and shatter the enemy’s leadership once and for all.";
 const DEBRIEFING_SUCCESS_3: &'static str = "Malgrin is dead, and the enemy army is in full retreat! With their leader vanquished, the invasion collapses. You have saved Eldoria and restored peace to the land. The kingdom will forever honor your name.";
 const DEBRIEFING_FAILURE_3: &'static str = "Our forces have been repelled, and Malgrin still stands. We cannot let his reign of terror continue. Regroup your army, rethink your strategy, and strike again when you are ready. The fate of Eldoria rests in your hands.";
+
+fn events() -> Vec<Event> {
+      vec![
+        // Event::new(
+        //     "Goblin Ambush".into(),
+        //     "Your scouts report goblins hiding in the trees, waiting for the perfect moment to strike.".into(),
+        //     vec![
+        //         Action::new(
+        //             "Charge into the ambush!".into(),
+        //             Executor::Simple {
+        //                 label: "Heroes take damage, but goblins are eliminated.".to_string(),
+        //                 consequences: vec![SmallDamageToAll]
+        //             },
+        //         ),
+        //         Action::new(
+        //             "Flank around and attack first.".into(),
+        //             Executor::AttributeCheck(AttributeCheck::new(
+        //                 AttributeRequirements::ZERO
+        //                     .also(|s| s.agl = Some(RollRequirements::new(6, 2))),
+        //                 AttributeCheckResult::new(
+        //                     "Enemies defeated before they react.".into(),
+        //                     vec![LvlUpHero],
+        //                 ),
+        //                 AttributeCheckResult::new(
+        //                     "Some goblins escape and hit the hero".into(),
+        //                     vec![BonusToHeroAGL, MediumDamageToHero],
+        //                 ),
+        //                 AttributeCheckResult::new(
+        //                     "Goblins spot you and counterattack.".into(),
+        //                     vec![MediumDamageToAll],
+        //                 ),
+        //             )),
+        //         ),
+        //         Action::new(
+        //             "Send a single hero as bait.".into(),
+        //             Executor::AttributeCheck(AttributeCheck::new(
+        //                 AttributeRequirements::ZERO
+        //                     .also(|s| s.lck = Some(RollRequirements::new(5, 2))),
+        //                 AttributeCheckResult::new(
+        //                     "Ambush neutralized with no harm.".into(),
+        //                     vec![LvlUpHero],
+        //                 ),
+        //                 AttributeCheckResult::new(
+        //                     "Goblins notice the trick late.".into(),
+        //                     vec![OnePotionToHero, SmallDamageToAll],
+        //                 ),
+        //                 AttributeCheckResult::new(
+        //                     "Hero caught off guard.".into(),
+        //                     vec![CriticalDamageToHero],
+        //                 ),
+        //             )),
+        //         ),
+        //         Action::new(
+        //             "Retreat and avoid confrontation.".into(),
+        //             Executor::Simple{
+        //                 label: "Leave it behind. No risk, but no reward.".to_string(),
+        //                 consequences: vec![]
+        //             },
+        //         ),
+        //     ],
+        // ),
+        // Event::new(
+        //     "Trapped Supply Wagon".into(),
+        //     "A supply wagon with valuable resources is stuck in a ravine.".into(),
+        //     vec![
+        //         Action::new(
+        //             "Try to push the wagon free.".into(),
+        //             Executor::AttributeCheck(AttributeCheck::new(
+        //                 AttributeRequirements::ZERO
+        //                     .also(|s| s.str = Some(RollRequirements::new(7, 3))),
+        //                 AttributeCheckResult::new(
+        //                     "Supplies retrieved.".into(),
+        //                     vec![CoupleOfPotionsToHero, LvlUpHero],
+        //                 ),
+        //                 AttributeCheckResult::new(
+        //                     "Some supplies lost.".into(),
+        //                     vec![OnePotionToHero, SmallDamageToAll],
+        //                 ),
+        //                 AttributeCheckResult::new(
+        //                     "The wagon breaks apart.".into(),
+        //                     vec![TraumaToAllSTA],
+        //                 ),
+        //             )),
+        //         ),
+        //         Action::new(
+        //             "Use magic to lift the wagon.".into(),
+        //             Executor::AttributeCheck(AttributeCheck::new(
+        //                 AttributeRequirements::ZERO
+        //                     .also(|s| s.int = Some(RollRequirements::new(6, 2))),
+        //                 AttributeCheckResult::new(
+        //                     "Supplies secured effortlessly.".into(),
+        //                     vec![BonusToHeroINT, OnePotionToAll],
+        //                 ),
+        //                 AttributeCheckResult::new(
+        //                     "Magic backfires.".into(),
+        //                     vec![OnePotionToHero, TraumaToHeroINT],
+        //                 ),
+        //                 AttributeCheckResult::new(
+        //                     "Wagon collapses".into(),
+        //                     vec![TraumaToHeroSTA, TraumaToHeroSTA],
+        //                 ),
+        //             )),
+        //         ),
+        //         Action::new(
+        //             "Try to push the wagon free.".into(),
+        //             Executor::Simple {
+        //                 label: "Leave it behind. No risk, but no reward.".to_string(),
+        //                 consequences: vec![]
+        //             },
+        //         ),
+        //     ],
+        // ),
+    ]
+}

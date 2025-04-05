@@ -1,3 +1,5 @@
+use alloc::borrow::ToOwned;
+use alloc::collections::BTreeMap;
 use alloc::format;
 use alloc::string::String;
 use core::fmt::Display;
@@ -21,7 +23,7 @@ impl Display for CampaignInfo {
     }
 }
 
-const ROOT: &str = "assets/json/campaigns/";
+const ROOT: &str = "assets/text/campaigns/";
 
 impl CampaignInfo {
     pub fn path(&self) -> String {

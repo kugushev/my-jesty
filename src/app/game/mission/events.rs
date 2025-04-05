@@ -80,9 +80,10 @@ impl MissionEvents {
 }
 
 fn get_random_event(mission_zone: &CampaignMissionZone, random: &mut SimpleRand) -> Option<Event> {
-    if mission_zone.events.is_empty() {
-        return None;
-    }
-
-    random.next_item(&mission_zone.events).map(|e| e.clone())
+    // if mission_zone.events.is_empty() {
+    //     return None;
+    // }
+    // 
+    // random.next_item(&mission_zone.events).map(|e| e.clone())
+    None
 }

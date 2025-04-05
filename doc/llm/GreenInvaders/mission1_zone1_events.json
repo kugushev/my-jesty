@@ -1,0 +1,230 @@
+{
+  "events": [
+    {
+      "caption": "Hidden Tool Rack",
+      "description": "As the dust settles after combat, you notice a hidden tool rack behind the haystacks.",
+      "actions": [
+        {
+          "caption": "Inspect the rack carefully",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": {
+                  "success": 8,
+                  "partial_success": 4
+                },
+                "int": {
+                  "success": 8,
+                  "partial_success": 4
+                },
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "You carefully dismantle the tool rack, uncovering healing potions safely nestled inside.",
+                "consequences": ["CoupleOfPotionsToHero"]
+              },
+              "partial_success": {
+                "label": "You roughly shake the rack, causing one potion to fall into your hands. Another breaks on the ground.",
+                "consequences": ["OnePotionToHero", "SmallDamageToHero"]
+              },
+              "failure": {
+                "label": "You clumsily attempt to dismantle the rack, but a tool falls and hurts you badly.",
+                "consequences": ["MediumDamageToHero"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Ignore the rack, it's probably empty",
+          "executor": {
+            "Simple": {
+              "label": "You decide there's nothing worthwhile there and move forward.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Hidden Goblin Under Haystack",
+      "description": "You hear a faint rustle under a suspicious heap of straw in the corner of the barn.",
+      "actions": [
+        {
+          "caption": "Quickly stab the haystack",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": {
+                  "success": 7,
+                  "partial_success": 3
+                },
+                "agl": null,
+                "int": null,
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "Your quick stab defeats the hiding goblin instantly; you feel stronger from your triumph.",
+                "consequences": ["BonusToHeroSTR"]
+              },
+              "partial_success": {
+                "label": "You injure the goblin but it fights back weakly, scratching your arm.",
+                "consequences": ["SmallDamageToHero", "OnePotionToHero"]
+              },
+              "failure": {
+                "label": "You miss terribly. The goblin jumps out and lands a critical hit on you before escaping.",
+                "consequences": ["CriticalDamageToHero"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Step away quietly",
+          "executor": {
+            "Simple": {
+              "label": "You avoid possible danger but miss a chance for extra rewards.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Terrified Livestock",
+      "description": "The remaining cows and chickens are panicking and could hurt someone or themselves.",
+      "actions": [
+        {
+          "caption": "Calm the animals",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": null,
+                "int": {
+                  "success": 7,
+                  "partial_success": 3
+                },
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "Your calm demeanor soothes the livestock; Farmer Elden rewards your efforts with useful supplies.",
+                "consequences": ["OnePotionToAll"]
+              },
+              "partial_success": {
+                "label": "You partially calm down the animals, but a frightened cow knocks you down slightly.",
+                "consequences": ["OnePotionToHero", "SmallDamageToHero"]
+              },
+              "failure": {
+                "label": "Your shouting terrifies the livestock further, leading to chaos and you receiving injury from the stampede.",
+                "consequences": ["MediumDamageToHero"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Open the barn door to let them flee",
+          "executor": {
+            "Simple": {
+              "label": "Animals run away, unharmed but frightened. No rewards, but also no harm done.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Goblin Treasure Sack",
+      "description": "Near the slain goblins is a small bulging sack, possibly containing spoils.",
+      "actions": [
+        {
+          "caption": "Open the sack eagerly",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": null,
+                "agl": null,
+                "int": null,
+                "sta": null,
+                "lck": {
+                  "success": 7,
+                  "partial_success": 3
+                }
+              },
+              "success": {
+                "label": "Fortune smiles upon you as you discover special herbs and trinkets inside.",
+                "consequences": ["BonusToHeroLCK", "OnePotionToHero"]
+              },
+              "partial_success": {
+                "label": "You find some minor useful trinkets but accidentally trigger a small trap inside.",
+                "consequences": ["SmallDamageToHero", "OnePotionToHero"]
+              },
+              "failure": {
+                "label": "Unlucky! the sack was trapped and explodes with a small burst.",
+                "consequences": ["MediumDamageToHero"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Leave it alone",
+          "executor": {
+            "Simple": {
+              "label": "You leave the suspicious sack untouched and carry on safely.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "caption": "Weak Floorboards",
+      "description": "You notice some of the floorboards are dangerously weakened after the combat.",
+      "actions": [
+        {
+          "caption": "Securely reinforce the floor",
+          "executor": {
+            "AttributeCheck": {
+              "requirements": {
+                "str": {
+                  "success": 6,
+                  "partial_success": 3
+                },
+                "agl": null,
+                "int": {
+                  "success": 6,
+                  "partial_success": 3
+                },
+                "sta": null,
+                "lck": null
+              },
+              "success": {
+                "label": "You efficiently reinforce the floor and feel satisfaction from accomplishing the task.",
+                "consequences": ["LvlUpHero"]
+              },
+              "partial_success": {
+                "label": "The reinforcement is sloppy but sufficient—though you strained yourself in the process.",
+                "consequences": ["SmallDamageToHero", "BonusToHeroSTA"]
+              },
+              "failure": {
+                "label": "Your efforts collapse the weakened beams, causing you injury.",
+                "consequences": ["MediumDamageToHero"]
+              }
+            }
+          }
+        },
+        {
+          "caption": "Carefully bypass the area",
+          "executor": {
+            "Simple": {
+              "label": "You wisely avoid possible injuries by avoiding the weakened area.",
+              "consequences": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

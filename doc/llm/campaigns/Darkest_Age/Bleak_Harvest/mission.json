@@ -1,0 +1,57 @@
+{
+  "name": "Bleak Harvest",
+  "briefing": "The baron demands more grain from starving peasants. They set their own fields on fire, preferring ashes to more taxes. The King orders you to restore order, by buttering up the baron or butchering the riots—your choice.",
+  "debriefing_success": "The peasant riot is crushed and the baron happily collects his grains. Smoke covers the fields, while the King smiles upon your loyal service.",
+  "debriefing_failure": "The peasants overpowered or outsmarted you. The baron fumes at your failure. You can rally new forces and try again when you are ready.",
+  "spec": {
+    "zones": [
+      {
+        "type": "Home",
+        "kind": "Forest",
+        "name": "Bonfire",
+        "description": "Camp of heroes. You can take a break near bonfire and relax",
+        "enemies": []
+      },
+      {
+        "type": "Enemy",
+        "kind": "Forest",
+        "name": "Dark Forest",
+        "description": "One of the biggest forest in the realm. The travellers are trying to avoid this place",
+        "enemies": [
+          {
+            "type": "Goblin",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "type": "Enemy",
+        "kind": "Dungeon",
+        "name": "The Dark Cemetery",
+        "description": "The old cemetery, use to be just a quite place but now occupied by Dark Lord, that controls villagers",
+        "enemies": [
+          {
+            "type": "DarkLord",
+            "count": 1
+          },
+          {
+            "type": "Goblin",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "type": "Enemy",
+        "kind": "Village",
+        "name": "Rebel Base",
+        "description": "The old village 'Macosia' that is used by rebels as a base. Fortified and prepared for the long siege",
+        "enemies": [
+          {
+            "type": "RebelPeasant",
+            "count": 5
+          }
+        ]
+      }
+    ]
+  }
+}
