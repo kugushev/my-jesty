@@ -1,230 +1,264 @@
-{
-  "events": [
-    {
-      "caption": "Hidden Tool Rack",
-      "description": "As the dust settles after combat, you notice a hidden tool rack behind the haystacks.",
-      "actions": [
-        {
-          "caption": "Inspect the rack carefully",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": null,
-                "agl": {
-                  "success": 8,
-                  "partial_success": 4
-                },
-                "int": {
-                  "success": 8,
-                  "partial_success": 4
-                },
-                "sta": null,
-                "lck": null
-              },
-              "success": {
-                "label": "You carefully dismantle the tool rack, uncovering healing potions safely nestled inside.",
-                "consequences": ["CoupleOfPotionsToHero"]
-              },
-              "partial_success": {
-                "label": "You roughly shake the rack, causing one potion to fall into your hands. Another breaks on the ground.",
-                "consequences": ["OnePotionToHero", "SmallDamageToHero"]
-              },
-              "failure": {
-                "label": "You clumsily attempt to dismantle the rack, but a tool falls and hurts you badly.",
-                "consequences": ["MediumDamageToHero"]
-              }
-            }
-          }
+[
+  {
+    "caption": "Terrified Livestock",
+    "description": "With the goblins defeated, some cows and chickens are still running wildly inside the barn, causing chaos amidst scattered hay bales and broken equipment.",
+    "actions": [
+      {
+        "caption": "Calm the animals gently",
+        "attribute_check": [
+          "INT",
+          "LCK"
+        ],
+        "success": {
+          "label": "Your gentle demeanor eases the terrified animals, and Farmer Elden gratefully rewards your kindness.",
+          "consequences": [
+            "OnePotionToAll",
+            "BonusToAllLCK"
+          ]
         },
-        {
-          "caption": "Ignore the rack, it's probably empty",
-          "executor": {
-            "Simple": {
-              "label": "You decide there's nothing worthwhile there and move forward.",
-              "consequences": []
-            }
-          }
-        }
-      ]
-    },
-    {
-      "caption": "Hidden Goblin Under Haystack",
-      "description": "You hear a faint rustle under a suspicious heap of straw in the corner of the barn.",
-      "actions": [
-        {
-          "caption": "Quickly stab the haystack",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": {
-                  "success": 7,
-                  "partial_success": 3
-                },
-                "agl": null,
-                "int": null,
-                "sta": null,
-                "lck": null
-              },
-              "success": {
-                "label": "Your quick stab defeats the hiding goblin instantly; you feel stronger from your triumph.",
-                "consequences": ["BonusToHeroSTR"]
-              },
-              "partial_success": {
-                "label": "You injure the goblin but it fights back weakly, scratching your arm.",
-                "consequences": ["SmallDamageToHero", "OnePotionToHero"]
-              },
-              "failure": {
-                "label": "You miss terribly. The goblin jumps out and lands a critical hit on you before escaping.",
-                "consequences": ["CriticalDamageToHero"]
-              }
-            }
-          }
+        "partial_success": {
+          "label": "You partially calm the animals, though a panicked cow accidentally bumps into you, causing minor harm.",
+          "consequences": [
+            "OnePotionToHero",
+            "SmallDamageToHero"
+          ]
         },
-        {
-          "caption": "Step away quietly",
-          "executor": {
-            "Simple": {
-              "label": "You avoid possible danger but miss a chance for extra rewards.",
-              "consequences": []
-            }
-          }
+        "failure": {
+          "label": "In your attempt to calm the livestock, you cause further panic, and a stampeding cow knocks you over painfully.",
+          "consequences": [
+            "MediumDamageToHero"
+          ]
         }
-      ]
-    },
-    {
-      "caption": "Terrified Livestock",
-      "description": "The remaining cows and chickens are panicking and could hurt someone or themselves.",
-      "actions": [
-        {
-          "caption": "Calm the animals",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": null,
-                "agl": null,
-                "int": {
-                  "success": 7,
-                  "partial_success": 3
-                },
-                "sta": null,
-                "lck": null
-              },
-              "success": {
-                "label": "Your calm demeanor soothes the livestock; Farmer Elden rewards your efforts with useful supplies.",
-                "consequences": ["OnePotionToAll"]
-              },
-              "partial_success": {
-                "label": "You partially calm down the animals, but a frightened cow knocks you down slightly.",
-                "consequences": ["OnePotionToHero", "SmallDamageToHero"]
-              },
-              "failure": {
-                "label": "Your shouting terrifies the livestock further, leading to chaos and you receiving injury from the stampede.",
-                "consequences": ["MediumDamageToHero"]
-              }
-            }
-          }
+      },
+      {
+        "caption": "Scare the animals outside aggressively",
+        "attribute_check": [
+          "STR",
+          "AGL"
+        ],
+        "success": {
+          "label": "With booming voice and swift movements, you quickly herd the livestock outside, impressing Farmer Elden with your commanding presence.",
+          "consequences": [
+            "LvlUpHero",
+            "BonusToHeroSTR"
+          ]
         },
-        {
-          "caption": "Open the barn door to let them flee",
-          "executor": {
-            "Simple": {
-              "label": "Animals run away, unharmed but frightened. No rewards, but also no harm done.",
-              "consequences": []
-            }
-          }
-        }
-      ]
-    },
-    {
-      "caption": "Goblin Treasure Sack",
-      "description": "Near the slain goblins is a small bulging sack, possibly containing spoils.",
-      "actions": [
-        {
-          "caption": "Open the sack eagerly",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": null,
-                "agl": null,
-                "int": null,
-                "sta": null,
-                "lck": {
-                  "success": 7,
-                  "partial_success": 3
-                }
-              },
-              "success": {
-                "label": "Fortune smiles upon you as you discover special herbs and trinkets inside.",
-                "consequences": ["BonusToHeroLCK", "OnePotionToHero"]
-              },
-              "partial_success": {
-                "label": "You find some minor useful trinkets but accidentally trigger a small trap inside.",
-                "consequences": ["SmallDamageToHero", "OnePotionToHero"]
-              },
-              "failure": {
-                "label": "Unlucky! the sack was trapped and explodes with a small burst.",
-                "consequences": ["MediumDamageToHero"]
-              }
-            }
-          }
+        "partial_success": {
+          "label": "Though effective at first, you slip on scattered hay, bruising yourself slightly.",
+          "consequences": [
+            "LvlUpHero",
+            "SmallDamageToHero"
+          ]
         },
-        {
-          "caption": "Leave it alone",
-          "executor": {
-            "Simple": {
-              "label": "You leave the suspicious sack untouched and carry on safely.",
-              "consequences": []
-            }
-          }
+        "failure": {
+          "label": "Your aggressive approach backfires horribly, leading animals to trample you and your team.",
+          "consequences": [
+            "MediumDamageToAll"
+          ]
         }
-      ]
-    },
-    {
-      "caption": "Weak Floorboards",
-      "description": "You notice some of the floorboards are dangerously weakened after the combat.",
-      "actions": [
-        {
-          "caption": "Securely reinforce the floor",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": {
-                  "success": 6,
-                  "partial_success": 3
-                },
-                "agl": null,
-                "int": {
-                  "success": 6,
-                  "partial_success": 3
-                },
-                "sta": null,
-                "lck": null
-              },
-              "success": {
-                "label": "You efficiently reinforce the floor and feel satisfaction from accomplishing the task.",
-                "consequences": ["LvlUpHero"]
-              },
-              "partial_success": {
-                "label": "The reinforcement is sloppy but sufficient—though you strained yourself in the process.",
-                "consequences": ["SmallDamageToHero", "BonusToHeroSTA"]
-              },
-              "failure": {
-                "label": "Your efforts collapse the weakened beams, causing you injury.",
-                "consequences": ["MediumDamageToHero"]
-              }
-            }
-          }
+      },
+      {
+        "caption": "Leave livestock as they are; they'll calm down eventually",
+        "attribute_check": [],
+        "success": {
+          "label": "You leave the animals alone, deciding they’ll quiet themselves soon enough. Nothing further happens.",
+          "consequences": []
         },
-        {
-          "caption": "Carefully bypass the area",
-          "executor": {
-            "Simple": {
-              "label": "You wisely avoid possible injuries by avoiding the weakened area.",
-              "consequences": []
-            }
-          }
+        "partial_success": null,
+        "failure": null
+      },
+      {
+        "caption": "Quickly grab eggs scattered by frightened chickens",
+        "attribute_check": [
+          "AGL"
+        ],
+        "success": {
+          "label": "You expertly gather freshly laid eggs and manage to secure a special hidden potion among them.",
+          "consequences": [
+            "CoupleOfPotionsToHero",
+            "BonusToHeroAGL"
+          ]
+        },
+        "partial_success": {
+          "label": "You grab a few eggs successfully, but accidentally crush some eggs, making a slippery mess you narrowly avoid falling into.",
+          "consequences": [
+            "OnePotionToHero",
+            "SmallDamageToHero"
+          ]
+        },
+        "failure": {
+          "label": "Your rushed movements cause you to slip comically on cracked eggs, hurting yourself embarrassingly.",
+          "consequences": [
+            "MediumDamageToHero",
+            "TraumaToHeroAGL"
+          ]
         }
-      ]
-    }
-  ]
-}
+      }
+    ]
+  },
+  {
+    "caption": "Goblin's Hidden Stash",
+    "description": "As the dust settles, a suspicious wooden floorboard partially lifted catches your attention. Perhaps the goblins were hiding something beneath.",
+    "actions": [
+      {
+        "caption": "Inspect under the floorboard carefully",
+        "attribute_check": [
+          "INT",
+          "AGL"
+        ],
+        "success": {
+          "label": "With precision and awareness, you uncover a small bounty hidden by the goblins.",
+          "consequences": [
+            "CoupleOfPotionsToHero",
+            "BonusToHeroINT"
+          ]
+        },
+        "partial_success": {
+          "label": "You hastily uncover the stash, grabbing part of it but scraping your hand in the process.",
+          "consequences": [
+            "OnePotionToHero",
+            "SmallDamageToHero"
+          ]
+        },
+        "failure": {
+          "label": "You trigger a hidden goblin trap, injuring yourself severely with sharp spikes.",
+          "consequences": [
+            "CriticalDamageToHero"
+          ]
+        }
+      },
+      {
+        "caption": "Rip open the floor with brute force",
+        "attribute_check": [
+          "STR"
+        ],
+        "success": {
+          "label": "Powerfully ripping the board open, you reveal the entire goblin stash intact. You feel innately stronger.",
+          "consequences": [
+            "DoubleBonusToHeroSTR",
+            "CoupleOfPotionsToHero"
+          ]
+        },
+        "partial_success": {
+          "label": "You tear the floor open but damage some hidden items. Splinters injure your hand slightly.",
+          "consequences": [
+            "BonusToHeroSTR",
+            "SmallDamageToHero"
+          ]
+        },
+        "failure": {
+          "label": "Your careless brute force triggers a hidden trap, severely hurting you.",
+          "consequences": [
+            "CriticalDamageToHero",
+            "TraumaToHeroSTR"
+          ]
+        }
+      },
+      {
+        "caption": "Forget the stash, it's probably nothing valuable",
+        "attribute_check": [],
+        "success": {
+          "label": "You decide against wasting time on the suspicious plank and move on.",
+          "consequences": []
+        },
+        "partial_success": null,
+        "failure": null
+      },
+      {
+        "caption": "Burn the hidden stash without checking",
+        "attribute_check": [],
+        "success": {
+          "label": "You decide it's safer to destroy anything suspicious. It's satisfying even if nothing was gained.",
+          "consequences": []
+        },
+        "partial_success": null,
+        "failure": null
+      }
+    ]
+  },
+  {
+    "caption": "Farmer Elden's Gratitude",
+    "description": "Farmer Elden emerges from hiding, deeply grateful for your bravery and aid.",
+    "actions": [
+      {
+        "caption": "Humbly accept his gratitude",
+        "attribute_check": [],
+        "success": {
+          "label": "Touched by your humility, Elden gives you healing potions as tokens of gratitude.",
+          "consequences": [
+            "OnePotionToAll"
+          ]
+        },
+        "partial_success": null,
+        "failure": null
+      },
+      {
+        "caption": "Ask Farmer Elden for stronger rewards",
+        "attribute_check": [
+          "INT",
+          "LCK"
+        ],
+        "success": {
+          "label": "Your persuasive request convinces Elden to give the party further aid.",
+          "consequences": [
+            "CoupleOfPotionsToHero",
+            "BonusToHeroLCK"
+          ]
+        },
+        "partial_success": {
+          "label": "Reluctantly, Elden allows you a single potion, but he clearly feels uneasy about your request.",
+          "consequences": [
+            "OnePotionToHero",
+            "TraumaToHeroLCK"
+          ]
+        },
+        "failure": {
+          "label": "Insulted by your greed, Elden asks you to leave his barn at once, chastising your manners.",
+          "consequences": [
+            "TraumaToAllLCK"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "caption": "Lingering Goblin",
+    "description": "Just as you believe the barn is cleared, you notice one cowardly goblin desperately hiding behind a haystack.",
+    "actions": [
+      {
+        "caption": "Quickly strike down the goblin",
+        "attribute_check": [
+          "AGL"
+        ],
+        "success": {
+          "label": "Your swift strike dispatches the last goblin effortlessly, boosting your confidence.",
+          "consequences": [
+            "LvlUpHero"
+          ]
+        },
+        "partial_success": {
+          "label": "You defeat the goblin but sustain a small scratch.",
+          "consequences": [
+            "SmallDamageToHero"
+          ]
+        },
+        "failure": {
+          "label": "You charge carelessly, allowing the goblin an opening to deliver a sudden blow.",
+          "consequences": [
+            "MediumDamageToHero"
+          ]
+        }
+      },
+      {
+        "caption": "Let the goblin flee",
+        "attribute_check": [],
+        "success": {
+          "label": "You decide the goblin isn’t worth the trouble and let him flee, ending the conflict peacefully.",
+          "consequences": []
+        },
+        "partial_success": null,
+        "failure": null
+      }
+    ]
+  }
+]

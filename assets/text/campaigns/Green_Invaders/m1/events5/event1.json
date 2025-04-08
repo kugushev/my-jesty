@@ -1,53 +1,96 @@
 {
-  "caption": "Surviving Apprentice",
-  "description": "A frightened apprentice emerges from hiding beneath some scorched metal, thanking you profusely for saving him.",
+  "caption": "Goblin Stash Discovery",
+  "description": "One goblin's sack catches your eye; stuffed hastily into a corner, something shiny gleams from within.",
   "actions": [
     {
-      "caption": "Ask apprentice about secret techniques",
-      "executor": {
-        "AttributeCheck": {
-          "requirements": {
-            "str": null,
-            "agl": null,
-            "int": {
-              "success": 8,
-              "partial_success": 4
-            },
-            "sta": null,
-            "lck": null
-          },
-          "success": {
-            "label": "Apprentice shares a secret smithing technique, boosting your group's tactical knowledge.",
-            "consequences": [
-              "BonusToAllINT",
-              "LvlUpHero"
-            ]
-          },
-          "partial_success": {
-            "label": "His explanation is confused and unclear, but you still learn something useful.",
-            "consequences": [
-              "BonusToHeroINT",
-              "SmallDamageToHero"
-            ]
-          },
-          "failure": {
-            "label": "You just become more confused, wasting your time and patience.",
-            "consequences": [
-              "TraumaToHeroINT"
-            ]
-          }
-        }
+      "caption": "Gently open and inspect the sack",
+      "attribute_check": [
+        "AGL",
+        "LCK"
+      ],
+      "success": {
+        "label": "You deftly avoid harmful spikes hidden inside, extracting potions and trinkets carefully.",
+        "consequences": [
+          "CoupleOfPotionsToHero",
+          "BonusToHeroLCK"
+        ]
+      },
+      "partial_success": {
+        "label": "You get some loot and a minor prick from hidden needles, feeling slightly weaker.",
+        "consequences": [
+          "OnePotionToHero",
+          "TraumaToHeroSTA"
+        ]
+      },
+      "failure": {
+        "label": "Traps trigger violently, seriously injuring your hand and leaving you disoriented.",
+        "consequences": [
+          "CriticalDamageToHero",
+          "TraumaToHeroAGL"
+        ]
       }
     },
     {
-      "caption": "Help apprentice safely leave the area",
-      "executor": {
-        "Simple": {
-          "label": "The grateful apprentice gifts you some healing potions from his hidden stash.",
-          "consequences": [
-            "CoupleOfPotionsToHero"
-          ]
-        }
+      "caption": "Cut the sack open quickly",
+      "attribute_check": [
+        "STR"
+      ],
+      "success": {
+        "label": "The swift cut reveals useful goods without harm.",
+        "consequences": [
+          "OnePotionToAll"
+        ]
+      },
+      "partial_success": {
+        "label": "Your hasty action spills some valuable items but leaves you minorly injured.",
+        "consequences": [
+          "OnePotionToHero",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "A hidden trap erupts sharply, dealing severe damage.",
+        "consequences": [
+          "MediumDamageToHero"
+        ]
+      }
+    },
+    {
+      "caption": "Ignore suspicious loot",
+      "attribute_check": [],
+      "success": {
+        "label": "You wisely leave the suspicious sack and avoid potential harm.",
+        "consequences": []
+      },
+      "partial_success": null,
+      "failure": null
+    },
+    {
+      "caption": "Kick the bag across the forge floor",
+      "attribute_check": [
+        "STA"
+      ],
+      "success": {
+        "label": "The sack tears and useful items scatter safely in sight.",
+        "consequences": [
+          "OnePotionToHero",
+          "BonusToHeroSTA"
+        ]
+      },
+      "partial_success": {
+        "label": "You strain your leg slightly, but manage to get something out anyway.",
+        "consequences": [
+          "OnePotionToHero",
+          "SmallDamageToHero",
+          "TraumaToHeroSTA"
+        ]
+      },
+      "failure": {
+        "label": "Your kick backfires as hidden spikes pierce your foot severely.",
+        "consequences": [
+          "CriticalDamageToHero",
+          "TraumaToHeroAGL"
+        ]
       }
     }
   ]

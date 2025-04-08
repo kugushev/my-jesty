@@ -39,23 +39,25 @@ impl Debug for Campaign {
 
 impl Campaign {
     pub fn load(info: CampaignInfo) -> Option<Box<Campaign>> {
-        let buf = Self::open_file(info);
-        let buf = match buf {
-            Ok(buf) => buf,
-            Err(err) => {
-                println!("Filesystem error{err}");
-                return None;
-            }
-        };
+        Self::test_event();
 
-        let json = String::from_utf8(buf);
-        let json = match json {
-            Ok(json) => json,
-            Err(err) => {
-                println!("Error from_utf8 {err}");
-                return None;
-            }
-        };
+        // let buf = Self::open_file(info);
+        // let buf = match buf {
+        //     Ok(buf) => buf,
+        //     Err(err) => {
+        //         println!("Filesystem error{err}");
+        //         return None;
+        //     }
+        // };
+        //
+        // let json = String::from_utf8(buf);
+        // let json = match json {
+        //     Ok(json) => json,
+        //     Err(err) => {
+        //         println!("Error from_utf8 {err}");
+        //         return None;
+        //     }
+        // };
 
         // unsafe {
         //     let mut pd_json = (*pd::sys::API).json;
@@ -92,13 +94,13 @@ impl Campaign {
         //     }
         // }
 
-        let values= serde_json::from_str::<Value>(&json);
-        match values {
-            Ok(value) => {}
-            Err(err) => {
-                  println!("Error parsing json: {}", err);
-            }
-        }
+        // let values = serde_json::from_str::<Value>(&json);
+        // match values {
+        //     Ok(value) => {}
+        //     Err(err) => {
+        //         println!("Error parsing json: {}", err);
+        //     }
+        // }
 
         None
         // let campaign = serde_json::from_str::<Box<Campaign>>(&json);
@@ -111,9 +113,35 @@ impl Campaign {
         // }
     }
 
+    fn test_event() {
+        let file = Self::open_test_file().expect("Open test file");
+        let json = String::from_utf8(file).expect("File to string");
+
+        let values = serde_json::from_str::<Value>(&json);
+        match values {
+            Ok(value) => { println!("{:?}", value) },
+            Err(err) => {
+                println!("Error parsing json: {}", err);
+            }
+        }
+        // let event = serde_json::from_str::<Event>(&json).expect("Parse event json");
+        // println!("{} \n {} \n Events: {}", event.caption, event.description, event.actions.len());
+    }
+
+    fn open_test_file() -> Result<Vec<u8>, ApiError> {
+        let fs = Fs::Cached();
+        let path = "assets/text/campaigns/Green_Invaders/m1/events1/event0.json";
+        let info = fs.metadata(&path)?;
+        let mut file = fs.open(&path, FileOptions::new().read(true).read_data(true))?;
+
+        let mut buf = vec![0_u8; info.size as usize];
+        file.read(&mut buf, info.size)?;
+        Ok(buf)
+    }
+
     fn open_file(info: CampaignInfo) -> Result<Vec<u8>, ApiError> {
         let fs = Fs::Cached();
-        let path = info.path();
+        let path = info.root();
         let info = fs.metadata(&path)?;
         let mut file = fs.open(&path, FileOptions::new().read(true).read_data(true))?;
 

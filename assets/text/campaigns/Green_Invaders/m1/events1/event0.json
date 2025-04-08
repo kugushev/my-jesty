@@ -1,53 +1,96 @@
 {
-  "caption": "Hidden Tool Rack",
-  "description": "As the dust settles after combat, you notice a hidden tool rack behind the haystacks.",
+  "caption": "Terrified Livestock",
+  "description": "With the goblins defeated, some cows and chickens are still running wildly inside the barn, causing chaos amidst scattered hay bales and broken equipment.",
   "actions": [
     {
-      "caption": "Inspect the rack carefully",
-      "executor": {
-        "AttributeCheck": {
-          "requirements": {
-            "str": null,
-            "agl": {
-              "success": 8,
-              "partial_success": 4
-            },
-            "int": {
-              "success": 8,
-              "partial_success": 4
-            },
-            "sta": null,
-            "lck": null
-          },
-          "success": {
-            "label": "You carefully dismantle the tool rack, uncovering healing potions safely nestled inside.",
-            "consequences": [
-              "CoupleOfPotionsToHero"
-            ]
-          },
-          "partial_success": {
-            "label": "You roughly shake the rack, causing one potion to fall into your hands. Another breaks on the ground.",
-            "consequences": [
-              "OnePotionToHero",
-              "SmallDamageToHero"
-            ]
-          },
-          "failure": {
-            "label": "You clumsily attempt to dismantle the rack, but a tool falls and hurts you badly.",
-            "consequences": [
-              "MediumDamageToHero"
-            ]
-          }
-        }
+      "caption": "Calm the animals gently",
+      "attribute_check": [
+        "INT",
+        "LCK"
+      ],
+      "success": {
+        "label": "Your gentle demeanor eases the terrified animals, and Farmer Elden gratefully rewards your kindness.",
+        "consequences": [
+          "OnePotionToAll",
+          "BonusToAllLCK"
+        ]
+      },
+      "partial_success": {
+        "label": "You partially calm the animals, though a panicked cow accidentally bumps into you, causing minor harm.",
+        "consequences": [
+          "OnePotionToHero",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "In your attempt to calm the livestock, you cause further panic, and a stampeding cow knocks you over painfully.",
+        "consequences": [
+          "MediumDamageToHero"
+        ]
       }
     },
     {
-      "caption": "Ignore the rack, it's probably empty",
-      "executor": {
-        "Simple": {
-          "label": "You decide there's nothing worthwhile there and move forward.",
-          "consequences": []
-        }
+      "caption": "Scare the animals outside aggressively",
+      "attribute_check": [
+        "STR",
+        "AGL"
+      ],
+      "success": {
+        "label": "With booming voice and swift movements, you quickly herd the livestock outside, impressing Farmer Elden with your commanding presence.",
+        "consequences": [
+          "LvlUpHero",
+          "BonusToHeroSTR"
+        ]
+      },
+      "partial_success": {
+        "label": "Though effective at first, you slip on scattered hay, bruising yourself slightly.",
+        "consequences": [
+          "LvlUpHero",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "Your aggressive approach backfires horribly, leading animals to trample you and your team.",
+        "consequences": [
+          "MediumDamageToAll"
+        ]
+      }
+    },
+    {
+      "caption": "Leave livestock as they are; they'll calm down eventually",
+      "attribute_check": [],
+      "success": {
+        "label": "You leave the animals alone, deciding they’ll quiet themselves soon enough. Nothing further happens.",
+        "consequences": []
+      },
+      "partial_success": null,
+      "failure": null
+    },
+    {
+      "caption": "Quickly grab eggs scattered by frightened chickens",
+      "attribute_check": [
+        "AGL"
+      ],
+      "success": {
+        "label": "You expertly gather freshly laid eggs and manage to secure a special hidden potion among them.",
+        "consequences": [
+          "CoupleOfPotionsToHero",
+          "BonusToHeroAGL"
+        ]
+      },
+      "partial_success": {
+        "label": "You grab a few eggs successfully, but accidentally crush some eggs, making a slippery mess you narrowly avoid falling into.",
+        "consequences": [
+          "OnePotionToHero",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "Your rushed movements cause you to slip comically on cracked eggs, hurting yourself embarrassingly.",
+        "consequences": [
+          "MediumDamageToHero",
+          "TraumaToHeroAGL"
+        ]
       }
     }
   ]

@@ -1,51 +1,80 @@
 {
-  "caption": "Hidden Goblin Under Haystack",
-  "description": "You hear a faint rustle under a suspicious heap of straw in the corner of the barn.",
+  "caption": "Goblin's Hidden Stash",
+  "description": "As the dust settles, a suspicious wooden floorboard partially lifted catches your attention. Perhaps the goblins were hiding something beneath.",
   "actions": [
     {
-      "caption": "Quickly stab the haystack",
-      "executor": {
-        "AttributeCheck": {
-          "requirements": {
-            "str": {
-              "success": 7,
-              "partial_success": 3
-            },
-            "agl": null,
-            "int": null,
-            "sta": null,
-            "lck": null
-          },
-          "success": {
-            "label": "Your quick stab defeats the hiding goblin instantly; you feel stronger from your triumph.",
-            "consequences": [
-              "BonusToHeroSTR"
-            ]
-          },
-          "partial_success": {
-            "label": "You injure the goblin but it fights back weakly, scratching your arm.",
-            "consequences": [
-              "SmallDamageToHero",
-              "OnePotionToHero"
-            ]
-          },
-          "failure": {
-            "label": "You miss terribly. The goblin jumps out and lands a critical hit on you before escaping.",
-            "consequences": [
-              "CriticalDamageToHero"
-            ]
-          }
-        }
+      "caption": "Inspect under the floorboard carefully",
+      "attribute_check": [
+        "INT",
+        "AGL"
+      ],
+      "success": {
+        "label": "With precision and awareness, you uncover a small bounty hidden by the goblins.",
+        "consequences": [
+          "CoupleOfPotionsToHero",
+          "BonusToHeroINT"
+        ]
+      },
+      "partial_success": {
+        "label": "You hastily uncover the stash, grabbing part of it but scraping your hand in the process.",
+        "consequences": [
+          "OnePotionToHero",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "You trigger a hidden goblin trap, injuring yourself severely with sharp spikes.",
+        "consequences": [
+          "CriticalDamageToHero"
+        ]
       }
     },
     {
-      "caption": "Step away quietly",
-      "executor": {
-        "Simple": {
-          "label": "You avoid possible danger but miss a chance for extra rewards.",
-          "consequences": []
-        }
+      "caption": "Rip open the floor with brute force",
+      "attribute_check": [
+        "STR"
+      ],
+      "success": {
+        "label": "Powerfully ripping the board open, you reveal the entire goblin stash intact. You feel innately stronger.",
+        "consequences": [
+          "DoubleBonusToHeroSTR",
+          "CoupleOfPotionsToHero"
+        ]
+      },
+      "partial_success": {
+        "label": "You tear the floor open but damage some hidden items. Splinters injure your hand slightly.",
+        "consequences": [
+          "BonusToHeroSTR",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "Your careless brute force triggers a hidden trap, severely hurting you.",
+        "consequences": [
+          "CriticalDamageToHero",
+          "TraumaToHeroSTR"
+        ]
       }
+    },
+    {
+      "caption": "Forget the stash, it's probably nothing valuable",
+      "attribute_check": [],
+      "success": {
+        "label": "You decide against wasting time on the suspicious plank and move on.",
+        "consequences": []
+      },
+      "partial_success": null,
+      "failure": null
+    },
+    {
+      "caption": "Burn the hidden stash without checking",
+      "attribute_check": [],
+      "success": {
+        "label": "You decide it's safer to destroy anything suspicious. It's satisfying even if nothing was gained.",
+        "consequences": []
+      },
+      "partial_success": null,
+      "failure": null
     }
   ]
 }

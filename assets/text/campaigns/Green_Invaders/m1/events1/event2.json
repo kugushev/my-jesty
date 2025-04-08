@@ -1,50 +1,44 @@
 {
-  "caption": "Terrified Livestock",
-  "description": "The remaining cows and chickens are panicking and could hurt someone or themselves.",
+  "caption": "Farmer Elden's Gratitude",
+  "description": "Farmer Elden emerges from hiding, deeply grateful for your bravery and aid.",
   "actions": [
     {
-      "caption": "Calm the animals",
-      "executor": {
-        "AttributeCheck": {
-          "requirements": {
-            "str": null,
-            "agl": null,
-            "int": {
-              "success": 7,
-              "partial_success": 3
-            },
-            "sta": null,
-            "lck": null
-          },
-          "success": {
-            "label": "Your calm demeanor soothes the livestock; Farmer Elden rewards your efforts with useful supplies.",
-            "consequences": [
-              "OnePotionToAll"
-            ]
-          },
-          "partial_success": {
-            "label": "You partially calm down the animals, but a frightened cow knocks you down slightly.",
-            "consequences": [
-              "OnePotionToHero",
-              "SmallDamageToHero"
-            ]
-          },
-          "failure": {
-            "label": "Your shouting terrifies the livestock further, leading to chaos and you receiving injury from the stampede.",
-            "consequences": [
-              "MediumDamageToHero"
-            ]
-          }
-        }
-      }
+      "caption": "Humbly accept his gratitude",
+      "attribute_check": [],
+      "success": {
+        "label": "Touched by your humility, Elden gives you healing potions as tokens of gratitude.",
+        "consequences": [
+          "OnePotionToAll"
+        ]
+      },
+      "partial_success": null,
+      "failure": null
     },
     {
-      "caption": "Open the barn door to let them flee",
-      "executor": {
-        "Simple": {
-          "label": "Animals run away, unharmed but frightened. No rewards, but also no harm done.",
-          "consequences": []
-        }
+      "caption": "Ask Farmer Elden for stronger rewards",
+      "attribute_check": [
+        "INT",
+        "LCK"
+      ],
+      "success": {
+        "label": "Your persuasive request convinces Elden to give the party further aid.",
+        "consequences": [
+          "CoupleOfPotionsToHero",
+          "BonusToHeroLCK"
+        ]
+      },
+      "partial_success": {
+        "label": "Reluctantly, Elden allows you a single potion, but he clearly feels uneasy about your request.",
+        "consequences": [
+          "OnePotionToHero",
+          "TraumaToHeroLCK"
+        ]
+      },
+      "failure": {
+        "label": "Insulted by your greed, Elden asks you to leave his barn at once, chastising your manners.",
+        "consequences": [
+          "TraumaToAllLCK"
+        ]
       }
     }
   ]

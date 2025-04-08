@@ -1,230 +1,197 @@
 {
+  "caption": "Aftermath in the Forge",
+  "description": "With all goblins defeated, the forge emits an eerie silence, smoke and sparks still fluttering from disturbed equipment.",
   "events": [
     {
-      "caption": "Hidden Cache",
-      "description": "Behind the forge, you spot a suspiciously loose stone hiding a cache of supplies.",
+      "caption": "Blacksmith's Hidden Cache",
+      "description": "Under scattered ashes, a hidden compartment beneath the forge's anvil catches your attention. It seems untouched by the goblin chaos.",
       "actions": [
         {
-          "caption": "Check carefully for traps",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": null,
-                "agl": {
-                  "success": 8,
-                  "partial_success": 4
-                },
-                "int": {
-                  "success": 7,
-                  "partial_success": 3
-                },
-                "sta": null,
-                "lck": null
-              },
-              "success": {
-                "label": "You deftly avoid a hidden blade trap. The cache is yours for the taking!",
-                "consequences": ["OnePotionToAll", "BonusToHeroAGL"]
-              },
-              "partial_success": {
-                "label": "You narrowly dodge the trap, picking up minor cuts but securing the hidden supplies.",
-                "consequences": ["SmallDamageToHero", "OnePotionToHero"]
-              },
-              "failure": {
-                "label": "You trigger the trap full-force, suffering multiple painful wounds.",
-                "consequences": ["MediumDamageToHero", "TraumaToHeroSTA"]
-              }
-            }
+          "caption": "Carefully investigate the compartment",
+          "attribute_check": ["INT", "AGL"],
+          "success": {
+            "label": "You skillfully open the hidden compartment without triggering any traps, revealing useful supplies.",
+            "consequences": ["CoupleOfPotionsToHero", "BonusToHeroINT"]
+          },
+          "partial_success": {
+            "label": "You manage to open the compartment but trip over loose tools, bruising yourself lightly.",
+            "consequences": ["OnePotionToHero", "SmallDamageToHero"]
+          },
+          "failure": {
+            "label": "The compartment snaps shut suddenly, catching your fingers painfully.",
+            "consequences": ["MediumDamageToHero", "TraumaToHeroAGL"]
           }
         },
         {
-          "caption": "Ignore it, let’s move on",
-          "executor": {
-            "Simple": {
-              "label": "You decide it's not worth the risk, leaving potential rewards behind.",
-              "consequences": []
-            }
+          "caption": "Smash the compartment forcefully",
+          "attribute_check": ["STR"],
+          "success": {
+            "label": "With brute force, you crush the compartment open, revealing strong weapons and potions.",
+            "consequences": ["BonusToHeroSTR", "OnePotionToAll"]
+          },
+          "partial_success": {
+            "label": "You manage to open the compartment roughly, hurting yourself in the process but salvaging some loot.",
+            "consequences": ["OnePotionToHero", "MediumDamageToHero"]
+          },
+          "failure": {
+            "label": "Your aggressive hit triggers a hidden trap, causing sharp debris to injure you severely.",
+            "consequences": ["CriticalDamageToHero", "TraumaToHeroSTR"]
+          }
+        },
+        {
+          "caption": "Ignore the compartment and search elsewhere",
+          "attribute_check": [],
+          "success": {
+            "label": "You leave the mysterious compartment untouched and look around briefly, finding nothing else useful.",
+            "consequences": []
+          },
+          "partial_success": null,
+          "failure": null
+        },
+        {
+          "caption": "Examine the forge for historical clues",
+          "attribute_check": ["INT", "LCK"],
+          "success": {
+            "label": "Your thorough inspection reveals insight and valuable notes left by the blacksmith.",
+            "consequences": ["BonusToAllINT", "LvlUpHero"]
+          },
+          "partial_success": {
+            "label": "You stumble upon old scattered notes but accidentally burn your hand slightly on hot embers.",
+            "consequences": ["BonusToHeroINT", "SmallDamageToHero"]
+          },
+          "failure": {
+            "label": "As you sift through hot ash cluelessly, you severely burn your hands.",
+            "consequences": ["MediumDamageToHero", "TraumaToHeroINT"]
           }
         }
       ]
     },
     {
-      "caption": "Surviving Apprentice",
-      "description": "A frightened apprentice emerges from hiding beneath some scorched metal, thanking you profusely for saving him.",
+      "caption": "Goblin Stash Discovery",
+      "description": "One goblin's sack catches your eye; stuffed hastily into a corner, something shiny gleams from within.",
       "actions": [
         {
-          "caption": "Ask apprentice about secret techniques",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": null,
-                "agl": null,
-                "int": {
-                  "success": 8,
-                  "partial_success": 4
-                },
-                "sta": null,
-                "lck": null
-              },
-              "success": {
-                "label": "Apprentice shares a secret smithing technique, boosting your group's tactical knowledge.",
-                "consequences": ["BonusToAllINT", "LvlUpHero"]
-              },
-              "partial_success": {
-                "label": "His explanation is confused and unclear, but you still learn something useful.",
-                "consequences": ["BonusToHeroINT", "SmallDamageToHero"]
-              },
-              "failure": {
-                "label": "You just become more confused, wasting your time and patience.",
-                "consequences": ["TraumaToHeroINT"]
-              }
-            }
+          "caption": "Gently open and inspect the sack",
+          "attribute_check": ["AGL", "LCK"],
+          "success": {
+            "label": "You deftly avoid harmful spikes hidden inside, extracting potions and trinkets carefully.",
+            "consequences": ["CoupleOfPotionsToHero", "BonusToHeroLCK"]
+          },
+          "partial_success": {
+            "label": "You get some loot and a minor prick from hidden needles, feeling slightly weaker.",
+            "consequences": ["OnePotionToHero", "TraumaToHeroSTA"]
+          },
+          "failure": {
+            "label": "Traps trigger violently, seriously injuring your hand and leaving you disoriented.",
+            "consequences": ["CriticalDamageToHero", "TraumaToHeroAGL"]
           }
         },
         {
-          "caption": "Help apprentice safely leave the area",
-          "executor": {
-            "Simple": {
-              "label": "The grateful apprentice gifts you some healing potions from his hidden stash.",
-              "consequences": ["CoupleOfPotionsToHero"]
-            }
+          "caption": "Cut the sack open quickly",
+          "attribute_check": ["STR"],
+          "success": {
+            "label": "The swift cut reveals useful goods without harm.",
+            "consequences": ["OnePotionToAll"]
+          },
+          "partial_success": {
+            "label": "Your hasty action spills some valuable items but leaves you minorly injured.",
+            "consequences": ["OnePotionToHero", "SmallDamageToHero"]
+          },
+          "failure": {
+            "label": "A hidden trap erupts sharply, dealing severe damage.",
+            "consequences": ["MediumDamageToHero"]
+          }
+        },
+        {
+          "caption": "Ignore suspicious loot",
+          "attribute_check": [],
+          "success": {
+            "label": "You wisely leave the suspicious sack and avoid potential harm.",
+            "consequences": []
+          },
+          "partial_success": null,
+          "failure": null
+        },
+        {
+          "caption": "Kick the bag across the forge floor",
+          "attribute_check": ["STA"],
+          "success": {
+            "label": "The sack tears and useful items scatter safely in sight.",
+            "consequences": ["OnePotionToHero", "BonusToHeroSTA"]
+          },
+          "partial_success": {
+            "label": "You strain your leg slightly, but manage to get something out anyway.",
+            "consequences": ["OnePotionToHero", "SmallDamageToHero", "TraumaToHeroSTA"]
+          },
+          "failure": {
+            "label": "Your kick backfires as hidden spikes pierce your foot severely.",
+            "consequences": ["CriticalDamageToHero", "TraumaToHeroAGL"]
           }
         }
       ]
     },
     {
-      "caption": "Cooling Forge",
-      "description": "The forge looks unstable due to goblin mischief, its supports buckling as sparks continue to fly dangerously.",
+      "caption": "Scared Apprentice",
+      "description": "A terrified blacksmith apprentice emerges from hiding once the goblins are vanquished.",
       "actions": [
         {
-          "caption": "Quickly stabilize the forge supports",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": {
-                  "success": 9,
-                  "partial_success": 5
-                },
-                "agl": null,
-                "int": null,
-                "sta": {
-                  "success": 8,
-                  "partial_success": 4
-                },
-                "lck": null
-              },
-              "success": {
-                "label": "With brute muscle and resilience you stabilize the forge, learning valuable strength lessons in process.",
-                "consequences": ["BonusToHeroSTR", "BonusToHeroSTA"]
-              },
-              "partial_success": {
-                "label": "You barely stabilize the structure, suffering burns and strain but averting disaster.",
-                "consequences": ["SmallDamageToAll", "BonusToHeroSTA"]
-              },
-              "failure": {
-                "label": "The forge collapses, exploding sparks cause serious harm to everyone.",
-                "consequences": ["MediumDamageToAll"]
-              }
-            }
-          }
-        },
-        {
-          "caption": "Run away immediately",
-          "executor": {
-            "Simple": {
-              "label": "You narrowly avoid injury as the forge collapses moments after departure.",
-              "consequences": []
-            }
+          "caption": "Comfort and reassure the apprentice",
+          "attribute_check": ["INT", "STA"],
+          "success": {
+            "label": "The apprentice thank you and offer precious potions and insights.",
+            "consequences": ["OnePotionToAll", "LvlUpHero"]
+          },
+          "partial_success": {
+            "label": "You calm him partially, receiving a small gift but causing unease among the team.",
+            "consequences": ["OnePotionToHero", "TraumaToAllLCK"]
+          },
+          "failure": {
+            "label": "Your awkward approach frightens him more and he drops hot embers, causing minor burns.",
+            "consequences": ["SmallDamageToAll"]
           }
         }
       ]
     },
     {
-      "caption": "Gleaming Metal",
-      "description": "You notice a piece of armor heated and shaped by goblins, still glowing red-hot on an anvil.",
+      "caption": "Lingering Sparks",
+      "description": "Neglected by goblins, the forge’s embers become unstable, threatening unpredictable sparks.",
       "actions": [
         {
-          "caption": "Handle the hot metal carefully",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": null,
-                "agl": {
-                  "success": 8,
-                  "partial_success": 4
-                },
-                "int": null,
-                "sta": null,
-                "lck": {
-                  "success": 7,
-                  "partial_success": 3
-                }
-              },
-              "success": {
-                "label": "You skillfully handle the armor without harm, finding it to be superb craftmanship.",
-                "consequences": ["BonusToHeroAGL", "BonusToHeroLCK"]
-              },
-              "partial_success": {
-                "label": "You procure the metal but catch minor burns due to haste.",
-                "consequences": ["SmallDamageToHero", "BonusToHeroAGL"]
-              },
-              "failure": {
-                "label": "You badly burn your hands trying to grab the hot metal unwisely.",
-                "consequences": ["CriticalDamageToHero", "TraumaToHeroAGL"]
-              }
-            }
-          }
-        },
-        {
-          "caption": "Let it cool naturally",
-          "executor": {
-            "Simple": {
-              "label": "Patience pays off; you pick up the armor safely, though it's now slightly warped.",
-              "consequences": ["BonusToHeroSTA"]
-            }
+          "caption": "Quickly douse the embers",
+          "attribute_check": ["AGL"],
+          "success": {
+            "label": "You adeptly extinguish the embers, clearing a potential danger.",
+            "consequences": ["BonusToHeroAGL", "HealHero"]
+          },
+          "partial_success": {
+            "label": "The embers partly burn your hand, but danger is averted.",
+            "consequences": ["TraumaToHeroAGL", "SmallDamageToHero"]
+          },
+          "failure": {
+            "label": "Sparks burst, causing immediate harm.",
+            "consequences": ["MediumDamageToAll"]
           }
         }
       ]
     },
     {
-      "caption": "Shifty Shadows",
-      "description": "Shadows suddenly shift. A third Goblin watches with fearful eyes, seemingly wounded and hiding.",
+      "caption": "Goblin Reinforcements",
+      "description": "You hear scrambling noises; more goblins approach quickly to reinforce fallen allies.",
       "actions": [
         {
-          "caption": "Question the goblin",
-          "executor": {
-            "AttributeCheck": {
-              "requirements": {
-                "str": null,
-                "agl": null,
-                "int": {
-                  "success": 7,
-                  "partial_success": 3
-                },
-                "sta": null,
-                "lck": null
-              },
-              "success": {
-                "label": "The scared Goblin spills useful information to spare his life before fleeing.",
-                "consequences": ["BonusToAllLCK"]
-              },
-              "partial_success": {
-                "label": "You gather fragmented intel before the Goblin slips away swiftly and disappears.",
-                "consequences": ["BonusToHeroLCK", "SmallDamageToHero"]
-              },
-              "failure": {
-                "label": "The Goblin tricks you and stabs suddenly before escaping into the darkness.",
-                "consequences": ["MediumDamageToHero", "TraumaToHeroLCK"]
-              }
-            }
-          }
-        },
-        {
-          "caption": "Let him flee",
-          "executor": {
-            "Simple": {
-              "label": "The Goblin scurries away without incident and quickly vanishes from sight.",
-              "consequences": []
-            }
+          "caption": "Prepare swiftly for an ambush",
+          "attribute_check": ["LCK", "AGL"],
+          "success": {
+            "label": "Your swift reaction puts you at an advantage, repelling goblins easily.",
+            "consequences": ["BonusToAllAGL", "LvlUpAll"]
+          },
+          "partial_success": {
+            "label": "Caught partially unprepared, you win the fight with minor injuries.",
+            "consequences": ["BonusToHeroAGL", "SmallDamageToAll"]
+          },
+          "failure": {
+            "label": "Surprised and unprepared, you suffer heavy casualties repelling the attack.",
+            "consequences": ["MediumDamageToAll", "TraumaToAllAGL"]
           }
         }
       ]

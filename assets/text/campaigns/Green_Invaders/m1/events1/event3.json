@@ -1,54 +1,40 @@
 {
-  "caption": "Weak Floorboards",
-  "description": "You notice some of the floorboards are dangerously weakened after the combat.",
+  "caption": "Lingering Goblin",
+  "description": "Just as you believe the barn is cleared, you notice one cowardly goblin desperately hiding behind a haystack.",
   "actions": [
     {
-      "caption": "Securely reinforce the floor",
-      "executor": {
-        "AttributeCheck": {
-          "requirements": {
-            "str": {
-              "success": 6,
-              "partial_success": 3
-            },
-            "agl": null,
-            "int": {
-              "success": 6,
-              "partial_success": 3
-            },
-            "sta": null,
-            "lck": null
-          },
-          "success": {
-            "label": "You efficiently reinforce the floor and feel satisfaction from accomplishing the task.",
-            "consequences": [
-              "LvlUpHero"
-            ]
-          },
-          "partial_success": {
-            "label": "The reinforcement is sloppy but sufficient—though you strained yourself in the process.",
-            "consequences": [
-              "SmallDamageToHero",
-              "BonusToHeroSTA"
-            ]
-          },
-          "failure": {
-            "label": "Your efforts collapse the weakened beams, causing you injury.",
-            "consequences": [
-              "MediumDamageToHero"
-            ]
-          }
-        }
+      "caption": "Quickly strike down the goblin",
+      "attribute_check": [
+        "AGL"
+      ],
+      "success": {
+        "label": "Your swift strike dispatches the last goblin effortlessly, boosting your confidence.",
+        "consequences": [
+          "LvlUpHero"
+        ]
+      },
+      "partial_success": {
+        "label": "You defeat the goblin but sustain a small scratch.",
+        "consequences": [
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "You charge carelessly, allowing the goblin an opening to deliver a sudden blow.",
+        "consequences": [
+          "MediumDamageToHero"
+        ]
       }
     },
     {
-      "caption": "Carefully bypass the area",
-      "executor": {
-        "Simple": {
-          "label": "You wisely avoid possible injuries by avoiding the weakened area.",
-          "consequences": []
-        }
-      }
+      "caption": "Let the goblin flee",
+      "attribute_check": [],
+      "success": {
+        "label": "You decide the goblin isn’t worth the trouble and let him flee, ending the conflict peacefully.",
+        "consequences": []
+      },
+      "partial_success": null,
+      "failure": null
     }
   ]
 }

@@ -23,15 +23,17 @@ impl Display for CampaignInfo {
     }
 }
 
-const ROOT: &str = "assets/text/campaigns/";
-
 impl CampaignInfo {
-    pub fn path(&self) -> String {
+    pub fn root(&self) -> String {
         match self {
-            CampaignInfo::GreenInvaders => format!("{ROOT}GreenInvaders.json"),
-            CampaignInfo::DarkestAge => format!("{ROOT}DarkestAge.json"),
-            CampaignInfo::Homecoming => format!("{ROOT}Homecoming.json"),
-            CampaignInfo::Mercenaries => format!("{ROOT}Mercenaries.json"),
+            CampaignInfo::GreenInvaders => get_root("Green_Invaders"),
+            CampaignInfo::DarkestAge => get_root("Darkest_Age"),
+            CampaignInfo::Homecoming => get_root("Homecoming"),
+            CampaignInfo::Mercenaries => get_root("Mercenaries"),
         }
     }
+}
+
+fn get_root(name: &str) -> String {
+    format!("assets/text/campaigns/{name}/")
 }

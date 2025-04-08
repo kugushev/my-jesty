@@ -1,54 +1,32 @@
 {
-  "caption": "Cooling Forge",
-  "description": "The forge looks unstable due to goblin mischief, its supports buckling as sparks continue to fly dangerously.",
+  "caption": "Scared Apprentice",
+  "description": "A terrified blacksmith apprentice emerges from hiding once the goblins are vanquished.",
   "actions": [
     {
-      "caption": "Quickly stabilize the forge supports",
-      "executor": {
-        "AttributeCheck": {
-          "requirements": {
-            "str": {
-              "success": 9,
-              "partial_success": 5
-            },
-            "agl": null,
-            "int": null,
-            "sta": {
-              "success": 8,
-              "partial_success": 4
-            },
-            "lck": null
-          },
-          "success": {
-            "label": "With brute muscle and resilience you stabilize the forge, learning valuable strength lessons in process.",
-            "consequences": [
-              "BonusToHeroSTR",
-              "BonusToHeroSTA"
-            ]
-          },
-          "partial_success": {
-            "label": "You barely stabilize the structure, suffering burns and strain but averting disaster.",
-            "consequences": [
-              "SmallDamageToAll",
-              "BonusToHeroSTA"
-            ]
-          },
-          "failure": {
-            "label": "The forge collapses, exploding sparks cause serious harm to everyone.",
-            "consequences": [
-              "MediumDamageToAll"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "caption": "Run away immediately",
-      "executor": {
-        "Simple": {
-          "label": "You narrowly avoid injury as the forge collapses moments after departure.",
-          "consequences": []
-        }
+      "caption": "Comfort and reassure the apprentice",
+      "attribute_check": [
+        "INT",
+        "STA"
+      ],
+      "success": {
+        "label": "The apprentice thank you and offer precious potions and insights.",
+        "consequences": [
+          "OnePotionToAll",
+          "LvlUpHero"
+        ]
+      },
+      "partial_success": {
+        "label": "You calm him partially, receiving a small gift but causing unease among the team.",
+        "consequences": [
+          "OnePotionToHero",
+          "TraumaToAllLCK"
+        ]
+      },
+      "failure": {
+        "label": "Your awkward approach frightens him more and he drops hot embers, causing minor burns.",
+        "consequences": [
+          "SmallDamageToAll"
+        ]
       }
     }
   ]
