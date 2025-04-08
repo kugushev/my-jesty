@@ -3,7 +3,7 @@
 Generate 5 event's that may happens on finishing clearing the level in mission.
 
 # Events
-Each event happens only once heroes kill all enemies in zone, so event may be related to loot, survivals, hidden enemies, etc.
+Each event happens only once heroes kill all enemies in location, so event may be related to loot, survivals, hidden enemies, etc.
 
 Add list of possible heroes actions. You MUST return 4 actions.
 

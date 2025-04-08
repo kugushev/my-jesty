@@ -1,10 +1,10 @@
 use crate::app::app_context::AppContext;
-use crate::app::game::common::character::character_stats::CharacterStatsEnum;
-use crate::app::game::common::character::character_stats::CharacterStatsEnum::*;
-use crate::app::game::common::character::Character;
-use crate::app::game::common::heroes_info::hero_id::HeroID;
-use crate::app::game::common::heroes_info::hero_skill::HeroSkill;
-use crate::app::game::mission::deck::Deck;
+use crate::app::game::core::character::character_stats::CharacterStatsEnum;
+use crate::app::game::core::character::character_stats::CharacterStatsEnum::*;
+use crate::app::game::core::character::Character;
+use crate::app::game::core::heroes_info::hero_id::HeroID;
+use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
+use crate::app::game::encounter::deck::Deck;
 use alloc::vec::Vec;
 use core::fmt::{Display, Formatter};
 use serde::{Deserialize, Serialize};

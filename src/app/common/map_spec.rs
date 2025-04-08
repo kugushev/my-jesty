@@ -1,6 +1,6 @@
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::{MAP_PADDING, SCREEN_HEIGHT, SCREEN_WIDTH};
-use crate::app::game::mission::map::zone::zone_id::ZoneId;
+use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::utils::SimpleRand;
 use micromath::F32Ext;
 

@@ -1,9 +1,11 @@
 use crate::app::app_context::AppContext;
 use crate::app::campaign::Campaign;
-use crate::app::game::common::heroes_info::HeroesInfo;
+use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::Game;
 use crate::app::home::Home;
 use alloc::boxed::Box;
+use alloc::rc::Rc;
+use alloc::string::String;
 use pd::sys::ffi::PDSystemEvent;
 
 pub enum AppState {
@@ -11,7 +13,6 @@ pub enum AppState {
     Game(Box<Game>),
 }
 
-#[derive(Clone)]
 pub enum AppStateIntent {
     Home,
     Game(Campaign, HeroesInfo),
@@ -28,8 +29,8 @@ impl AppState {
         Self::Home(Box::new(Home::new()))
     }
 
-    pub(super) fn game(campaign: Campaign, heroes: HeroesInfo) -> Self {
-        Self::Game(Box::new(Game::new(campaign, heroes)))
+    pub(super) fn game(campaign: Campaign, heroes: HeroesInfo) -> Result<Self, String> {
+        Ok(Self::Game(Box::new(Game::new(campaign, heroes)?)))
     }
 
     pub(super) fn update(&mut self, ctx: &mut AppContext) {

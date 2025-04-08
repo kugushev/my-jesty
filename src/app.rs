@@ -2,9 +2,9 @@ pub mod app_context;
 pub mod app_state;
 pub mod campaign;
 mod common;
+mod event;
 pub mod game;
 pub mod home;
-mod event;
 
 use crate::app::app_context::AppContext;
 use crate::app::app_state::{AppState, AppStateIntent};
@@ -47,9 +47,16 @@ impl App {
     fn change_scene(&mut self, next_scene: AppStateIntent) {
         clear_screen();
 
-        self.state = match next_scene {
-            AppStateIntent::Home => AppState::home(),
+        let state = match next_scene {
+            AppStateIntent::Home => Ok(AppState::home()),
             AppStateIntent::Game(campaign, heroes) => AppState::game(campaign, heroes),
+        };
+        match state {
+            Ok(state) => self.state = state,
+            Err(error) => {
+                // todo: show user
+                println!("Error while opening scene {}", error);
+            }
         }
     }
 

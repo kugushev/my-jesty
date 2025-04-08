@@ -1,35 +1,37 @@
 use crate::app::app_context::AppContext;
 use crate::app::campaign::Campaign;
 use crate::app::common::ui::clear_screen;
-use crate::app::game::common::heroes_info::HeroesInfo;
+use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::{GameState, GameStateIntent};
+use alloc::rc::Rc;
+use alloc::string::String;
 use pd::sys::ffi::PDSystemEvent;
 
 mod briefing;
-pub mod common;
 mod conclusion;
+pub mod core;
 mod debriefing;
 pub mod game_context;
 pub mod game_state;
 mod intro;
-pub mod mission;
+pub mod encounter;
 
 pub struct Game {
     context: GameContext,
     state: GameState,
     scene_changed: bool,
-    campaign: Campaign,
 }
 
 impl Game {
-    pub(super) fn new(campaign: Campaign, heroes: HeroesInfo) -> Self {
-        Self {
-            context: GameContext::new(campaign.clone()),
-            state: GameState::new(campaign.clone(), heroes),
+    pub(super) fn new(campaign: Campaign, heroes: HeroesInfo) -> Result<Self, String> {
+        let mut context = GameContext::new(campaign)?;
+        let state = GameState::intro(heroes, &mut context)?;
+        Ok(Self {
+            context,
+            state,
             scene_changed: false,
-            campaign,
-        }
+        })
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext) {
@@ -42,19 +44,27 @@ impl Game {
         if let Some(intent) = intent {
             self.scene_changed = true;
 
-            self.state = match intent {
-                GameStateIntent::Intro(campaign, heroes) => GameState::intro(campaign, heroes),
-                GameStateIntent::Briefing(mission, heroes) => GameState::briefing(mission, heroes),
-                GameStateIntent::Mission(mission, heroes) => {
-                    GameState::mission(mission, heroes, app_ctx)
+            let new_state = match intent {
+                GameStateIntent::Intro(heroes) => GameState::intro(heroes, &mut self.context),
+                GameStateIntent::Briefing(heroes) => GameState::briefing(heroes, &mut self.context),
+                GameStateIntent::Encounter(heroes) => {
+                    GameState::encounter(heroes, app_ctx, &mut self.context)
                 }
                 GameStateIntent::Debriefing {
                     heroes_info,
-                    mission,
                     success,
-                } => GameState::debriefing(mission, heroes_info, success),
-                GameStateIntent::Conclusion(campaign, heroes) => {
-                    GameState::conclusion(campaign, heroes)
+                } => GameState::debriefing(heroes_info, success, &mut self.context),
+                GameStateIntent::Conclusion {
+                    heroes_info,
+                    victory,
+                } => GameState::conclusion(heroes_info, victory, &mut self.context),
+            };
+
+            match new_state {
+                Ok(new_state) => self.state = new_state,
+                Err(error) => {
+                    // todo: how to show these logs to user?
+                    println!("Error while opening game scene {}", error);
                 }
             }
         }

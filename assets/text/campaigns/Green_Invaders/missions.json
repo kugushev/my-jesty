@@ -8,6 +8,7 @@
     },
     {
       "id": 2,
+      "name": "Orc Trouble",
       "next_mission_success": 4,
       "next_mission_failure": 3
     },

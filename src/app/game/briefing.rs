@@ -1,14 +1,14 @@
 use crate::app::app_context::AppContext;
-use crate::app::campaign::{Campaign, CampaignMission};
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::game::common::heroes_info::HeroesInfo;
+use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::GameStateIntent;
 use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::rc::Rc;
+use alloc::string::{String, ToString};
 use core::cell::{Ref, RefCell};
 use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
@@ -18,7 +18,7 @@ use pd::graphics::{
 
 pub struct Briefing {
     tb_description: Rc<RefCell<TextBox>>,
-    mission: Rc<CampaignMission>,
+    mission_name: Rc<String>,
     heroes: Rc<HeroesInfo>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
 }
@@ -29,19 +29,18 @@ const BRIEFING_TAB_WIDTH: i32 =
     SCREEN_WIDTH_I32 - UI_MARGIN_X * 2 - HEROES_TAB_WIDTH - TAB_PADDING_X;
 
 impl Briefing {
-    pub(super) fn new(next_mission: CampaignMission, heroes: HeroesInfo) -> Self {
+    pub(super) fn new(heroes: HeroesInfo, game_ctx: &mut GameContext) -> Result<Self, String> {
         let background = Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaper")
             .expect("papyrusPaper");
 
-        Self {
-            tb_description: Rc::new(RefCell::new(TextBox::new(
-                BRIEFING_TAB_WIDTH,
-                &next_mission.briefing,
-            ))),
-            mission: Rc::new(next_mission),
+        let mission = game_ctx.missions_tracker().current();
+        let briefing = mission.load_briefing()?;
+        Ok(Self {
+            tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, &briefing))),
+            mission_name: Rc::new(mission.name().to_string()),
             heroes: Rc::new(heroes),
             background: Rc::new(background),
-        }
+        })
     }
 
     pub(crate) fn update(&self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
@@ -49,40 +48,27 @@ impl Briefing {
 
         self.tb_description.borrow_mut().update(app_ctx);
 
-        let next_mission = Rc::clone(&self.mission);
+        let name = Rc::clone(&self.mission_name);
         let td_description = Rc::clone(&self.tb_description);
         let heroes = Rc::clone(&self.heroes);
         let background = Rc::clone(&self.background);
         app_ctx.gfx().defer(move |gfx| {
-            draw_ui(
-                next_mission,
-                heroes,
-                td_description.borrow(),
-                background,
-                gfx,
-            )
-            .fine()
+            draw_ui(name, heroes, td_description.borrow(), background, gfx).fine()
         })
     }
 
     fn handle_input(&self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         let buttons = app_ctx.buttons_tracker();
         if buttons.a().pressed_this_frame() {
-            game_ctx.open_game_scene(GameStateIntent::Mission(
-                CampaignMission::clone(&self.mission),
-                HeroesInfo::clone(&self.heroes),
-            ))
+            game_ctx.open_game_scene(GameStateIntent::Encounter(HeroesInfo::clone(&self.heroes)))
         } else if buttons.b().pressed_this_frame() {
-            game_ctx.open_game_scene(GameStateIntent::Intro(
-                Campaign::clone(&game_ctx.campaign()),
-                HeroesInfo::clone(&self.heroes),
-            ));
+            game_ctx.open_game_scene(GameStateIntent::Intro(HeroesInfo::clone(&self.heroes)));
         }
     }
 }
 
 fn draw_ui(
-    next_mission: Rc<CampaignMission>,
+    name: Rc<String>,
     heroes: Rc<HeroesInfo>,
     tb_description: Ref<TextBox>,
     background: Rc<Bitmap<Cache>>,
@@ -103,7 +89,7 @@ fn draw_ui(
     );
 
     gfx.draw_text("BRIEFING", UI_MARGIN_X, caption_y)?;
-    gfx.draw_text(&next_mission.name, UI_MARGIN_X, name_y)?;
+    gfx.draw_text(name.as_ref(), UI_MARGIN_X, name_y)?;
 
     let heroes_x = UI_MARGIN_X + BRIEFING_TAB_WIDTH + TAB_PADDING_X;
     heroes.draw_ui(gfx, heroes_x, caption_y)?;

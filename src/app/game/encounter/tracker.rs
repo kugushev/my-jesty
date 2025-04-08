@@ -1,0 +1,36 @@
+use crate::app::game::game_context::GameContext;
+use crate::app::game::game_state::GameStateIntent;
+use crate::app::game::encounter::enemies::Enemies;
+use crate::app::game::encounter::heroes::Heroes;
+
+#[derive(Default)]
+pub(super) struct Tracker {}
+
+impl Tracker {
+    pub(crate) fn update(
+        &mut self,
+        heroes: &Heroes,
+        enemies: &Enemies,
+        game_ctx: &mut GameContext,
+    ) {
+        let mut all_heroes_are_dead = true;
+        for hero in heroes.heroes() {
+            all_heroes_are_dead &= hero.character().state().is_dead();
+        }
+        if all_heroes_are_dead {
+            game_ctx.open_game_scene(GameStateIntent::Debriefing {
+                heroes_info: heroes.into(),
+                success: false,
+            });
+            return;
+        }
+
+        if enemies.enemies().count() == 0 {
+            game_ctx.open_game_scene(GameStateIntent::Debriefing {
+                heroes_info: heroes.into(),
+                success: true,
+            });
+            return;
+        }
+    }
+}

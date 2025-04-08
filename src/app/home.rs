@@ -1,9 +1,10 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
+use crate::app::campaign::adventure::Adventure;
 use crate::app::campaign::Campaign;
 use crate::app::common::ui::buttons_list::ButtonsList;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::game::common::heroes_info::HeroesInfo;
+use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
 use alloc::string::{String, ToString};
@@ -24,10 +25,7 @@ impl Home {
             .expect("Missing home.png");
 
         let buttons_list = {
-            let buttons = Campaign::all_campaigns()
-                .iter()
-                .map(|c| c.to_string())
-                .collect();
+            let buttons = Adventure::all().iter().map(|c| c.to_string()).collect();
             let button_width = 200;
             let padding = 10;
             let start_x = SCREEN_WIDTH_I32 - button_width - padding;
@@ -43,13 +41,13 @@ impl Home {
     pub(super) fn update(&mut self, app_ctx: &mut AppContext) {
         let selected = self.buttons_list.borrow_mut().update(app_ctx);
         if let Some(selected) = selected {
-            let selected = Campaign::all_campaigns()[selected];
-            if let Some(loaded) = Campaign::load(selected) {
-                let heroes = HeroesInfo::generate(app_ctx.random());
-                app_ctx.open_scene(AppStateIntent::Game(*loaded, heroes));
-            }
-            else {
-                println!("Failed to load campaign!");
+            let selected = Adventure::all()[selected];
+            match Campaign::load(selected) {
+                Ok(campaign) => {
+                    let heroes = HeroesInfo::generate(app_ctx.random());
+                    app_ctx.open_scene(AppStateIntent::Game(campaign, heroes));
+                }
+                Err(error) => println!("Failed to load campaign! {error}"),
             }
         }
 

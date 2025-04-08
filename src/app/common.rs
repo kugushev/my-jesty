@@ -6,6 +6,7 @@ pub mod v_screen;
 pub mod v_sprite;
 pub mod math_ex;
 pub mod ui;
+pub mod io;
 
 use core::ffi::c_float;
 use micromath::F32Ext;
