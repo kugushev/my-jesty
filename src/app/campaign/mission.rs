@@ -1,9 +1,14 @@
 use crate::app::campaign::adventure::Adventure;
 use crate::app::campaign::locations::Locations;
 use crate::app::common::io::open_text_file;
+use crate::app::event::Event;
+use crate::app::game::encounter::map::zone::zone_id::ZoneId;
+use crate::app::game::encounter::map::zone::Zone;
+use crate::utils::SimpleRand;
 use alloc::string::String;
 use alloc::vec::Vec;
 use alloc::{format, vec};
+use pd::fs::Fs;
 use serde::Deserialize;
 
 pub struct Mission {
@@ -95,5 +100,40 @@ impl Mission {
 
     pub fn load_locations(&self) -> Option<Locations> {
         Locations::load(&self.root)
+    }
+
+    pub fn has_events(&self, zone_id: ZoneId) -> bool {
+        let folder_path = self.get_events_folder(zone_id);
+        let fs = Fs::Cached();
+        let mut events_count = 0;
+        let read_dir_result = fs.read_dir(folder_path, |_| events_count += 1, true);
+        if read_dir_result.is_err() {
+            println!("Folder events not found for zone {:?}", zone_id);
+        }
+        events_count > 0
+    }
+
+    pub fn get_random_event(&self, zone_id: ZoneId, random: &mut SimpleRand) -> Option<Event> {
+        let folder_path = self.get_events_folder(zone_id);
+        let fs = Fs::Cached();
+        let mut events_paths = vec![];
+        let read_dir_result = fs.read_dir(folder_path, |path| events_paths.push(path), true);
+        if read_dir_result.is_err() {
+            println!("Folder events not found for zone {:?}", zone_id);
+            return None;
+        }
+
+        let event_path = random.next_item(&events_paths);
+        match event_path {
+            None => {
+                println!("No events found for zone {:?}", zone_id);
+                None
+            }
+            Some(path) => Event::load(path),
+        }
+    }
+
+    fn get_events_folder(&self, zone_id: ZoneId) -> String {
+        format!("{}events{}", self.root, zone_id.location_idx())
     }
 }

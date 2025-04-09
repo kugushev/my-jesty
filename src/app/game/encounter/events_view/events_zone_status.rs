@@ -1,4 +1,4 @@
-use crate::app::game::encounter::events::events_icon::EventIcon;
+use crate::app::game::encounter::events_view::events_icon::EventIcon;
 
 pub enum EventsZoneStatus {
     Hidden,

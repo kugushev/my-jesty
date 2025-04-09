@@ -1,30 +1,101 @@
-pub mod attribute_check;
+mod action_result;
 pub mod attribute_check_result;
-pub mod attribute_requirements;
 pub mod consequence;
-pub mod executor;
-pub mod roll;
 
-use crate::app::event::action::executor::Executor;
-use alloc::string::String;
+use crate::app::game::core::character::character_attribute::CharacterAttribute;
+use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
+use crate::utils::SimpleRand;
+use action_result::ActionResult;
+use alloc::format;
+use alloc::string::{String, ToString};
+use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct Action {
     caption: String,
-    executor: Executor,
+    attribute_check: Vec<CharacterAttribute>,
+    success: ActionResult,
+    partial_success: Option<ActionResult>,
+    failure: Option<ActionResult>,
 }
 
 impl Action {
-    pub fn new(caption: String, executor: Executor) -> Self {
-        Self { caption, executor }
+    pub fn caption(&self) -> String {
+        if self.attribute_check.is_empty() {
+            return self.caption.to_string();
+        }
+
+        let check = Self::attribute_check_to_string(&self.attribute_check[..]);
+        format!("{}. {}", self.caption, check)
     }
 
-    pub fn caption(&self) -> &str {
-        &self.caption
+    fn attribute_check_to_string(attribute_check: &[CharacterAttribute]) -> String {
+        let checks = attribute_check.iter().fold(String::new(), |mut acc, next| {
+            acc.push_str(&next.to_string());
+            acc.push_str(" ");
+            acc
+        });
+
+        format!("Check {}", checks)
     }
 
-    pub fn executor(&self) -> &Executor {
-        &self.executor
+    pub fn attribute_check(&self) -> &[CharacterAttribute] {
+        self.attribute_check.as_slice()
+    }
+    pub fn success(&self) -> &ActionResult {
+        &self.success
+    }
+    pub fn partial_success(&self) -> Option<&ActionResult> {
+        self.partial_success.as_ref()
+    }
+
+    pub fn failure(&self) -> Option<&ActionResult> {
+        self.failure.as_ref()
+    }
+    pub fn execute(
+        &self,
+        character: CharacterStatsSnapshot,
+        rand: &mut SimpleRand,
+    ) -> &ActionResult {
+        if self.attribute_check.is_empty() {
+            return &self.success;
+        }
+
+        // success check
+        let mut result = 0;
+        for attribute in self.attribute_check.iter() {
+            let rolls = attribute.get_value(character);
+            for _ in 0..rolls {
+                let roll = rand.next_range(0, 2);
+                println!("Roll {}: {}", attribute, roll);
+                result += roll;
+            }
+        }
+
+        let expected_success_rolls = character.level;
+        if result >= expected_success_rolls {
+            println!("Executed Success: {} >= {}", result, expected_success_rolls);
+            return &self.success;
+        }
+
+        // partial success check
+        if let Some(partial_success) = &self.partial_success {
+            let partial_success_roll = rand.next_range(0, 2);
+            if partial_success_roll == 1 {
+                println!("Executed Partial Success");
+                return partial_success;
+            }
+        }
+
+        // failure
+        if let Some(failure) = &self.failure {
+            println!("Executed Failure");
+            return failure;
+        }
+
+        // 0_o
+        println!("Executed Success, but it shouldn't happened");
+        &self.success
     }
 }

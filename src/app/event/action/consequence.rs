@@ -1,6 +1,6 @@
 use crate::app::app_context::AppContext;
-use crate::app::game::core::character::character_stats::CharacterStatsEnum;
-use crate::app::game::core::character::character_stats::CharacterStatsEnum::*;
+use crate::app::game::core::character::character_attribute::CharacterAttribute;
+use crate::app::game::core::character::character_attribute::CharacterAttribute::*;
 use crate::app::game::core::character::Character;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
@@ -202,7 +202,7 @@ impl Display for Consequence {
     }
 }
 
-fn apply_to_attribute(character: &mut Character, attribute: CharacterStatsEnum, value: i32) {
+fn apply_to_attribute(character: &mut Character, attribute: CharacterAttribute, value: i32) {
     let stats_ref = character.stats();
     let mut stats = stats_ref.borrow_mut();
     stats.change_attribute(attribute, value);

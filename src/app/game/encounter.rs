@@ -3,7 +3,7 @@ mod cursor;
 pub mod deck;
 pub mod encounter_context;
 mod enemies;
-pub mod events;
+pub mod events_view;
 mod foliages;
 mod heroes;
 mod main_menu;
@@ -21,7 +21,7 @@ use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
-use crate::app::game::encounter::events::MissionEvents;
+use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::MainMenu;
 use crate::app::game::encounter::map::Map;
@@ -41,7 +41,7 @@ pub struct Encounter {
     main_menu: MainMenu,
     deck: Deck,
     tracker: Tracker,
-    events: MissionEvents,
+    events: EventsView,
 }
 
 impl Encounter {
@@ -59,7 +59,7 @@ impl Encounter {
         let map = Map::new(&context, map_spec, app_ctx);
         let player_squad = Heroes::new(heroes_info, &map, app_ctx);
         let enemies = Enemies::new(&map, app_ctx, &context);
-        let events = MissionEvents::new(&map, app_ctx.random());
+        let events = EventsView::new(&map, current_mission);
         Self {
             context,
             player_cursor: PlayerCursor::new(map_spec),

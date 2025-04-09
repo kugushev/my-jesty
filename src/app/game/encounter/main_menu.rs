@@ -14,7 +14,7 @@ use crate::app::game::encounter::main_menu::hero_info_menu::HeroInfoMenu;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use alloc::boxed::Box;
-use crate::app::game::encounter::events::MissionEvents;
+use crate::app::game::encounter::events_view::EventsView;
 
 pub(super) enum MainMenu {
     None,
@@ -43,7 +43,7 @@ impl MainMenu {
         &mut self,
         player_squad: &mut Heroes,
         deck: &mut Deck,
-        events: &mut MissionEvents,
+        events: &mut EventsView,
         mission_ctx: &mut EncounterContext,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,

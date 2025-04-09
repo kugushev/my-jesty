@@ -8,13 +8,13 @@ use crate::app::app_context::AppContext;
 use crate::app::common::ui::{UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::event::Event;
-use crate::app::game::game_context::GameContext;
 use crate::app::game::encounter::deck::Deck;
-use crate::app::game::encounter::events::MissionEvents;
+use crate::app::game::encounter::encounter_context::EncounterContext;
+use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_state::EventMenuState;
 use crate::app::game::encounter::map::zone::Zone;
-use crate::app::game::encounter::encounter_context::EncounterContext;
+use crate::app::game::game_context::GameContext;
 use alloc::rc::Rc;
 use core::cell::RefCell;
 use pd::graphics::bitmap::Bitmap;
@@ -28,8 +28,7 @@ pub(super) struct EventMenu {
     state: Rc<RefCell<EventMenuState>>,
 }
 
-const EVENT_MENU_DESCRIPTION_HEIGHT: i32 =
-    SCREEN_HEIGHT_I32 - UI_MARGIN_Y * 2 - UI_LINE_HEIGHT * 5;
+const EVENT_MENU_DESCRIPTION_HEIGHT: i32 = SCREEN_HEIGHT_I32 - UI_MARGIN_Y * 2 - UI_LINE_HEIGHT * 5;
 const EVENT_MENU_WIDTH: i32 = SCREEN_WIDTH_I32 - UI_MARGIN_X * 2;
 
 impl EventMenu {
@@ -38,7 +37,7 @@ impl EventMenu {
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal1")
                 .expect("papyrusPaper");
 
-        let state = EventMenuState::new(&event);
+        let state = EventMenuState::select_action(&event);
 
         Self {
             event: Rc::new(event),
@@ -52,7 +51,7 @@ impl EventMenu {
         &mut self,
         player_squad: &mut Heroes,
         deck: &mut Deck,
-        events: &mut MissionEvents,
+        events: &mut EventsView,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
         mission_ctx: &mut EncounterContext,
@@ -61,6 +60,7 @@ impl EventMenu {
             // update
             let mut state = self.state.borrow_mut();
             let next_state = state.update(
+                &self.event,
                 player_squad,
                 deck,
                 events,

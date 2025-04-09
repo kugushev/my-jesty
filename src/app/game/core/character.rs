@@ -18,7 +18,7 @@ pub mod character_aggregator;
 mod character_animations;
 pub mod character_animations_registry;
 mod character_animator;
-mod character_attributes;
+pub mod character_attribute;
 pub mod character_class;
 pub mod character_state;
 pub mod character_stats;

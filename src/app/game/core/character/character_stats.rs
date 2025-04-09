@@ -1,9 +1,9 @@
 use crate::app::game::core::attack::attack_kind::AttackKind;
 use crate::app::game::core::attack::damage::Damage;
+use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_class::CharacterClass;
 use crate::utils::SimpleRand;
-use core::fmt::{Display, Formatter};
-use serde::{Deserialize, Serialize};
+use core::fmt::Display;
 use CharacterClass::*;
 
 pub struct CharacterStats {
@@ -14,27 +14,6 @@ pub struct CharacterStats {
     int: i32,
     sta: i32,
     lck: i32,
-}
-
-#[derive(Copy, Clone, Debug, Serialize, Deserialize)]
-pub enum CharacterStatsEnum {
-    STR,
-    AGL,
-    INT,
-    STA,
-    LCK,
-}
-
-impl Display for CharacterStatsEnum {
-    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
-        match self {
-            CharacterStatsEnum::STR => write!(f, "STR"),
-            CharacterStatsEnum::AGL => write!(f, "AGL"),
-            CharacterStatsEnum::INT => write!(f, "INT"),
-            CharacterStatsEnum::STA => write!(f, "STA"),
-            CharacterStatsEnum::LCK => write!(f, "LCK"),
-        }
-    }
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -186,13 +165,13 @@ impl CharacterStats {
         self.level = level;
     }
 
-    pub fn change_attribute(&mut self, attribute: CharacterStatsEnum, value: i32) {
+    pub fn change_attribute(&mut self, attribute: CharacterAttribute, value: i32) {
         match attribute {
-            CharacterStatsEnum::STR => self.str += value,
-            CharacterStatsEnum::AGL => self.agl += value,
-            CharacterStatsEnum::INT => self.int += value,
-            CharacterStatsEnum::STA => self.sta += value,
-            CharacterStatsEnum::LCK => self.lck += value,
+            CharacterAttribute::STR => self.str += value,
+            CharacterAttribute::AGL => self.agl += value,
+            CharacterAttribute::INT => self.int += value,
+            CharacterAttribute::STA => self.sta += value,
+            CharacterAttribute::LCK => self.lck += value,
         }
     }
 

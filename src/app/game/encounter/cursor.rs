@@ -2,17 +2,18 @@ use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use crate::app::event::Event;
 use crate::app::game::core::attack::attacker::Attackable;
 use crate::app::game::core::character::character_aggregator::CharacterAggregator;
-use crate::app::game::game_context::GameContext;
 use crate::app::game::encounter::constants::UI_FOOTER_HEIGHT;
+use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
-use crate::app::game::encounter::events::MissionEvents;
+use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::map::Map;
-use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::player::Player;
+use crate::app::game::game_context::GameContext;
 use micromath::vector::Vector;
 use pd::graphics::color::Color;
 
@@ -47,17 +48,17 @@ impl PlayerCursor {
         heroes: &Heroes,
         enemies: &Enemies,
         map: &mut Map,
-        mission_ctx: &mut EncounterContext,
-        events: &mut MissionEvents,
+        enc_ctx: &mut EncounterContext,
+        events: &mut EventsView,
         app_ctx: &mut AppContext,
-        _game_ctx: &mut GameContext,
+        game_ctx: &mut GameContext,
     ) {
         self.handle_arrows_input(app_ctx);
         self.clip();
         self.update_position(v_screen);
         self.draw(app_ctx);
 
-        self.handle_a(heroes, enemies, mission_ctx, events, app_ctx);
+        self.handle_a(heroes, enemies, enc_ctx, events, app_ctx, game_ctx);
         self.handle_b(player, map, app_ctx);
     }
 
@@ -82,14 +83,21 @@ impl PlayerCursor {
         heroes: &Heroes,
         enemies: &Enemies,
         mission_ctx: &mut EncounterContext,
-        events: &mut MissionEvents,
+        events: &mut EventsView,
         app_ctx: &mut AppContext,
+        game_ctx: &mut GameContext,
     ) {
         if app_ctx.buttons_tracker().a().pressed_this_frame() {
-            for (position, zone, event) in events.visible_events() {
+            for (position, zone) in events.visible_events() {
                 if self.hit_test(position) {
-                    mission_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
-                    return;
+                    let event = game_ctx
+                        .missions_tracker()
+                        .current()
+                        .get_random_event(zone.id(), app_ctx.random());
+                    if let Some(event) = event {
+                        mission_ctx.open_menu(MainMenuIntent::Event(event, zone));
+                        return;
+                    }
                 }
             }
 
