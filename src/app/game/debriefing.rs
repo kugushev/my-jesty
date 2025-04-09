@@ -32,28 +32,25 @@ const BRIEFING_TAB_WIDTH: i32 =
     SCREEN_WIDTH_I32 - UI_MARGIN_X * 2 - HEROES_TAB_WIDTH - TAB_PADDING_X;
 
 impl Debriefing {
-    pub(super) fn new(
-        heroes: HeroesInfo,
-        success: bool,
-        game_ctx: &mut GameContext,
-    ) -> Result<Self, String> {
+    pub(super) fn new(heroes: HeroesInfo, success: bool, game_ctx: &mut GameContext) -> Self {
         let background = Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaper")
             .expect("papyrusPaper");
 
         let finished_mission = game_ctx.missions_tracker().current();
         let description = if success {
-            &finished_mission.load_debriefing_success()?
+            finished_mission.load_debriefing_success()
         } else {
-            &finished_mission.load_debriefing_failure()?
+            finished_mission.load_debriefing_failure()
         };
+        let description = description.unwrap_or("<error>".to_string());
 
-        Ok(Self {
+        Self {
             success,
-            tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, description))),
+            tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, &description))),
             name: Rc::new(finished_mission.name().to_string()),
             heroes: Rc::new(heroes),
             background: Rc::new(background),
-        })
+        }
     }
 
     pub(super) fn update(&self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {

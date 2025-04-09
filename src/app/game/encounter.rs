@@ -13,6 +13,7 @@ mod player;
 mod tracker;
 
 use crate::app::app_context::AppContext;
+use crate::app::campaign::locations::Locations;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::heroes_info::HeroesInfo;
@@ -27,7 +28,6 @@ use crate::app::game::encounter::map::Map;
 use crate::app::game::encounter::player::Player;
 use crate::app::game::encounter::tracker::Tracker;
 use crate::app::game::game_context::GameContext;
-use alloc::string::String;
 use pd::system::prelude::{SystemEvent, SystemEventExt};
 
 pub struct Encounter {
@@ -49,16 +49,18 @@ impl Encounter {
         heroes_info: &HeroesInfo,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
-    ) -> Result<Self, String> {
+    ) -> Self {
         let current_mission = game_ctx.missions_tracker().current();
-        let locations = current_mission.load_locations()?;
+        let locations = current_mission
+            .load_locations()
+            .unwrap_or(Locations::empty());
         let context = EncounterContext::new(locations);
         let map_spec = MapSpec::new(context.locations().len() as i32);
-        let map = Map::new(&context, map_spec, app_ctx)?;
+        let map = Map::new(&context, map_spec, app_ctx);
         let player_squad = Heroes::new(heroes_info, &map, app_ctx);
         let enemies = Enemies::new(&map, app_ctx, &context);
         let events = MissionEvents::new(&map, app_ctx.random());
-        Ok(Self {
+        Self {
             context,
             player_cursor: PlayerCursor::new(map_spec),
             v_screen: VScreen::new(map_spec),
@@ -70,7 +72,7 @@ impl Encounter {
             deck: Deck::default(),
             tracker: Tracker::default(),
             events,
-        })
+        }
     }
 
     pub(super) fn on_event(

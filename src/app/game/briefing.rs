@@ -29,18 +29,18 @@ const BRIEFING_TAB_WIDTH: i32 =
     SCREEN_WIDTH_I32 - UI_MARGIN_X * 2 - HEROES_TAB_WIDTH - TAB_PADDING_X;
 
 impl Briefing {
-    pub(super) fn new(heroes: HeroesInfo, game_ctx: &mut GameContext) -> Result<Self, String> {
+    pub(super) fn new(heroes: HeroesInfo, game_ctx: &mut GameContext) -> Self {
         let background = Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaper")
             .expect("papyrusPaper");
 
         let mission = game_ctx.missions_tracker().current();
-        let briefing = mission.load_briefing()?;
-        Ok(Self {
+        let briefing = mission.load_briefing().unwrap_or("<error>".to_string());
+        Self {
             tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, &briefing))),
             mission_name: Rc::new(mission.name().to_string()),
             heroes: Rc::new(heroes),
             background: Rc::new(background),
-        })
+        }
     }
 
     pub(crate) fn update(&self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {

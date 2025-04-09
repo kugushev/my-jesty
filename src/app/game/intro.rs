@@ -1,7 +1,6 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
 use crate::app::campaign::adventure::Adventure;
-use crate::app::campaign::Campaign;
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
@@ -12,7 +11,6 @@ use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::format;
 use alloc::rc::Rc;
-use alloc::string::String;
 use core::cell::{Ref, RefCell};
 use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
@@ -29,21 +27,21 @@ pub struct Intro {
 const MARGIN_X: i32 = UI_MARGIN_X + 40;
 
 impl Intro {
-    pub(super) fn new(heroes_info: HeroesInfo, game_ctx: &mut GameContext) -> Result<Self, String> {
+    pub(super) fn new(heroes_info: HeroesInfo, game_ctx: &mut GameContext) -> Self {
         let background =
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusScrollCrop")
                 .expect("papyrusScrollCrop");
 
-        let intro = game_ctx.campaign().load_intro()?;
+        let intro = game_ctx.campaign().load_intro().unwrap_or("<error>".into());
 
-        Ok(Self {
+        Self {
             tb_description: Rc::new(RefCell::new(TextBox::new(
                 SCREEN_WIDTH_I32 - MARGIN_X * 2,
                 &intro,
             ))),
             background: Rc::new(background),
             heroes_info,
-        })
+        }
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {

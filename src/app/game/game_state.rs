@@ -1,15 +1,12 @@
 use crate::app::app_context::AppContext;
-use crate::app::campaign::mission::Mission;
-use crate::app::campaign::Campaign;
 use crate::app::game::briefing::Briefing;
 use crate::app::game::conclusion::Conclusion;
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::debriefing::Debriefing;
+use crate::app::game::encounter::Encounter;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::intro::Intro;
-use crate::app::game::encounter::Encounter;
 use alloc::boxed::Box;
-use alloc::rc::Rc;
 use alloc::string::String;
 use pd::system::prelude::SystemEvent;
 
@@ -36,45 +33,36 @@ pub enum GameStateIntent {
 }
 
 impl GameState {
-    pub(super) fn intro(
-        heroes: HeroesInfo,
-        game_ctx: &mut GameContext,
-    ) -> Result<GameState, String> {
-        Ok(Self::Intro(Box::new(Intro::new(heroes, game_ctx)?)))
+    pub(super) fn intro(heroes: HeroesInfo, game_ctx: &mut GameContext) -> Self {
+        Self::Intro(Box::new(Intro::new(heroes, game_ctx)))
     }
 
-    pub(super) fn briefing(heroes: HeroesInfo, game_ctx: &mut GameContext) -> Result<GameState, String> {
-        let briefing = Briefing::new(heroes, game_ctx)?;
-        Ok(Self::Briefing(Box::new(briefing)))
+    pub(super) fn briefing(heroes: HeroesInfo, game_ctx: &mut GameContext) -> GameState {
+        let briefing = Briefing::new(heroes, game_ctx);
+        Self::Briefing(Box::new(briefing))
     }
     pub(super) fn encounter(
         heroes_info: HeroesInfo,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
-    ) -> Result<GameState, String> {
-        Ok(Self::Encounter(Box::new(Encounter::new(
-            &heroes_info,
-            app_ctx,
-            game_ctx,
-        )?)))
+    ) -> GameState {
+        Self::Encounter(Box::new(Encounter::new(&heroes_info, app_ctx, game_ctx)))
     }
     pub(super) fn debriefing(
         heroes: HeroesInfo,
         success: bool,
         game_ctx: &mut GameContext,
-    ) -> Result<GameState, String> {
-        let debriefing = Debriefing::new(heroes, success, game_ctx)?;
-        Ok(Self::Debriefing(Box::new(debriefing)))
+    ) -> GameState {
+        let debriefing = Debriefing::new(heroes, success, game_ctx);
+        Self::Debriefing(Box::new(debriefing))
     }
 
     pub(super) fn conclusion(
         heroes: HeroesInfo,
         victory: bool,
         game_ctx: &mut GameContext,
-    ) -> Result<GameState, String> {
-        Ok(Self::Conclusion(Box::new(Conclusion::new(
-            heroes, victory, game_ctx,
-        )?)))
+    ) -> GameState {
+        Self::Conclusion(Box::new(Conclusion::new(heroes, victory, game_ctx)))
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {

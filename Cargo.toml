@@ -12,7 +12,7 @@ crate-type = [
 ]
 
 [dependencies]
-playdate = "*"
+playdate = { path = "../forks/playdate/api/playdate"}
 micromath = { version = "2.1.0", features = ["vector"] }
 serde_json = { version = "1.0", default-features = false, features = ["alloc"] }
 serde = { version = "1.0", default-features = false, features = ["derive"] }
@@ -35,8 +35,6 @@ assets = ["assets/**/*.png", "assets/**/*.aif", "assets/**/*.wav", "assets/**/*.
 image-path = "assets/img/launch"
 
 build-number = 1
-
-
 
 # Assets Configuration
 [package.metadata.playdate.options.assets]

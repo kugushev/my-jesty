@@ -10,7 +10,7 @@ use crate::app::game::encounter::foliages::Foliages;
 use crate::app::game::encounter::map::mana_drops::ManaDrops;
 use crate::app::game::encounter::map::zone::Zone;
 use crate::app::game::game_context::GameContext;
-use alloc::string::{String, ToString};
+use alloc::string::ToString;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -23,11 +23,7 @@ pub struct Map {
 }
 
 impl Map {
-    pub fn new(
-        enc_ctx: &EncounterContext,
-        map_spec: MapSpec,
-        app_ctx: &mut AppContext,
-    ) -> Result<Self, String> {
+    pub fn new(enc_ctx: &EncounterContext, map_spec: MapSpec, app_ctx: &mut AppContext) -> Self {
         let mut enemies_zones = vec![];
         let mut heroes_zone = None;
         let mut i = 0;
@@ -51,16 +47,19 @@ impl Map {
 
         let heroes_zone = match heroes_zone {
             Some(z) => z,
-            None => return Err("Heroes zone not found".to_string()),
+            None => {
+                println!("Heroes zone not found");
+                Zone::new(map_spec, 0)
+            }
         };
 
-        Ok(Self {
+        Self {
             map_spec,
             heroes_zone,
             enemies_zones,
             foliages: Foliages::new(map_spec, app_ctx),
             mana_drops: Default::default(),
-        })
+        }
     }
 
     pub fn spec(&self) -> MapSpec {

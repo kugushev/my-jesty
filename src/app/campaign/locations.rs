@@ -1,8 +1,8 @@
 use crate::app::campaign::location::Location;
 use crate::app::common::io::open_text_file;
-use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
+use alloc::{format, vec};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -11,10 +11,25 @@ pub struct Locations {
 }
 
 impl Locations {
-    pub fn load(root: &str) -> Result<Locations, String> {
+    pub fn empty() -> Locations {
+        Locations {
+            locations: vec![Location::empty()],
+        }
+    }
+
+    pub fn load(root: &str) -> Option<Locations> {
         let path = format!("{}/locations.json", root);
-        let json = open_text_file(&path)?;
-        serde_json::from_str::<Locations>(&json).map_err(|e| e.to_string())
+        if let Some(json) = open_text_file(&path) {
+            match serde_json::from_str::<Locations>(&json) {
+                Ok(locations) => Some(locations),
+                Err(err) => {
+                    println!("Error deserializing locations {err}");
+                    None
+                }
+            }
+        } else {
+            None
+        }
 
         // todo: validate
     }

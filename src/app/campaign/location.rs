@@ -1,6 +1,7 @@
 use crate::app::campaign::enemy_in_location::EnemyInLocation;
 use crate::app::campaign::location_kind::LocationKind;
-use alloc::string::String;
+use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 use serde::Deserialize;
 
@@ -17,6 +18,17 @@ pub struct Location {
 pub struct LocationId(i32);
 
 impl Location {
+    pub fn empty() -> Location {
+        Location {
+            id: 0,
+            kind: LocationKind::Home,
+            name: "Camp placeholder".to_string(),
+            description: "Camp, that used if thaere are problems with loading locations"
+                .to_string(),
+            enemies: vec![],
+        }
+    }
+
     pub fn kind(&self) -> LocationKind {
         self.kind
     }

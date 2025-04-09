@@ -1,10 +1,10 @@
 pub mod adventure;
-pub mod mission;
-pub mod locations;
-pub mod location;
-pub mod location_kind;
 pub mod enemy_in_location;
 pub mod enemy_kind;
+pub mod location;
+pub mod location_kind;
+pub mod locations;
+pub mod mission;
 
 use crate::app::campaign::adventure::Adventure;
 use crate::app::campaign::mission::{Mission, MissionId};
@@ -20,21 +20,32 @@ pub struct Campaign {
 }
 
 impl Campaign {
-    pub fn load(adventure: Adventure) -> Result<Self, String> {
+    pub fn load(adventure: Adventure) -> Option<Self> {
         let missions = Mission::load(adventure.clone())?;
         // todo: add validation
 
         let first_mission_id = match missions.first() {
             Some(mission) => mission.id(),
-            None => return Err("Campaign loaded with empty missions".to_string()),
+            None => {
+                println!("Campaign loaded with empty missions");
+                return None;
+            }
         };
 
+        println!("Fun with bTree start");
         let mut map = BTreeMap::new();
         for mission in missions.into_iter() {
             map.insert(mission.id(), mission);
         }
 
-        Ok(Self {
+        println!("Fun with bTree finish");
+
+        // Ok(Self{
+        //     adventure,
+        //     first_mission_id: MissionId(0)
+        // })
+
+        Some(Self {
             adventure,
             first_mission_id,
             missions: map,
@@ -53,17 +64,17 @@ impl Campaign {
         self.missions.get(&id)
     }
 
-    pub fn load_intro(&self) -> Result<String, String> {
+    pub fn load_intro(&self) -> Option<String> {
         let path = format!("{}/intro.txt", self.adventure.root());
         open_text_file(&path)
     }
 
-    pub fn load_outro_victory(&self) -> Result<String, String> {
+    pub fn load_outro_victory(&self) -> Option<String> {
         let path = format!("{}/outro_victory.txt", self.adventure.root());
         open_text_file(&path)
     }
 
-    pub fn load_outro_fail(&self) -> Result<String, String> {
+    pub fn load_outro_fail(&self) -> Option<String> {
         let path = format!("{}/outro_fail.txt", self.adventure.root());
         open_text_file(&path)
     }

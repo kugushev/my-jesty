@@ -4,18 +4,17 @@ use crate::app::common::ui::clear_screen;
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::{GameState, GameStateIntent};
-use alloc::rc::Rc;
-use alloc::string::String;
+use alloc::string::ToString;
 use pd::sys::ffi::PDSystemEvent;
 
 mod briefing;
 mod conclusion;
 pub mod core;
 mod debriefing;
+pub mod encounter;
 pub mod game_context;
 pub mod game_state;
 mod intro;
-pub mod encounter;
 
 pub struct Game {
     context: GameContext,
@@ -24,14 +23,14 @@ pub struct Game {
 }
 
 impl Game {
-    pub(super) fn new(campaign: Campaign, heroes: HeroesInfo) -> Result<Self, String> {
-        let mut context = GameContext::new(campaign)?;
-        let state = GameState::intro(heroes, &mut context)?;
-        Ok(Self {
+    pub(super) fn new(campaign: Campaign, heroes: HeroesInfo) -> Self {
+        let mut context = GameContext::new(campaign);
+        let state = GameState::intro(heroes, &mut context);
+        Self {
             context,
             state,
             scene_changed: false,
-        })
+        }
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext) {
@@ -44,7 +43,7 @@ impl Game {
         if let Some(intent) = intent {
             self.scene_changed = true;
 
-            let new_state = match intent {
+            self.state = match intent {
                 GameStateIntent::Intro(heroes) => GameState::intro(heroes, &mut self.context),
                 GameStateIntent::Briefing(heroes) => GameState::briefing(heroes, &mut self.context),
                 GameStateIntent::Encounter(heroes) => {
@@ -59,14 +58,6 @@ impl Game {
                     victory,
                 } => GameState::conclusion(heroes_info, victory, &mut self.context),
             };
-
-            match new_state {
-                Ok(new_state) => self.state = new_state,
-                Err(error) => {
-                    // todo: how to show these logs to user?
-                    println!("Error while opening game scene {}", error);
-                }
-            }
         }
     }
 

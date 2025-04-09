@@ -43,38 +43,16 @@ impl Home {
         if let Some(selected) = selected {
             let selected = Adventure::all()[selected];
             match Campaign::load(selected) {
-                Ok(campaign) => {
+                Some(campaign) => {
                     let heroes = HeroesInfo::generate(app_ctx.random());
                     app_ctx.open_scene(AppStateIntent::Game(campaign, heroes));
                 }
-                Err(error) => println!("Failed to load campaign! {error}"),
+                None => println!("Failed to load campaign!"),
             }
         }
 
         self.draw(app_ctx);
     }
-
-    // fn handle_input(&mut self, app_ctx: &mut AppContext) {
-    //     let tracker = app_ctx.buttons_tracker();
-    //
-    //     if tracker.a().pressed_this_frame() {
-    //         let selected =
-    //             self.campaigns_registry.campaigns()[self.selected_button as usize].clone();
-    //
-    //         let heroes = HeroesInfo::generate(app_ctx.random());
-    //         app_ctx.open_scene(AppStateIntent::Game(selected, heroes));
-    //     } else if tracker.up().pressed_this_frame() {
-    //         self.selected_button = self.selected_button - 1;
-    //         if self.selected_button < 0 {
-    //             self.selected_button = self.campaigns_registry.campaigns().len() as i32 - 1;
-    //         }
-    //     } else if tracker.down().pressed_this_frame() {
-    //         self.selected_button = self.selected_button + 1;
-    //         if self.selected_button >= self.campaigns_registry.campaigns().len() as i32 {
-    //             self.selected_button = 0;
-    //         }
-    //     }
-    // }
 
     fn draw(&mut self, app_ctx: &mut AppContext) {
         let background = Rc::downgrade(&self.background);
@@ -88,20 +66,6 @@ impl Home {
             }
 
             buttons.borrow().draw(gfx);
-
-            // let mut i = 0;
-            // for campaign in campaigns.campaigns() {
-            //     const MARGIN: i32 = 14;
-            //     const STEP: i32 = 30;
-            //     draw_button(
-            //         gfx,
-            //         MARGIN + (STEP * (i as i32)),
-            //         campaign.name.to_string(),
-            //         i == buttons,
-            //     );
-            //     i += 1;
-            // }
-
             draw_hint(gfx);
         });
     }

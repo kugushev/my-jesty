@@ -7,7 +7,7 @@ use crate::app::game::core::character::character_view::character_view_registry::
 use crate::app::game::game_context::missions_tracker::MissionsTracker;
 use crate::app::game::game_context::missions_tracker_ref_bundle::MissionsTrackerRefBundle;
 use crate::app::game::game_state::GameStateIntent;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 
 pub struct GameContext {
     campaign: Campaign,
@@ -18,15 +18,15 @@ pub struct GameContext {
 }
 
 impl GameContext {
-    pub fn new(campaign: Campaign) -> Result<Self, String> {
+    pub fn new(campaign: Campaign) -> Self {
         let first_mission = campaign.first_mission_id();
-        Ok(Self {
+        Self {
             campaign,
             character_view_registry: Default::default(),
             id_counter: 0,
             missions_tracker: MissionsTracker::new(first_mission),
             next_game_state: None,
-        })
+        }
     }
 
     pub(super) fn campaign(&self) -> &Campaign {

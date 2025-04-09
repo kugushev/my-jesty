@@ -5,7 +5,7 @@ use crate::app::game::Game;
 use crate::app::home::Home;
 use alloc::boxed::Box;
 use alloc::rc::Rc;
-use alloc::string::String;
+use alloc::string::{String, ToString};
 use pd::sys::ffi::PDSystemEvent;
 
 pub enum AppState {
@@ -29,8 +29,8 @@ impl AppState {
         Self::Home(Box::new(Home::new()))
     }
 
-    pub(super) fn game(campaign: Campaign, heroes: HeroesInfo) -> Result<Self, String> {
-        Ok(Self::Game(Box::new(Game::new(campaign, heroes)?)))
+    pub(super) fn game(campaign: Campaign, heroes: HeroesInfo) -> Self {
+        Self::Game(Box::new(Game::new(campaign, heroes)))
     }
 
     pub(super) fn update(&mut self, ctx: &mut AppContext) {

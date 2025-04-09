@@ -1,9 +1,9 @@
 use crate::app::campaign::adventure::Adventure;
 use crate::app::campaign::locations::Locations;
 use crate::app::common::io::open_text_file;
-use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
+use alloc::{format, vec};
 use serde::Deserialize;
 
 pub struct Mission {
@@ -12,7 +12,7 @@ pub struct Mission {
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
-pub struct MissionId(i32);
+pub struct MissionId(pub i32);
 
 impl MissionId {
     pub fn is_victory(&self) -> bool {
@@ -37,19 +37,28 @@ pub struct Model {
 }
 
 impl Mission {
-    pub fn load(adventure: Adventure) -> Result<Vec<Mission>, String> {
+    pub fn load(adventure: Adventure) -> Option<Vec<Mission>> {
         let path = format!("{}missions.json", adventure.root());
-        let json = open_text_file(&path)?;
-        let campaign = serde_json::from_str::<ModelRoot>(&json)
-            .map_err(|e| format!("Failed to deserialize campaign: {}", e))?;
-        Ok(campaign
-            .missions
-            .into_iter()
-            .map(|model| Self {
-                root: format!("{}m{}/", adventure.root(), model.id),
-                model,
-            })
-            .collect())
+        if let Some(json) = open_text_file(&path) {
+            match serde_json::from_str::<ModelRoot>(&json) {
+                Ok(model) => Some(
+                    model
+                        .missions
+                        .into_iter()
+                        .map(|model| Self {
+                            root: format!("{}m{}/", adventure.root(), model.id),
+                            model,
+                        })
+                        .collect(),
+                ),
+                Err(err) => {
+                    println!("Error on deserializing model: {}", err);
+                    None
+                }
+            }
+        } else {
+            None
+        }
     }
 
     // todo: validate numbers
@@ -69,22 +78,22 @@ impl Mission {
         MissionId(self.model.next_mission_failure)
     }
 
-    pub fn load_briefing(&self) -> Result<String, String> {
+    pub fn load_briefing(&self) -> Option<String> {
         let path = format!("{}/briefing.txt", self.root);
         open_text_file(&path)
     }
 
-    pub fn load_debriefing_success(&self) -> Result<String, String> {
+    pub fn load_debriefing_success(&self) -> Option<String> {
         let path = format!("{}/debriefing_success.txt", self.root);
         open_text_file(&path)
     }
 
-    pub fn load_debriefing_failure(&self) -> Result<String, String> {
+    pub fn load_debriefing_failure(&self) -> Option<String> {
         let path = format!("{}/debriefing_failure.txt", self.root);
         open_text_file(&path)
     }
 
-    pub fn load_locations(&self) -> Result<Locations, String> {
+    pub fn load_locations(&self) -> Option<Locations> {
         Locations::load(&self.root)
     }
 }

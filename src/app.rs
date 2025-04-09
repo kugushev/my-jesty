@@ -47,17 +47,10 @@ impl App {
     fn change_scene(&mut self, next_scene: AppStateIntent) {
         clear_screen();
 
-        let state = match next_scene {
-            AppStateIntent::Home => Ok(AppState::home()),
+        self.state = match next_scene {
+            AppStateIntent::Home => AppState::home(),
             AppStateIntent::Game(campaign, heroes) => AppState::game(campaign, heroes),
         };
-        match state {
-            Ok(state) => self.state = state,
-            Err(error) => {
-                // todo: show user
-                println!("Error while opening scene {}", error);
-            }
-        }
     }
 
     fn on_event(&mut self, event: SystemEvent) {

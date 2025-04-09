@@ -51,7 +51,8 @@ pub fn draw_navigation_tips(gfx: &mut Graphics<Cache>, draw_back: bool) -> Resul
 }
 
 pub fn clear_screen() {
-    let gfx = Graphics::Cached();
+    let gfx = Graphics::Default();
+    println!("Clear screen");
     gfx.clear(Color::WHITE);
 }
 
