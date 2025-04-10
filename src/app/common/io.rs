@@ -1,7 +1,6 @@
-use alloc::string::{FromUtf8Error, String, ToString};
+use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
-use pd::fs::error::ApiError;
 use pd::fs::{FileOptions, FileOptionsExt, Fs};
 
 pub fn open_file(path: &str) -> Option<Vec<u8>> {

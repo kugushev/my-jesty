@@ -20,7 +20,7 @@ impl EventMenuResults {
         let (label, consequences) = action_result.destruct();
         let mut text = label.to_string();
         if !consequences.is_empty() {
-            text.push_str(format!("\n Consequences to {}:", hero_id.name()).as_str());
+            text.push_str(format!("\nConsequences to {}:", hero_id.name()).as_str());
             for consequence in &consequences {
                 text.push_str(format!("\n {}", consequence).as_str());
             }

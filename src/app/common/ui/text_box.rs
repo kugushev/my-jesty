@@ -1,5 +1,6 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::ui::UI_LINE_HEIGHT;
+use crate::app::common::v_screen::SCREEN_HEIGHT_I32;
 use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::rc::Rc;
@@ -45,14 +46,14 @@ impl TextBox {
         // Text Box overflows text, so we need to clean up extra
         self.draw(x, y, height, gfx);
         gfx.fill_rect(x, 0, self.width, y, Color::WHITE.into());
-        // let bottom_y = y + height;
-        // gfx.fill_rect(
-        //     0,
-        //     bottom_y,
-        //     self.width,
-        //     SCREEN_HEIGHT_I32 - bottom_y,
-        //     Color::WHITE.into(),
-        // );
+        let bottom_y = y + height;
+        gfx.fill_rect(
+            0,
+            bottom_y,
+            self.width,
+            SCREEN_HEIGHT_I32 - bottom_y,
+            Color::WHITE.into(),
+        );
     }
 
     pub fn draw(&self, x: c_int, y: c_int, height: c_int, gfx: &mut Graphics<Cache>) {

@@ -2,7 +2,6 @@ pub mod enemy;
 
 use crate::app::app_context::AppContext;
 use crate::app::campaign::enemy_kind::EnemyKind;
-use crate::app::campaign::location::Location;
 use crate::app::campaign::location_kind::LocationKind;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::character::character_class::CharacterClass;
@@ -10,7 +9,6 @@ use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::enemy::Enemy;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
-use crate::app::game::encounter::map::zone::zone_level::ZoneLevel;
 use crate::app::game::encounter::map::zone::Zone;
 use crate::app::game::encounter::map::Map;
 use crate::app::game::encounter::npc::NpcBound;

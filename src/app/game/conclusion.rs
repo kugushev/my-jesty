@@ -10,7 +10,6 @@ use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::format;
 use alloc::rc::Rc;
-use alloc::string::ToString;
 use core::cell::{Ref, RefCell};
 use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;

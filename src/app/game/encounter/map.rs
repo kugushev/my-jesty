@@ -10,7 +10,6 @@ use crate::app::game::encounter::foliages::Foliages;
 use crate::app::game::encounter::map::mana_drops::ManaDrops;
 use crate::app::game::encounter::map::zone::Zone;
 use crate::app::game::game_context::GameContext;
-use alloc::string::ToString;
 use alloc::vec;
 use alloc::vec::Vec;
 

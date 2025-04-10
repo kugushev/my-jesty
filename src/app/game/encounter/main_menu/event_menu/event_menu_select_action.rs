@@ -4,7 +4,6 @@ use crate::app::event::Event;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_page::EventMenuPage;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_state::EventMenuState;
-use alloc::vec;
 
 pub(super) struct EventMenuSelectAction {
     pub page: EventMenuPage,

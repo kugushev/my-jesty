@@ -1,5 +1,4 @@
 use crate::app::app_context::AppContext;
-use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::Action;
 use crate::app::event::Event;
 use crate::app::game::encounter::heroes::Heroes;
@@ -16,7 +15,7 @@ pub(super) struct EventMenuSelectHero {
 
 impl EventMenuSelectHero {
     pub fn new(player_squad: &Heroes, action: &Action) -> Self {
-        let mut text = action.caption();
+        let mut text = action.caption_with_attribute_check();
         let mut buttons: Vec<String> = player_squad
             .heroes()
             .iter()

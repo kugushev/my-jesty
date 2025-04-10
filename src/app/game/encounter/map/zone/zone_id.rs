@@ -23,6 +23,6 @@ impl ZoneId {
             return true;
         }
 
-        return false;
+        false
     }
 }

@@ -1,18 +1,13 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
-use crate::app::campaign::Campaign;
 use crate::app::common::ui::buttons_list::ButtonsList;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::event::Event;
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::hardcode::adventure::Adventure;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
-use alloc::string::{String, ToString};
-use alloc::vec::Vec;
-use alloc::{format, vec};
+use alloc::string::ToString;
 use core::cell::RefCell;
-use pd::fs::Fs;
 use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
@@ -74,28 +69,6 @@ impl Home {
             draw_hint(gfx);
         });
     }
-}
-
-fn draw_button(gfx: &Graphics<Cache>, start_y: i32, text: String, is_selected: bool) {
-    let button_width = 200;
-    let button_height = 20;
-    let margin_x = 5;
-    let margin_y = 2;
-    let padding = 10;
-    let start_x = SCREEN_WIDTH_I32 - button_width - padding;
-
-    if is_selected {
-        gfx.draw_rect(
-            start_x,
-            start_y,
-            button_width,
-            button_height,
-            Color::BLACK.into(),
-        );
-    }
-
-    gfx.draw_text(text, start_x + margin_x, start_y + margin_y)
-        .fine();
 }
 
 fn draw_hint(gfx: &mut Graphics<Cache>) {

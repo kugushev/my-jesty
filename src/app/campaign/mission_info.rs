@@ -1,4 +1,3 @@
-use crate::app::campaign::enemy_in_location::EnemyInLocation;
 use alloc::vec::Vec;
 
 #[derive(Clone)]

@@ -4,7 +4,6 @@ use crate::app::common::ui::clear_screen;
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::{GameState, GameStateIntent};
-use alloc::string::ToString;
 use pd::sys::ffi::PDSystemEvent;
 
 mod briefing;

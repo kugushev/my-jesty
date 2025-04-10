@@ -2,7 +2,6 @@ use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::event::Event;
 use crate::app::game::core::attack::attacker::Attackable;
 use crate::app::game::core::character::character_aggregator::CharacterAggregator;
 use crate::app::game::encounter::constants::UI_FOOTER_HEIGHT;

@@ -27,8 +27,8 @@ impl MainMenu {
     pub(crate) fn switch(&mut self, intent: MainMenuIntent) {
         match intent {
             MainMenuIntent::BackToGame => *self = MainMenu::None,
-            MainMenuIntent::HeroInfo(heroId, state, stats) => {
-                *self = MainMenu::HeroInfo(Box::new(HeroInfoMenu::new(heroId, state, stats)))
+            MainMenuIntent::HeroInfo(hero_id, state, stats) => {
+                *self = MainMenu::HeroInfo(Box::new(HeroInfoMenu::new(hero_id, state, stats)))
             }
             MainMenuIntent::EnemyInfo(state, stats) => {
                 *self = MainMenu::EnemyInfo(Box::new(EnemyInfoMenu::new(state, stats)))

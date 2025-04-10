@@ -7,7 +7,6 @@ use crate::app::game::encounter::Encounter;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::intro::Intro;
 use alloc::boxed::Box;
-use alloc::string::String;
 use pd::system::prelude::SystemEvent;
 
 pub enum GameState {

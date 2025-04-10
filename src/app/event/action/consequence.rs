@@ -6,9 +6,7 @@ use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::encounter::deck::Deck;
 use crate::utils::SimpleRand;
-use alloc::vec;
 use alloc::vec::Vec;
-use core::ffi::c_int;
 use core::fmt::{Display, Formatter};
 use Consequence::*;
 

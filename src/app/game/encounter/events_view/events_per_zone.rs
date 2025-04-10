@@ -1,6 +1,5 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::VScreen;
-use crate::app::event::Event;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::events_icon::EventIcon;
 use crate::app::game::encounter::events_view::events_zone_status::EventsZoneStatus;

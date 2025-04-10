@@ -31,7 +31,7 @@ impl Event {
             println!("VERR: No actions found");
         }
 
-        for action in self.actions.iter() {
+        for _action in self.actions.iter() {
             // todo: add validation
         }
     }

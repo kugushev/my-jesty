@@ -13,7 +13,6 @@ mod player;
 mod tracker;
 
 use crate::app::app_context::AppContext;
-use crate::app::campaign::locations::Locations;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::heroes_info::HeroesInfo;

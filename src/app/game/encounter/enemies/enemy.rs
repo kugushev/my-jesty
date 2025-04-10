@@ -13,7 +13,6 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::encounter::enemies::enemy::enemy_ai::{Decision, EnemyAI};
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::npc::{Npc, NpcBound};
-use micromath::vector::Vector;
 
 pub struct Enemy {
     character: Character,

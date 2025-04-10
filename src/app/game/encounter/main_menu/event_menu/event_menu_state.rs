@@ -1,5 +1,5 @@
 use crate::app::app_context::AppContext;
-use crate::app::event::action::consequence::Consequence;
+use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::Action;
 use crate::app::event::Event;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
@@ -13,10 +13,8 @@ use crate::app::game::encounter::main_menu::event_menu::event_menu_select_action
 use crate::app::game::encounter::main_menu::event_menu::event_menu_select_hero::EventMenuSelectHero;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::map::zone::Zone;
-use alloc::vec::Vec;
 use pd::graphics::api::Cache;
 use pd::graphics::Graphics;
-use crate::app::event::action::action_result::ActionResult;
 
 pub(super) enum EventMenuState {
     SelectAction(EventMenuSelectAction),

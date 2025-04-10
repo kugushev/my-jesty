@@ -11,7 +11,6 @@ use crate::app::campaign::campaign_info::CampaignInfo;
 use crate::app::campaign::mission::{Mission, MissionId};
 use crate::app::hardcode::adventure::Adventure;
 use alloc::collections::BTreeMap;
-use alloc::string::ToString;
 use alloc::vec::Vec;
 
 pub struct Campaign {

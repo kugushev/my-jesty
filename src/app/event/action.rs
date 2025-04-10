@@ -20,22 +20,26 @@ pub struct Action {
 
 impl Action {
     pub fn caption(&self) -> String {
+        self.caption.to_string()
+    }
+
+    pub fn caption_with_attribute_check(&self) -> String {
         if self.attribute_check.is_empty() {
             return self.caption.to_string();
         }
 
         let check = Self::attribute_check_to_string(&self.attribute_check[..]);
-        format!("{}. {}", self.caption, check)
+        format!("{}\n{}", self.caption, check)
     }
 
     fn attribute_check_to_string(attribute_check: &[CharacterAttribute]) -> String {
         let checks = attribute_check.iter().fold(String::new(), |mut acc, next| {
+            acc.push_str("\n ");
             acc.push_str(&next.to_string());
-            acc.push_str(" ");
             acc
         });
 
-        format!("Check {}", checks)
+        format!("Check: {}", checks)
     }
 
     pub fn attribute_check(&self) -> &[CharacterAttribute] {

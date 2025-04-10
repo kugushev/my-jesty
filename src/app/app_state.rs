@@ -4,8 +4,6 @@ use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::Game;
 use crate::app::home::Home;
 use alloc::boxed::Box;
-use alloc::rc::Rc;
-use alloc::string::{String, ToString};
 use pd::sys::ffi::PDSystemEvent;
 
 pub enum AppState {

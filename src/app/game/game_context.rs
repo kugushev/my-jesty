@@ -7,13 +7,10 @@ use crate::app::game::core::character::character_view::character_view_registry::
 use crate::app::game::game_context::missions_tracker::MissionsTracker;
 use crate::app::game::game_context::missions_tracker_ref_bundle::MissionsTrackerRefBundle;
 use crate::app::game::game_state::GameStateIntent;
-use alloc::string::{String, ToString};
-use crate::app::hardcode::adventure::Adventure;
 
 pub struct GameContext {
     campaign: Campaign,
     character_view_registry: CharacterViewRegistry,
-    id_counter: i32,
     missions_tracker: MissionsTracker,
     next_game_state: Option<GameStateIntent>,
 }
@@ -24,7 +21,6 @@ impl GameContext {
         Self {
             campaign,
             character_view_registry: Default::default(),
-            id_counter: 0,
             missions_tracker: MissionsTracker::new(first_mission),
             next_game_state: None,
         }
@@ -49,11 +45,6 @@ impl GameContext {
 
     pub(super) fn character_view_registry(&mut self) -> &mut CharacterViewRegistry {
         &mut self.character_view_registry
-    }
-
-    pub(super) fn next_id(&mut self) -> i32 {
-        self.id_counter += 1;
-        self.id_counter
     }
 
     pub(super) fn after_update(&mut self) -> Option<GameStateIntent> {

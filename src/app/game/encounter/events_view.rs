@@ -6,7 +6,6 @@ use crate::app::app_context::AppContext;
 use crate::app::campaign::mission::Mission;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
-use crate::app::event::Event;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::events_per_zone::EventsPerZone;
 use crate::app::game::encounter::events_view::events_zone_status::EventsZoneStatus;
@@ -15,7 +14,7 @@ use crate::app::game::encounter::map::Map;
 use alloc::vec;
 use alloc::vec::Vec;
 use pd::graphics::bitmap::Bitmap;
-use pd::graphics::{bitmap, BitmapFlipExt};
+use pd::graphics::bitmap;
 
 pub struct EventsView {
     question: Bitmap<bitmap::api::Cache>,

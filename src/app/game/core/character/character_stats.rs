@@ -3,7 +3,6 @@ use crate::app::game::core::attack::damage::Damage;
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_class::CharacterClass;
 use crate::utils::SimpleRand;
-use core::fmt::Display;
 use CharacterClass::*;
 
 pub struct CharacterStats {
@@ -108,7 +107,8 @@ impl CharacterStats {
             AttackKind::Stab => self.agl,
             AttackKind::Spell => self.int,
         };
-        (damage.amount() - reduction).max(0)
+        const MINIMUM_DAMAGE: i32 = 1;
+        (damage.amount() - reduction).max(MINIMUM_DAMAGE)
     }
 
     pub fn snapshot(&self) -> CharacterStatsSnapshot {

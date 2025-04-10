@@ -1,5 +1,4 @@
 use crate::app::app_context::AppContext;
-use crate::app::common::math_ex::VectorEx;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::attack::attack;
