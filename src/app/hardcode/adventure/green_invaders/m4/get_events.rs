@@ -1,5 +1,4 @@
 
-use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::consequence::Consequence::*;
 use crate::app::event::action::Action;
 use crate::app::event::events::Events;
@@ -11,589 +10,206 @@ pub fn get_events() -> Events {
     Events {
   events: vec![
     Event {
-      caption: "Hidden Armory Unveiled",
-      description: "After defeating the Dark Knights, a secret passage opens, revealing an armory filled with gleaming weapons and armor.",
+      caption: "The Knight Captain's Forgotten Banner",
+      description: "After defeating the Dark Knights, you notice one of their intricate battle banners abandoned behind the debris.",
       actions: vec![
         Action {
-          caption: "Carefully investigate the weapons",
+          caption: "Examine the banner carefully for hidden clues",
           attribute_check: vec![
             INT,
             LCK
           ],
-          success: ActionResult::Result {
-            label: "You identify expertly-crafted weapons hidden among the common stock.",
-            consequences: vec![
-              BonusToAllSTR,
-              BonusToAllAGL
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You pick decent weapons, but overlook hidden traps in the rack.",
-            consequences: vec![
-              BonusToAllSTR,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "A hidden trap triggers, wounding you seriously.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
+          success: "You find secret stitched-in commands leading to a hidden weapons cache nearby.",
+          partial_success: "You decode part of the message, locating a small stash—but trigger a minor trap.",
+          failure: "You misunderstand the cryptic text, triggering a magical glyph that scorches you painfully."
         },
         Action {
-          caption: "Forcefully dismantle the armory storage",
-          attribute_check: vec![
-            STR
-          ],
-          success: ActionResult::Result {
-            label: "Your mighty blow reveals valuable potions and healing items.",
-            consequences: vec![
-              OnePotionToAll,
-              HealAll
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "The racks collapse, granting limited access but some items break.",
-            consequences: vec![
-              CoupleOfPotionsToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "The storage collapses violently on you, causing injury.",
-            consequences: vec![
-              CriticalDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Search quickly for medical supplies",
-          attribute_check: vec![
-            AGL
-          ],
-          success: ActionResult::Result {
-            label: "You swiftly locate and retrieve healing potions.",
-            consequences: vec![
-              CoupleOfPotionsToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You find a potion, but cause a shelf to fall on yourself.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "In your haste, you trip severely injuring yourself.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Ignore the armory, it's probably another trap",
-          attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "Deciding caution is prudent, you simply move along safely.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
-        }
-      ]
-    },
-    Event {
-      caption: "A Whisper from the Shadows",
-      description: "As the last knight falls, you hear movement; someone is hiding nearby.",
-      actions: vec![
-        Action {
-          caption: "Call them out openly",
-          attribute_check: vec![
-            STA
-          ],
-          success: ActionResult::Result {
-            label: "A frightened peasant emerges gratefully, offering healing herbs.",
-            consequences: vec![
-              HealHero,
-              OnePotionToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "A peasant alerts you about remaining traps, but panics and hurts you slightly in confusion.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Your loud approach scares the hiding peasant who flees, triggering a nearby trap.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Sneak in quietly to investigate",
-          attribute_check: vec![
-            AGL
-          ],
-          success: ActionResult::Result {
-            label: "You silently reach a grateful survivor holding extra potions.",
-            consequences: vec![
-              CoupleOfPotionsToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You startle the peasant, gaining one item but tripping in the dark.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You make noise, frightening the survivor away without reward.",
-            consequences: vec![
-              SmallDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Ignore noise, proceed cautiously",
-          attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "Avoiding unnecessary risks, you safely regroup with your companions.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
-        },
-        Action {
-          caption: "Intimidate the hidden figure to surrender",
-          attribute_check: vec![
-            STR,
-            LCK
-          ],
-          success: ActionResult::Result {
-            label: "The hidden enemy surrenders immediately, providing useful intel.",
-            consequences: vec![
-              LvlUpHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "Enemy hesitates before fleeing; you glean minimal info while straining your voice.",
-            consequences: vec![
-              SmallDamageToHero,
-              BonusToHeroINT
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "The figure ambushes and escapes, harming you in process.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
-        }
-      ]
-    },
-    Event {
-      caption: "Lost Horses Stables",
-      description: "You've found the knights' horses left behind, restless but healthy.",
-      actions: vec![
-        Action {
-          caption: "Calm and examine the horses carefully",
-          attribute_check: vec![
-            AGL,
-            INT
-          ],
-          success: ActionResult::Result {
-            label: "Your gentle method successfully calms the horses, increasing your agility and stamina.",
-            consequences: vec![
-              BonusToAllAGL,
-              BonusToAllSTA
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You calm most horses but one kicks out, bruising you.",
-            consequences: vec![
-              BonusToHeroAGL,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "The horses panic and trample, injuring you badly.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Leave horses alone",
-          attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "Deciding they're unnecessary trouble, you leave the animals alone.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
-        }
-      ]
-    },
-    Event {
-      caption: "Suspicious Campfire",
-      description: "An abandoned campfire smolders suspiciously close by.",
-      actions: vec![
-        Action {
-          caption: "Investigate swiftly",
-          attribute_check: vec![
-            INT,
-            LCK
-          ],
-          success: ActionResult::Result {
-            label: "You discover hidden supplies behind the fire pit.",
-            consequences: vec![
-              OnePotionToAll,
-              LvlUpHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You grab some supplies, but the dying fire burns you slightly.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "The lingering embers badly burn your hand.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Extinguish fire and ignore everything else",
-          attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You extinguish it safely, proceeding without incident.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
-        }
-      ]
-    },
-    Event {
-      caption: "Remaining Knight's Journal",
-      description: "You discover a knight's discarded journal that might contain vital clues.",
-      actions: vec![
-        Action {
-          caption: "Carefully read and decipher the journal",
-          attribute_check: vec![
-            INT
-          ],
-          success: ActionResult::Result {
-            label: "The journal provides important intel, granting you strategic insights.",
-            consequences: vec![
-              LvlUpAll
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "Partial insight is gained but deciphering it causes headaches.",
-            consequences: vec![
-              BonusToHeroINT,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Confusing passages lead to frustration, negatively affecting your morale.",
-            consequences: vec![
-              TraumaToHeroINT
-            ]
-          }
-        }
-      ]
-    },
-    Event {
-      caption: "Begging Peasant Survivor",
-      description: "A wounded peasant emerges from hiding, begging for mercy and offering a hidden stash as thanks.",
-      actions: vec![
-        Action {
-          caption: "Treat their wounds and accept reward",
-          attribute_check: vec![
-            INT,
-            LCK
-          ],
-          success: ActionResult::Result {
-            label: "You efficiently treat the peasant’s wounds. Grateful, he gives you potions he's hidden.",
-            consequences: vec![
-              HealAll,
-              CoupleOfPotionsToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You manage basic treatment; he hands you one potion as thanks before fainting.",
-            consequences: vec![
-              HealHero,
-              OnePotionToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You worsen his wounds accidentally, losing the reward and feeling shameful.",
-            consequences: vec![
-              TraumaToHeroINT
-            ]
-          }
-        },
-        Action {
-          caption: "Take reward by force",
-          attribute_check: vec![
-            STR
-          ],
-          success: ActionResult::Result {
-            label: "Fearful, the peasant quickly hands all his potions.",
-            consequences: vec![
-              CoupleOfPotionsToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You get one potion, but the shock injures the peasant further, haunting your conscience.",
-            consequences: vec![
-              OnePotionToHero,
-              TraumaToHeroLCK
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "The peasant flees and tells others of your cruelty, shaming you deeply.",
-            consequences: vec![
-              TraumaToHeroLCK
-            ]
-          }
-        },
-        Action {
-          caption: "Ignore the peasant",
-          attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You decide not to waste your time with the desperate peasant.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
-        },
-        Action {
-          caption: "Sneakily follow him to his stash",
-          attribute_check: vec![
-            AGL
-          ],
-          success: ActionResult::Result {
-            label: "You stealthily track and locate the hidden stash, obtaining valuable potions.",
-            consequences: vec![
-              CoupleOfPotionsToHero,
-              BonusToHeroAGL
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You successfully find the stash but twist an ankle in the process.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You loudly trip and alert other angry survivors to your location.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
-        }
-      ]
-    },
-    Event {
-      caption: "Dark Knights' Abandoned Camp",
-      description: "You've discovered the hastily abandoned camp of the Dark Knights, crates and gear scattered everywhere.",
-      actions: vec![
-        Action {
-          caption: "Carefully search for valuables",
-          attribute_check: vec![
-            INT,
-            LCK
-          ],
-          success: ActionResult::Result {
-            label: "Your thorough search yields quality armor and potions.",
-            consequences: vec![
-              OnePotionToAll,
-              BonusToAllSTA
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You find useful gear but injure yourself lifting heavy objects.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You trigger an unnoticed trap, taking damage.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Quickly grab random items",
-          attribute_check: vec![
-            AGL,
-            LCK
-          ],
-          success: ActionResult::Result {
-            label: "Fast action rewards you with surprise potions!",
-            consequences: vec![
-              CoupleOfPotionsToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You snatch a single potion but trigger a damaging spike trap!",
-            consequences: vec![
-              OnePotionToHero,
-              MediumDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Rushing blindly, you injure yourself badly on scattered weapons.",
-            consequences: vec![
-              CriticalDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Burn the camp to send a message",
-          attribute_check: vec![
-            STR
-          ],
-          success: ActionResult::Result {
-            label: "Your intimidation pays off, granting your squad confidence.",
-            consequences: vec![
-              BonusToAllSTR
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "The fire spreads rapidly, slightly burning you in the chaos.",
-            consequences: vec![
-              BonusToHeroSTR,
-              MediumDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "A sudden explosion knocks you back, leaving you injured.",
-            consequences: vec![
-              CriticalDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Ignore the camp completely",
-          attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "Deciding not to waste time, you move on.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
-        }
-      ]
-    },
-    Event {
-      caption: "Hidden Ambush Survivor",
-      description: "A Dark Knight pretending death leaps at your group unexpectedly!",
-      actions: vec![
-        Action {
-          caption: "Quick reflexes to dodge",
-          attribute_check: vec![
-            AGL
-          ],
-          success: ActionResult::Result {
-            label: "You skillfully evade, knocking the attacker unconscious and looting him.",
-            consequences: vec![
-              BonusToHeroAGL,
-              OnePotionToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You dodge but receive a minor cut.",
-            consequences: vec![
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You're heavily wounded by the surprise strike!",
-            consequences: vec![
-              CriticalDamageToHero
-            ]
-          }
-        },
-        Action {
-          caption: "Overpower the attacker immediately",
+          caption: "Take the banner back as a trophy",
           attribute_check: vec![
             STR,
             STA
           ],
-          success: ActionResult::Result {
-            label: "You effortlessly subdue the attacker, feeling powerful.",
-            consequences: vec![
-              BonusToHeroSTR,
-              HealHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "The attacker struggles fiercely; you manage but strain yourself.",
-            consequences: vec![
-              BonusToHeroSTR,
-              MediumDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "He manages a powerful strike, severely injuring you.",
-            consequences: vec![
-              CriticalDamageToHero
-            ]
-          }
+          success: "You proudly carry back the banner intact, impressing the locals who reward your valor.",
+          partial_success: "The banner is heavier than it looks; you tire yourself slightly, but the villagers appreciate your effort.",
+          failure: "You strain your muscles, stumbling awkwardly. The villagers are quietly amused at your misfortune."
         },
         Action {
-          caption: "Try reasoning with attacker",
+          caption: "Ignore the banner and move along",
+          attribute_check: vec![],
+          success: "Deciding banners aren’t your thing, you walk away unaffected.",
+          partial_success: "",
+          failure: ""
+        },
+        Action {
+          caption: "Destroy the banner symbolically",
+          attribute_check: vec![
+            STR
+          ],
+          success: "With a mighty blow you shred the banner, inspiring courage and determination among your comrades.",
+          partial_success: "The tough fabric resists your strike somewhat, slightly embarrassing you.",
+          failure: "You miss disastrously, tearing your sleeve instead."
+        }
+      ]
+    },
+    Event {
+      caption: "Captured Peasants",
+      description: "You discover a cage full of terrified, dirty peasants the Dark Knights left behind.",
+      actions: vec![
+        Action {
+          caption: "Skillfully unlock cage’s locks",
+          attribute_check: vec![
+            INT,
+            AGL
+          ],
+          success: "You elegantly free the peasants without harm, enhancing your reputation.",
+          partial_success: "You manage to open the lock but accidentally injure your hand slightly.",
+          failure: "Your lockpicking attempt fails miserably, triggering a painful magical countermeasure."
+        },
+        Action {
+          caption: "Break cage door with brute strength",
+          attribute_check: vec![
+            STR
+          ],
+          success: "The door explodes open impressively, peasants cheer your strength!",
+          partial_success: "You free the peasants but mildly strain your muscles in the effort.",
+          failure: "Your shoulder collides painfully against hardened iron bars, injuring you."
+        },
+        Action {
+          caption: "Take the cage with peasants intact to town",
+          attribute_check: vec![
+            STR,
+            STA
+          ],
+          success: "Your Herculean effort impresses all; you deliver peasants safely with grateful thanks from all around.",
+          partial_success: "Struggling a bit, you carry it partway before loosening the door enough for peasants to escape safely.",
+          failure: "You stumble embarrassingly; cage falls, breaks open harshly hurting you and upsetting the peasants."
+        },
+        Action {
+          caption: "Decide peasant affairs aren't your business",
+          attribute_check: vec![],
+          success: "You ignore their pleading eyes, coldly moving onward unaffected.",
+          partial_success: "",
+          failure: ""
+        }
+      ]
+    },
+    Event {
+      caption: "The Dark Knight’s Fallen Mount",
+      description: "An impressive armored warhorse lies wounded, abandoned by its defeated rider.",
+      actions: vec![
+        Action {
+          caption: "Attempt to calm and heal the horse",
           attribute_check: vec![
             INT,
             LCK
           ],
-          success: ActionResult::Result {
-            label: "Surprised by your logic, he surrenders and gifts you potions for mercy.",
-            consequences: vec![
-              OnePotionToHero,
-              BonusToHeroINT
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "The knight hesitates, giving your teammates chance to disarm him favorably—but you sustain a minor injury.",
-            consequences: vec![
-              SmallDamageToHero,
-              BonusToHeroINT
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Your attempt at reasoning only enrages him further.",
-            consequences: vec![
-              CriticalDamageToHero
-            ]
-          }
+          success: "Your skills soothe and mend the beast, gaining you a powerful new ally.",
+          partial_success: "You patch its wounds cautiously; it rises and limps away, leaving a token of its allegiance behind.",
+          failure: "Startled, the horse kicks wildly, hurting you badly."
         },
         Action {
-          caption: "Escape to safety",
+          caption: "Loot the extravagant horse armor",
+          attribute_check: vec![
+            AGL,
+            LCK
+          ],
+          success: "You successfully strip valuable armor without protest, gaining rich materials.",
+          partial_success: "You remove valuable pieces but bruise yourself in the struggle.",
+          failure: "The horse thrashes, seriously injuring you and destroying the armor."
+        },
+        Action {
+          caption: "Ignore the injured animal",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "Avoiding confrontation, you safely retreat.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "You grimly ignore the horse; nature will decide its fate.",
+          partial_success: "",
+          failure: ""
+        },
+        Action {
+          caption: "Grant the injured horse mercy",
+          attribute_check: vec![
+            STR
+          ],
+          success: "With solemn dignity, you end its suffering swiftly.",
+          partial_success: "You complete the task, though the distressing deed leaves you shaken and slightly weakened.",
+          failure: "Your hesitation prolongs the suffering, badly disturbing your morale."
+        }
+      ]
+    },
+    Event {
+      caption: "Forgotten Knightly Documents",
+      description: "Scattered parchments stamped with elaborate seals lay discarded. Perhaps they hold value or secrets.",
+      actions: vec![
+        Action {
+          caption: "Carefully decipher the contents",
+          attribute_check: vec![
+            INT
+          ],
+          success: "You uncover strategic secrets which empower your next moves.",
+          partial_success: "The parchments are dense—only half-useful but still insightful enough, though you strain your eyes enormously.",
+          failure: "You exhaust yourself trying to read convoluted prose, gaining nothing but a headache."
+        },
+        Action {
+          caption: "Pocket papers without reading",
+          attribute_check: vec![],
+          success: "You save them, hoping someone else might find value in the scribbles later.",
+          partial_success: "",
+          failure: ""
+        },
+        Action {
+          caption: "Burn the pompous parchments immediately",
+          attribute_check: vec![
+            LCK
+          ],
+          success: "Watching them burn grants unexpected resolve and inspiration.",
+          partial_success: "Burning parchment yields satisfaction, though smoke slightly irritates your eyes.",
+          failure: "Uncontrolled flames surprise you, leaving you with minor burns."
+        },
+        Action {
+          caption: "Leave papers untouched",
+          attribute_check: vec![],
+          success: "You decide better things await your exploration elsewhere.",
+          partial_success: "",
+          failure: ""
+        }
+      ]
+    },
+    Event {
+      caption: "Wounded Dark Knight Survivor",
+      description: "Hidden behind rubble, a badly wounded—but living—Dark Knight feebly groans, holding his wounds.",
+      actions: vec![
+        Action {
+          caption: "Offer medical aid compassionately",
+          attribute_check: vec![
+            INT,
+            STA
+          ],
+          success: "The knight gratefully accepts your aid, revealing useful insider knowledge.",
+          partial_success: "You save the knight, though you slightly strain yourself and gain minimal recognition.",
+          failure: "In panic, the Knight lashes out, severely injuring you in his delirium."
+        },
+        Action {
+          caption: "Quickly search Knight for valuables",
+          attribute_check: vec![
+            AGL,
+            LCK
+          ],
+          success: "You skillfully pluck valuables from him without resistance.",
+          partial_success: "You grab a piece of jewelry but the knight struggles weakly, bruising you lightly.",
+          failure: "The dying knight's sudden flailing sharply injures you."
+        },
+        Action {
+          caption: "Coldly finish the knight off",
+          attribute_check: vec![],
+          success: "Mercilessly, you end his misery and swiftly leave unaffected.",
+          partial_success: "",
+          failure: ""
+        },
+        Action {
+          caption: "Leave the knight to his fate",
+          attribute_check: vec![],
+          success: "You quietly move along, uncaring of his plight.",
+          partial_success: "",
+          failure: ""
         }
       ]
     }

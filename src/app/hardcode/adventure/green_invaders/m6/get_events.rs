@@ -1,5 +1,4 @@
 
-use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::consequence::Consequence::*;
 use crate::app::event::action::Action;
 use crate::app::event::events::Events;
@@ -11,222 +10,209 @@ pub fn get_events() -> Events {
     Events {
   events: vec![
     Event {
-      caption: "Goblin Secret Stash",
-      description: "After defeating all enemies, you stumble across a poorly hidden goblin stash filled with various bottles and trinkets.",
+      caption: "A Cowering Dark Knight",
+      description: "Behind the throne, a Dark Knight hides cowardly, visibly shaken from your latest onslaught. He might hold valuable secrets.",
       actions: vec![
         Action {
-          caption: "Inspect the stash cautiously",
-          attribute_check: vec![INT, LCK],
-          success: ActionResult::Result {
-            label: "Your sharp eyes reveal a hidden compartment filled with potions and a map!",
-            consequences: vec![CoupleOfPotionsToHero, BonusToHeroINT]
-          },
-          partial_success: ActionResult::Result {
-            label: "You find a single useful potion but trigger a minor explosion.",
-            consequences: vec![OnePotionToHero, SmallDamageToHero]
-          },
-          failure: ActionResult::Result {
-            label: "The hidden cache explodes with traps, injuring you badly.",
-            consequences: vec![MediumDamageToHero]
-          }
+          caption: "Interrogate the Dark Knight",
+          attribute_check: vec![
+            INT,
+            STR
+          ],
+          success: "Your intimidating presence reveals hidden enemy plans and gains valuable intel.",
+          partial_success: "You force information out of him but suffer minor wounds as he resists briefly.",
+          failure: "He tricks and injures you, escaping in the confusion."
         },
         Action {
-          caption: "Smash it open harshly",
-          attribute_check: vec![STR],
-          success: ActionResult::Result {
-            label: "You smash the stash into pieces, scattering several potions safely into reach.",
-            consequences: vec![OnePotionToAll]
-          },
-          partial_success: ActionResult::Result {
-            label: "You manage to grab one potion, but shards hurt your hands.",
-            consequences: vec![OnePotionToHero, SmallDamageToHero]
-          },
-          failure: ActionResult::Result {
-            label: "You accidentally detonate a hidden explosive trap.",
-            consequences: vec![MediumDamageToHero]
-          }
-        },
-        Action {
-          caption: "Carefully carry it back to camp",
-          attribute_check: vec![STA, AGL],
-          success: ActionResult::Result {
-            label: "You brilliantly carry the stash to safety; everyone enjoys the spoils comfortably.",
-            consequences: vec![CoupleOfPotionsToHero, HealAll]
-          },
-          partial_success: ActionResult::Result {
-            label: "You manage to salvage one potion, but strain your muscles carrying the heavy stash.",
-            consequences: vec![OnePotionToHero, TraumaToHeroSTA]
-          },
-          failure: ActionResult::Result {
-            label: "You drop the stash on your foot—a painful lesson learned.",
-            consequences: vec![MediumDamageToHero, TraumaToHeroAGL]
-          }
-        },
-        Action {
-          caption: "Ignore goblin junk",
+          caption: "Let him escape as a show of mercy",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "It looked worthless anyway—best not to waste time.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "The knight flees, your act may have unforeseen consequences later.",
+          partial_success: "",
+          failure: ""
+        },
+        Action {
+          caption: "Strike him down immediately",
+          attribute_check: vec![
+            AGL
+          ],
+          success: "Your swift strike ends the knight, granting you a useful trinket from his corpse.",
+          partial_success: "He counters briefly, you gain victory with minor injuries.",
+          failure: "The knight hits you hard before fleeing desperately."
+        },
+        Action {
+          caption: "Bind and imprison him for villagers to judge",
+          attribute_check: vec![
+            STA,
+            STR
+          ],
+          success: "You bind him successfully and return to town, earning community approval.",
+          partial_success: "He struggles fiercely; you succeed but injure yourself slightly.",
+          failure: "He breaks away painfully and escapes into the shadows."
         }
       ]
     },
     Event {
-      caption: "Captured Villager in Cage",
-      description: "You discover a cage where villagers have been captured by goblins—clearly terrified yet grateful for rescue.",
+      caption: "Goblins' Feast Remains",
+      description: "The Goblins abandoned their unfinished feast in panic. Some suspiciously enticing dishes remain scattered about.",
       actions: vec![
         Action {
-          caption: "Unlock cage quietly",
-          attribute_check: vec![AGL, INT],
-          success: ActionResult::Result {
-            label: "Prisoners freed quickly and quietly provide invaluable advice.",
-            consequences: vec![BonusToAllINT]
-          },
-          partial_success: ActionResult::Result {
-            label: "You free the villagers, but the complex lock injures your hands.",
-            consequences: vec![SmallDamageToHero, BonusToHeroLCK]
-          },
-          failure: ActionResult::Result {
-            label: "You trigger a rusty trap, injuring yourself severely.",
-            consequences: vec![CriticalDamageToHero]
-          }
+          caption: "Try tasting the mysterious food",
+          attribute_check: vec![
+            LCK,
+            STA
+          ],
+          success: "Strangely delicious! It replenishes your health and spirits completely.",
+          partial_success: "Suspicious taste, yet you feel mildly refreshed alongside a stomach ache.",
+          failure: "Instant regret! The food was rotten, causing severe nausea and damage."
         },
         Action {
-          caption: "Break the lock forcefully",
-          attribute_check: vec![STR],
-          success: ActionResult::Result {
-            label: "Your strength inspires prisoners and enhances your reputation greatly.",
-            consequences: vec![LvlUpHero]
-          },
-          partial_success: ActionResult::Result {
-            label: "You rescue the villagers but strain your muscles from the effort.",
-            consequences: vec![TraumaToHeroSTR, BonusToHeroSTA]
-          },
-          failure: ActionResult::Result {
-            label: "You badly injure yourself while breaking the sturdy lock.",
-            consequences: vec![MediumDamageToHero]
-          }
+          caption: "Investigate carefully without eating",
+          attribute_check: vec![
+            INT
+          ],
+          success: "You cleverly discover concealed treasures hidden in the food pile.",
+          partial_success: "You uncover minor useful items but injure your hand on sharp bones.",
+          failure: "You disturb aggressive insects dwelling inside, stinging and injuring you."
         },
         Action {
-          caption: "Leave them for rescue squad",
+          caption: "Burn the tainted remains",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You leave safely; hopefully help arrives soon.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "You prevent harmful effects for future explorers and feel pride in your caution.",
+          partial_success: "",
+          failure: ""
         },
         Action {
-          caption: "Give motivational speech before leaving",
-          attribute_check: vec![INT, LCK],
-          success: ActionResult::Result {
-            label: "Your odd speech strangely boosts everyone's morale, including yourself.",
-            consequences: vec![BonusToAllLCK]
-          },
-          partial_success: ActionResult::Result {
-            label: "Your half-hearted speech momentarily confuses villagers.",
-            consequences: vec![TraumaToHeroINT, BonusToHeroLCK]
-          },
-          failure: ActionResult::Result {
-            label: "Your speech goes horribly wrong, embarrassing you deeply.",
-            consequences: vec![TraumaToHeroLCK]
-          }
+          caption: "Ignore the table and continue onward",
+          attribute_check: vec![],
+          success: "Better safe than sorry, you keep moving.",
+          partial_success: "",
+          failure: ""
         }
       ]
     },
     Event {
-      caption: "Dark Knight Taunt",
-      description: "One dying Dark Knight taunts you bitterly, challenging your courage.",
+      caption: "Sleeping Orc's Stash",
+      description: "In the corner of a demolished camp lies an armored Orc fast asleep, guarding a seemingly valuable chest.",
       actions: vec![
         Action {
-          caption: "Ignore and walk away",
-          attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You leave the taunt behind, untouched by his rancor.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          caption: "Silently steal the chest",
+          attribute_check: vec![
+            AGL,
+            LCK
+          ],
+          success: "Perfectly executed stealth! You retrieve rare loot without waking the brute.",
+          partial_success: "You snatch the loot but accidentally wake the Orc, fleeing with minor scrapes.",
+          failure: "The Orc wakes up enraged, delivering brutal punishment before reassuming guard."
         },
         Action {
-          caption: "Answer with wittiness",
-          attribute_check: vec![INT, LCK],
-          success: ActionResult::Result {
-            label: "Your clever comeback earns you tremendous confidence.",
-            consequences: vec![DoubleBonusToHeroINT]
-          },
-          partial_success: ActionResult::Result {
-            label: "Your retort only partially silences the knight, causing self-doubt.",
-            consequences: vec![BonusToHeroINT, TraumaToHeroLCK]
-          },
-          failure: ActionResult::Result {
-            label: "Your imperfect comeback strengthens the knight's mocking laughter.",
-            consequences: vec![TraumaToHeroINT]
-          }
-        }
-      ]
-    },
-    Event {
-      caption: "Orc Commander’s Treasure Chest",
-      description: "An ornate treasure chest is visible behind the defeated Orc Commander’s throne.",
-      actions: vec![
+          caption: "Fight the Orc boldly",
+          attribute_check: vec![
+            STR,
+            STA
+          ],
+          success: "The surprise attack overwhelms him swiftly, chest now rightfully yours!",
+          partial_success: "You defeat him after fierce struggle, gaining loot at the cost of injuries.",
+          failure: "Your attack fails terribly; the Orc punishes you and drives you away injured."
+        },
         Action {
-          caption: "Open carefully",
-          attribute_check: vec![AGL, LCK],
-          success: ActionResult::Result {
-            label: "Chest contains excellent treasures!",
-            consequences: vec![OnePotionToAll, LvlUpHero]
-          },
-          partial_success: ActionResult::Result {
-            label: "A trap lightly wounds you, but you secure one potion.",
-            consequences: vec![OnePotionToHero, SmallDamageToHero]
-          },
-          failure: ActionResult::Result {
-            label: "A nasty trap severely damages you.",
-            consequences: vec![CriticalDamageToHero]
-          }
-        }
-      ]
-    },
-    Event {
-      caption: "Goblin Fireworks Stash",
-      description: "You find colorful fireworks gathering dust—perhaps useful.",
-      actions: vec![
+          caption: "Try bargaining carefully with the Orc",
+          attribute_check: vec![
+            INT,
+            LCK
+          ],
+          success: "Your persuasive words earn his amused respect, and he gifts you items.",
+          partial_success: "Amused yet annoyed, he offers small rewards but injures you slightly.",
+          failure: "Offending his pride badly, you barely escape a devastatingly angry Orc."
+        },
         Action {
-          caption: "Light the fireworks celebrate your victory",
+          caption: "Walk away quietly, choosing greedless caution",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "The bright display lifts everyone’s spirits!",
-            consequences: vec![BonusToAllLCK]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "Sometimes discretion truly is wiser than valor.",
+          partial_success: "",
+          failure: ""
         }
       ]
     },
     Event {
-      caption: "Abandoned Weapon Rack",
-      description: "An old weapon rack remains intact.",
+      caption: "Ominous Banner Left Behind",
+      description: "You find a menacing banner left behind, radiating darkness and unknown energies.",
       actions: vec![
         Action {
-          caption: "Search carefully",
-          attribute_check: vec![INT, LCK],
-          success: ActionResult::Result {
-            label: "You discover superior, forgotten weapons.",
-            consequences: vec![BonusToAllSTR]
-          },
-          partial_success: ActionResult::Result {
-            label: "You find rusty weapons and accidentally get a minor cut.",
-            consequences: vec![BonusToHeroSTR, SmallDamageToHero]
-          },
-          failure: ActionResult::Result {
-            label: "You injure yourself reaching carelessly through rusted metal.",
-            consequences: vec![MediumDamageToHero]
-          }
+          caption: "Examine mystical banner carefully",
+          attribute_check: vec![
+            INT,
+            LCK
+          ],
+          success: "A dark enchantment yields powers to you for future fights!",
+          partial_success: "You harness limited power from it but suffer mystical backlash.",
+          failure: "The banner's curse severely harms and weakens you."
+        },
+        Action {
+          caption: "Destroy it decisively",
+          attribute_check: vec![
+            STR
+          ],
+          success: "Banner destroyed safely, removing a future sinister threat.",
+          partial_success: "The banner's destruction releases painful magic, hurting you slightly.",
+          failure: "An explosion injures you seriously when banner destruction backfires."
+        },
+        Action {
+          caption: "Keep banner as a trophy",
+          attribute_check: vec![
+            STA,
+            LCK
+          ],
+          success: "You bravely carry it, proudly boosting allies' morale later.",
+          partial_success: "You take it, but its dark aura slightly saps your stamina.",
+          failure: "Its sinister curse cripples your strength immediately."
+        },
+        Action {
+          caption: "Wisely decide to ignore the corrupted object",
+          attribute_check: vec![],
+          success: "You avoid any risks, leaving evil untouched and harmless for now.",
+          partial_success: "",
+          failure: ""
+        }
+      ]
+    },
+    Event {
+      caption: "Secret Passage Uncovered",
+      description: "Your battle hastily revealed an old, forgotten passageway leading into darkness.",
+      actions: vec![
+        Action {
+          caption: "Explore passage bravely",
+          attribute_check: vec![
+            LCK,
+            INT
+          ],
+          success: "You uncover hidden treasure stashed long ago, wealth now yours!",
+          partial_success: "You find minor valuables in the dim corridor but are wounded by traps within.",
+          failure: "Passage collapses slightly, causing grave immediate injuries."
+        },
+        Action {
+          caption: "Seal the passage quickly",
+          attribute_check: vec![
+            STR
+          ],
+          success: "You seal any future threats easily and quickly.",
+          partial_success: "You close the passage, straining yourself with small injuries.",
+          failure: "You severely injure yourself trying fruitlessly to block the path."
+        },
+        Action {
+          caption: "Mark it on a map and move along",
+          attribute_check: vec![],
+          success: "You wisely leave exploration to later adventurers.",
+          partial_success: "",
+          failure: ""
+        },
+        Action {
+          caption: "Rest at entrance briefly for recovery",
+          attribute_check: vec![
+            STA
+          ],
+          success: "You find peaceful rest, greatly restoring your strength.",
+          partial_success: "Your rest slightly restores you, but passage’s eerie aura leaves restless memories.",
+          failure: "No rest found, unsettling noises worsening your condition."
         }
       ]
     }

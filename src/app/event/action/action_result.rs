@@ -8,7 +8,7 @@ pub enum ActionResult {
     None,
     Result {
         label: &'static str,
-        consequences: Vec<Consequence>,
+        consequences: Vec<i32>,
     },
 }
 
@@ -28,12 +28,13 @@ impl ActionResult {
     }
 
     pub fn consequences(&self) -> Option<&[Consequence]> {
-        match self {
-            Self::None => None,
-            ActionResult::Result {
-                label,
-                consequences,
-            } => Some(consequences.as_slice()),
-        }
+        None
+        // match self {
+        //     Self::None => None,
+        //     ActionResult::Result {
+        //         label,
+        //         consequences,
+        //     } => Some(consequences.as_slice()),
+        // }
     }
 }

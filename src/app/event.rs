@@ -1,6 +1,7 @@
 pub mod action;
 pub mod events;
 
+use alloc::vec;
 use crate::app::event::action::Action;
 
 use alloc::vec::Vec;
@@ -23,19 +24,20 @@ impl Event {
         self.description
     }
 
-    pub fn actions(&self) -> &[Action] {
-        self.actions.as_slice()
+    pub fn actions(&self) -> Vec<Action> {
+        vec![]
+        // self.actions.as_slice()
     }
 
     pub fn validate(&self) {
-        if self.actions.is_empty() {
-            println!("VERR: No actions found");
-        }
-
-        for action in self.actions.iter() {
-            if matches!(action.success, ActionResult::None) {
-                println!("VERR: No Succeeded action");
-            }
-        }
+        // if self.actions.is_empty() {
+        //     println!("VERR: No actions found");
+        // }
+        //
+        // for action in self.actions.iter() {
+        //     if matches!(action.success, ActionResult::None) {
+        //         println!("VERR: No Succeeded action");
+        //     }
+        // }
     }
 }

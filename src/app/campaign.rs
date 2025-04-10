@@ -30,30 +30,40 @@ pub struct Campaign {
 impl Campaign {
 
     pub fn new(info: CampaignInfo, missions: Vec<Mission>) -> Campaign {
-        todo!()
+        Campaign {
+            adventure: Adventure::GreenInvaders,
+            first_mission_id: MissionId(1),
+            missions: BTreeMap::new(),
+            events: Vec::new(),
+        }
     }
     pub fn load(adventure: Adventure) -> Option<Self> {
-        let missions = Mission::load(adventure.clone())?;
+        println!("Loading Campaign",);
+        let campaign = adventure.load();
+        println!("Loaded Campaign",);
+        return None;
 
-        let first_mission_id = match missions.first() {
-            Some(mission) => mission.id(),
-            None => {
-                println!("Campaign loaded with empty missions");
-                return None;
-            }
-        };
-
-        let mut map = BTreeMap::new();
-        for mission in missions.into_iter() {
-            map.insert(mission.id(), mission);
-        }
-
-        Some(Self {
-            adventure,
-            first_mission_id,
-            missions: map,
-            events: all_events(),
-        })
+        // let missions = Mission::load(adventure.clone())?;
+        //
+        // let first_mission_id = match missions.first() {
+        //     Some(mission) => mission.id(),
+        //     None => {
+        //         println!("Campaign loaded with empty missions");
+        //         return None;
+        //     }
+        // };
+        //
+        // let mut map = BTreeMap::new();
+        // for mission in missions.into_iter() {
+        //     map.insert(mission.id(), mission);
+        // }
+        //
+        // Some(Self {
+        //     adventure,
+        //     first_mission_id,
+        //     missions: map,
+        //     events: all_events(),
+        // })
     }
 
     pub fn adventure(&self) -> Adventure {

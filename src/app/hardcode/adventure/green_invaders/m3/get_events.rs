@@ -1,5 +1,4 @@
 
-use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::consequence::Consequence::*;
 use crate::app::event::action::Action;
 use crate::app::event::events::Events;
@@ -11,307 +10,207 @@ pub fn get_events() -> Events {
     Events {
   events: vec![
     Event {
-      caption: "Goblin King's Hidden Stash",
-      description: "After defeating the goblin chief, you notice his throne slightly askew, suggesting something hidden behind.",
+      caption: "Scattered Goblin Loot",
+      description: "The defeated Goblins dropped loot bags. They could hold treasures or traps.",
       actions: vec![
         Action {
-          caption: "Move the throne gently aside",
-          attribute_check: vec![
-            STR,
-            STA
-          ],
-          success: ActionResult::Result {
-            label: "You smoothly move the throne aside without trouble, uncovering useful supplies.",
-            consequences: vec![
-              OnePotionToAll,
-              HealAll
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You manage to shift the heavy throne, though strain yourself in the process. Still, some treasure is found.",
-            consequences: vec![
-              OnePotionToHero,
-              TraumaToHeroSTA
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You strain your muscles badly without any positive result.",
-            consequences: vec![
-              MediumDamageToHero,
-              TraumaToHeroSTA
-            ]
-          }
-        },
-        Action {
-          caption: "Search it carefully for traps first",
+          caption: "Carefully inspect loot bags",
           attribute_check: vec![
             INT,
             AGL
           ],
-          success: ActionResult::Result {
-            label: "With your sharp senses, you disarm a concealed spike trap and obtain a precious potion cache.",
-            consequences: vec![
-              CoupleOfPotionsToHero,
-              BonusToHeroINT
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You find the trap but trigger it accidentally, suffering small injuries yet retrieving a potion.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You trigger an unseen trap painfully.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
+          success: "You skillfully avoid triggers, discovering useful items.",
+          partial_success: "You gain some treasure but accidentally trigger a minor trap causing slight injury.",
+          failure: "A concealed trap springs, causing significant injury and scattered loot."
         },
         Action {
-          caption: "Break the throne open forcefully",
+          caption: "Kick open the bags forcefully",
           attribute_check: vec![
             STR
           ],
-          success: ActionResult::Result {
-            label: "You smash open the throne, showers of gold unveil hidden riches.",
-            consequences: vec![
-              LvlUpHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You break the throne, but splinters hurt you, while you find some items.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You painfully injure yourself as the throne withstands your brute force.",
-            consequences: vec![
-              MediumDamageToHero,
-              TraumaToHeroSTR
-            ]
-          }
+          success: "You boldly scatter the loot without harm. Useful goods revealed!",
+          partial_success: "The force reveals some useful items, but also injures you slightly.",
+          failure: "The loot bag explodes violently, seriously injuring you."
         },
         Action {
-          caption: "Leave the throne untouched",
+          caption: "Ignore the suspicious loot bags",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You wisely decide not to take risks and back away.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
-        }
-      ]
-    },
-    Event {
-      caption: "Captured Villagers",
-      description: "Goblin prisoners huddle frightened in the corner. They need your help to return home safely.",
-      actions: vec![
-        Action {
-          caption: "Escort villagers to safety",
-          attribute_check: vec![
-            STA,
-            AGL
-          ],
-          success: ActionResult::Result {
-            label: "You safely guide villagers home. They're immensely grateful, boosting your team's morale.",
-            consequences: vec![
-              HealAll,
-              BonusToAllSTA
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You manage an escort, though goblin ambushers lightly wound your party.",
-            consequences: vec![
-              SmallDamageToAll,
-              BonusToHeroSTA
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Ambushed during escort, your team is injured protecting the villagers.",
-            consequences: vec![
-              MediumDamageToAll
-            ]
-          }
+          success: "You decide caution is wise and pass by unharmed.",
+          partial_success: "",
+          failure: ""
         },
         Action {
-          caption: "Let villagers find their own way",
-          attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You save time but are haunted by guilt briefly.",
-            consequences: vec![
-              TraumaToHeroLCK
-            ]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          caption: "Collect bags to examine later",
+          attribute_check: vec![
+            STA
+          ],
+          success: "You successfully gather loot safely for later investigation.",
+          partial_success: "You manage to carry most of the loot but strain yourself slightly.",
+          failure: "You drop the loot, scattering potentially valuable items and injuring yourself."
         }
       ]
     },
     Event {
-      caption: "Suspicious Goblin Totem",
-      description: "A bizarre goblin totem radiates magical energy, standing defiantly in the clearing.",
+      caption: "Goblin Secret Passage",
+      description: "Upon clearing the area, you spot an odd, makeshift entrance, half-hidden by junk and debris.",
       actions: vec![
         Action {
-          caption: "Analyze and dispel its magic",
-          attribute_check: vec![
-            INT
-          ],
-          success: ActionResult::Result {
-            label: "Your knowledge removes its enchantment, improving your intellect.",
-            consequences: vec![
-              DoubleBonusToHeroINT
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You partly disrupt the magic, it hurts you slightly but grants insights.",
-            consequences: vec![
-              BonusToHeroINT,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Powerful backlash leaves your mind momentarily dazed and hurting.",
-            consequences: vec![
-              MediumDamageToHero,
-              TraumaToHeroINT
-            ]
-          }
-        },
-        Action {
-          caption: "Smash the totem to pieces",
-          attribute_check: vec![
-            STR
-          ],
-          success: ActionResult::Result {
-            label: "Destroyed easily, lifting morale and strengthening your resolve.",
-            consequences: vec![
-              BonusToAllSTR
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "Your brute force shatters the totem with minor mystical injury.",
-            consequences: vec![
-              BonusToHeroSTR,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Mystic force deflects your blow painfully.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
-        }
-      ]
-    },
-    Event {
-      caption: "Goblin Ambushers",
-      description: "A few surviving goblins leap from hiding spots for one last attack.",
-      actions: vec![
-        Action {
-          caption: "Swiftly counter-attack",
+          caption: "Carefully move debris aside",
           attribute_check: vec![
             AGL,
             LCK
           ],
-          success: ActionResult::Result {
-            label: "Your swift reaction crushes the ambush entirely, enhancing agility.",
-            consequences: vec![
-              BonusToHeroAGL
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You defeat ambushers at personal risk, taking minor damage.",
-            consequences: vec![
-              BonusToHeroAGL,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Caught by surprise, you suffer injuries from sneak attacks.",
-            consequences: vec![
-              MediumDamageToAll
-            ]
-          }
+          success: "You quietly uncover a safe hidden passageway leading to minor supplies!",
+          partial_success: "You make noise and expose minimal loot, attracting minor injury from fallen debris.",
+          failure: "An improvised trap triggers, inflicting significant injury."
+        },
+        Action {
+          caption: "Force your way through by brute strength",
+          attribute_check: vec![
+            STR
+          ],
+          success: "Your strength reveals a hidden chamber filled with useful weapons!",
+          partial_success: "The entrance yields, but you injure yourself slightly amidst the wreckage.",
+          failure: "The structure collapses on you, inflicting serious damage."
+        },
+        Action {
+          caption: "Study the entrance and surroundings",
+          attribute_check: vec![
+            INT
+          ],
+          success: "Insightful investigation reveals a concealed switch unlocking the area safely.",
+          partial_success: "Your observations yield minimal clues, injuring yourself lightly during tests.",
+          failure: "Misjudging the structure leads to a painful injury as debris falls."
+        },
+        Action {
+          caption: "Walk away, sensing danger",
+          attribute_check: vec![],
+          success: "You wisely decide this is not worth the risk.",
+          partial_success: "",
+          failure: ""
         }
       ]
     },
     Event {
-      caption: "Goblin Weapon Cache",
-      description: "Hidden weapons lie scattered, indicating a tactical goblin reserve.",
+      caption: "Hidden Goblin Survivor",
+      description: "As silence settles, slight rustling emerges from under wooden planks—a hidden survivor perhaps?",
       actions: vec![
         Action {
-          caption: "Loot cache thoroughly",
+          caption: "Swiftly lift the planks away",
+          attribute_check: vec![
+            STR,
+            AGL
+          ],
+          success: "You uncover a small Goblin begging for mercy, handing you valuable intel in gratitude.",
+          partial_success: "You free the Goblin, who aggressively attempts escape, slightly injuring you.",
+          failure: "The panicked Goblin leaps out fiercely stabbing you before fleeing."
+        },
+        Action {
+          caption: "Calmly persuade whoever is under there",
+          attribute_check: vec![
+            INT,
+            LCK
+          ],
+          success: "The scared Goblin emerges peacefully, providing precious hidden treasure locations.",
+          partial_success: "The Goblin cautiously emerges but distrusts you, providing minimal information.",
+          failure: "The Goblin screams, spooking you and causing slight injuries in chaos."
+        },
+        Action {
+          caption: "Leave the noise alone",
+          attribute_check: vec![],
+          success: "Better safe than dealing with panicking Goblins. You leave peacefully.",
+          partial_success: "",
+          failure: ""
+        },
+        Action {
+          caption: "Burn the hiding spot",
+          attribute_check: vec![
+            INT
+          ],
+          success: "You eliminate a hidden Goblin without trouble, the area is secure.",
+          partial_success: "The Goblin escapes panicked, slightly harming you in the escape.",
+          failure: "Fire spreads rapidly, injuring you significantly."
+        }
+      ]
+    },
+    Event {
+      caption: "Suspicious Goblin Idol",
+      description: "You stumble across a primitive Goblin idol resting atop makeshift altar, possibly cursed—or blessed?",
+      actions: vec![
+        Action {
+          caption: "Examine cautiously from a safe distance",
+          attribute_check: vec![
+            INT
+          ],
+          success: "Your assessment reveals hidden gems in the idol without triggering any curses.",
+          partial_success: "You misjudge slightly, triggering minor magical backlash, lightly injuring you.",
+          failure: "Misinterpretation causes a magical trap to explode, seriously hurting you."
+        },
+        Action {
+          caption: "Boldly seize the idol",
+          attribute_check: vec![
+            LCK
+          ],
+          success: "Fortune favors you! The idol radiates positivity, revitalizing you.",
+          partial_success: "You grasp the idol, experiencing mixed blessings causing brief dizziness.",
+          failure: "A strong curse kicks in, immediately harming you."
+        },
+        Action {
+          caption: "Destroy idol from distance",
           attribute_check: vec![
             AGL
           ],
-          success: ActionResult::Result {
-            label: "You safely retrieve potions from fortress stash.",
-            consequences: vec![
-              CoupleOfPotionsToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You get potions, but traps cause a small injury.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "A hidden trap wounds you seriously.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
+          success: "Idol shatters harmlessly, dropping useful materials.",
+          partial_success: "You succeed but a minor magical spark damages you lightly.",
+          failure: "The idol violently explodes, heavily injuring you."
         },
         Action {
-          caption: "Ignore the weapons",
+          caption: "Leave idol untouched",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "Safely avoid potential risks and move ahead.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "You deem it safer to not meddle in Goblin superstitions.",
+          partial_success: "",
+          failure: ""
         }
       ]
     },
     Event {
-      caption: "Secret Goblin Tunnel",
-      description: "You discover a shady tunnel probably leading to sinister plots.",
+      caption: "Forgotten Prisoners",
+      description: "Ragged cages hold Moruvian prisoners, overlooked amidst battle.",
       actions: vec![
         Action {
-          caption: "Collapse the tunnel entrance",
+          caption: "Quickly and efficiently unlock cages",
           attribute_check: vec![
-            STR,
-            STA
+            AGL,
+            INT
           ],
-          success: ActionResult::Result {
-            label: "You close the tunnel effectively, quelling goblin reinforcements.",
-            consequences: vec![
-              LvlUpHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "Success, but fatigue and mild injury occurs.",
-            consequences: vec![
-              BonusToHeroSTA,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Tunnel partially collapses on you.",
-            consequences: vec![
-              MediumDamageToHero,
-              TraumaToHeroSTA
-            ]
-          }
+          success: "Grateful prisoners reward your deeds promptly.",
+          partial_success: "Rescue succeeds, but you injure your hand on rusty locks.",
+          failure: "Mishandling triggers hidden trap, injuring yourself badly."
+        },
+        Action {
+          caption: "Smash cages open forcefully",
+          attribute_check: vec![
+            STR
+          ],
+          success: "The prisoners rush out joyfully, blessing your strength with gratitude and useful help.",
+          partial_success: "You break cages open, but prisoners rush out in panic, injuring you slightly.",
+          failure: "Prisoners injure you badly in panic, failing rescue entirely."
+        },
+        Action {
+          caption: "Prioritize other matters and leave prisoners temporarily",
+          attribute_check: vec![],
+          success: "You leave prisoners behind for now, hoping others can handle this matter.",
+          partial_success: "",
+          failure: ""
+        },
+        Action {
+          caption: "Investigate surroundings first",
+          attribute_check: vec![
+            INT
+          ],
+          success: "You discover concealed mechanism, releasing prisoners without danger.",
+          partial_success: "You spot a mechanism but injure yourself slightly operating it.",
+          failure: "Mechanism traps you painfully, causing severe injury."
         }
       ]
     }

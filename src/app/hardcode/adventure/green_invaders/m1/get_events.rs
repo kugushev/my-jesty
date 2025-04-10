@@ -1,5 +1,4 @@
 
-use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::consequence::Consequence::*;
 use crate::app::event::action::Action;
 use crate::app::event::events::Events;
@@ -20,51 +19,18 @@ pub fn get_events() -> Events {
             AGL,
             LCK
           ],
-          success: ActionResult::Result {
-            label: "You manage to deftly uncover the hidden goodies without triggering any traps.",
-            consequences: vec![
-              CoupleOfPotionsToHero,
-              BonusToHeroLCK
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You find useful potions, but trigger a small trap.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "A concealed trap triggers and hurts you badly.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
+          success: "You manage to deftly uncover the hidden goodies without triggering any traps.",
+          partial_success: "You find useful potions, but trigger a small trap.",
+          failure: "A concealed trap triggers and hurts you badly."
         },
         Action {
           caption: "Smash the cache open",
           attribute_check: vec![
             STR
           ],
-          success: ActionResult::Result {
-            label: "You violently open the cache, grabbing its valuables.",
-            consequences: vec![
-              OnePotionToAll
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "The cache breaks along with some potions, slightly hurting you.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You damage the potions and hurt yourself badly.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
+          success: "You violently open the cache, grabbing its valuables.",
+          partial_success: "The cache breaks along with some potions, slightly hurting you.",
+          failure: "You damage the potions and hurt yourself badly."
         },
         Action {
           caption: "Take cache back to town intact",
@@ -72,37 +38,16 @@ pub fn get_events() -> Events {
             STR,
             STA
           ],
-          success: ActionResult::Result {
-            label: "You deliver the stolen goods to the villagers, earning their honest appreciation.",
-            consequences: vec![
-              HealAll,
-              BonusToHeroSTA
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "It's heavy! You manage to deliver some of the cache contents back to town but hurt yourself in the process.",
-            consequences: vec![
-              SmallDamageToHero,
-              LvlUpHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You drop the cache, breaking everything inside and hurting yourself.",
-            consequences: vec![
-              MediumDamageToHero,
-              TraumaToHeroSTA
-            ]
-          }
+          success: "You deliver the stolen goods to the villagers, earning their honest appreciation.",
+          partial_success: "It's heavy! You manage to deliver some of the cache contents back to town but hurt yourself in the process.",
+          failure: "You drop the cache, breaking everything inside and hurting yourself."
         },
         Action {
           caption: "Ignore the cache and move on",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You decide it's not worth the effort and move ahead.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "You decide it's not worth the effort and move ahead.",
+          partial_success: "",
+          failure: ""
         }
       ]
     },
@@ -115,52 +60,18 @@ pub fn get_events() -> Events {
           attribute_check: vec![
             INT
           ],
-          success: ActionResult::Result {
-            label: "You safely rescue a thankful villager, who shares medicinal aid.",
-            consequences: vec![
-              OnePotionToHero,
-              LvlUpHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You free the villager, but strain yourself while doing so.",
-            consequences: vec![
-              OnePotionToHero,
-              TraumaToHeroSTR
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You badly injure yourself while opening the barrel.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
+          success: "You safely rescue a thankful villager, who shares medicinal aid.",
+          partial_success: "You free the villager, but strain yourself while doing so.",
+          failure: "You badly injure yourself while opening the barrel."
         },
         Action {
           caption: "Break barrel forcefully",
           attribute_check: vec![
             STR
           ],
-          success: ActionResult::Result {
-            label: "The barrel opens easily and the grateful villager rewards you with gifts.",
-            consequences: vec![
-              CoupleOfPotionsToHero
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You rescue the villager but also hurt yourself.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "The barrel breaks and injures you badly, and angers the villager.",
-            consequences: vec![
-              MediumDamageToHero,
-              TraumaToHeroLCK
-            ]
-          }
+          success: "The barrel opens easily and the grateful villager rewards you with gifts.",
+          partial_success: "You rescue the villager but also hurt yourself.",
+          failure: "The barrel breaks and injures you badly, and angers the villager."
         },
         Action {
           caption: "Carry barrel back intact",
@@ -168,37 +79,16 @@ pub fn get_events() -> Events {
             STR,
             STA
           ],
-          success: ActionResult::Result {
-            label: "You deliver the barrel safely, villagers reward your heroic efforts.",
-            consequences: vec![
-              HealAll,
-              OnePotionToAll
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You strain yourself but manage to return safely to town, earning gratitude.",
-            consequences: vec![
-              SmallDamageToHero,
-              LvlUpHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You trip and drop barrel, hurt yourself and anger villagers.",
-            consequences: vec![
-              MediumDamageToHero,
-              TraumaToHeroAGL
-            ]
-          }
+          success: "You deliver the barrel safely, villagers reward your heroic efforts.",
+          partial_success: "You strain yourself but manage to return safely to town, earning gratitude.",
+          failure: "You trip and drop barrel, hurt yourself and anger villagers."
         },
         Action {
           caption: "Ignore suspicious barrel",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You ignore the sounds and move away, better not risk it.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "You ignore the sounds and move away, better not risk it.",
+          partial_success: "",
+          failure: ""
         }
       ]
     },
@@ -212,36 +102,16 @@ pub fn get_events() -> Events {
             INT,
             LCK
           ],
-          success: ActionResult::Result {
-            label: "You find valuable items hidden among ruins.",
-            consequences: vec![
-              OnePotionToAll,
-              BonusToHeroINT
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "You locate something useful but hurt yourself on sharp debris.",
-            consequences: vec![
-              OnePotionToHero,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Your search yields only injuries from sharp metal scraps.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
+          success: "You find valuable items hidden among ruins.",
+          partial_success: "You locate something useful but hurt yourself on sharp debris.",
+          failure: "Your search yields only injuries from sharp metal scraps."
         },
         Action {
           caption: "Quickly scan area and move on",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You gather nothing of interest and waste no more time.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "You gather nothing of interest and waste no more time.",
+          partial_success: "",
+          failure: ""
         }
       ]
     },
@@ -254,35 +124,16 @@ pub fn get_events() -> Events {
           attribute_check: vec![
             INT
           ],
-          success: ActionResult::Result {
-            label: "You find an intact weapon, boosting combat morale.",
-            consequences: vec![
-              BonusToAllSTR
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "Weapons are usable but damaged, minor scratches sustained.",
-            consequences: vec![
-              BonusToHeroSTR,
-              SmallDamageToHero
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "Weapons crumble as you handle them, injuring yourself.",
-            consequences: vec![
-              MediumDamageToHero
-            ]
-          }
+          success: "You find an intact weapon, boosting combat morale.",
+          partial_success: "Weapons are usable but damaged, minor scratches sustained.",
+          failure: "Weapons crumble as you handle them, injuring yourself."
         },
         Action {
           caption: "Ignore the goblin clutter",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You rightly avoid wasting time on useless junk.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "You rightly avoid wasting time on useless junk.",
+          partial_success: "",
+          failure: ""
         }
       ]
     },
@@ -296,37 +147,16 @@ pub fn get_events() -> Events {
             STA,
             LCK
           ],
-          success: ActionResult::Result {
-            label: "It miraculously revitalizes you!",
-            consequences: vec![
-              HealAll,
-              BonusToHeroSTA
-            ]
-          },
-          partial_success: ActionResult::Result {
-            label: "It tastes awful but revitalizes slightly.",
-            consequences: vec![
-              HealHero,
-              TraumaToHeroINT
-            ]
-          },
-          failure: ActionResult::Result {
-            label: "You become violently ill immediately!",
-            consequences: vec![
-              MediumDamageToHero,
-              TraumaToHeroSTA
-            ]
-          }
+          success: "It miraculously revitalizes you!",
+          partial_success: "It tastes awful but revitalizes slightly.",
+          failure: "You become violently ill immediately!"
         },
         Action {
           caption: "Decide wisely to not drink it",
           attribute_check: vec![],
-          success: ActionResult::Result {
-            label: "You step away, suspecting only bad things from it.",
-            consequences: vec![]
-          },
-          partial_success: ActionResult::None,
-          failure: ActionResult::None
+          success: "You step away, suspecting only bad things from it.",
+          partial_success: "",
+          failure: ""
         }
       ]
     }

@@ -24,41 +24,43 @@ impl EventMenuSelectAction {
         player_squad: &Heroes,
         app_ctx: &mut AppContext,
     ) -> Option<EventMenuState> {
-        let selected_action = event.actions().get(selected);
-        let selected_action = if let Some(action) = selected_action {
-            action
-        } else {
-            println!(
-                "Selected {} action does not exist in {}",
-                selected,
-                event.actions().len()
-            );
+        // let selected_action = event.actions().get(selected);
+        // let selected_action = if let Some(action) = selected_action {
+        //     action
+        // } else {
+        //     println!(
+        //         "Selected {} action does not exist in {}",
+        //         selected,
+        //         event.actions().len()
+        //     );
             return None;
-        };
+        // };
 
-        let new_state = if selected_action.attribute_check().is_empty() {
-            let rand_hero = app_ctx
-                .random()
-                .next_range(0, player_squad.heroes().len() as i32);
-            let rand_hero = &player_squad.heroes()[rand_hero as usize];
+        // let new_state = if selected_action.attribute_check().is_empty() {
+        //     let rand_hero = app_ctx
+        //         .random()
+        //         .next_range(0, player_squad.heroes().len() as i32);
+        //     let rand_hero = &player_squad.heroes()[rand_hero as usize];
+        //
+        //     let result = selected_action.success();
+        //     let (label, consequences) = match result {
+        //         ActionResult::Result {
+        //             label,
+        //             consequences,
+        //         } => (*label, consequences.clone()),
+        //         ActionResult::None => {
+        //             println!("Invalid success action, looks line bug");
+        //             ("Ok", vec![])
+        //         }
+        //     };
+        //
+        //     EventMenuState::results(rand_hero.id(), label, consequences)
+        // } else {
+        //     EventMenuState::select_hero(player_squad, selected_action)
+        // };
+        //
+        // Some(new_state)
 
-            let result = selected_action.success();
-            let (label, consequences) = match result {
-                ActionResult::Result {
-                    label,
-                    consequences,
-                } => (*label, consequences.clone()),
-                ActionResult::None => {
-                    println!("Invalid success action, looks line bug");
-                    ("Ok", vec![])
-                }
-            };
-
-            EventMenuState::results(rand_hero.id(), label, consequences)
-        } else {
-            EventMenuState::select_hero(player_squad, selected_action)
-        };
-
-        Some(new_state)
+        None
     }
 }

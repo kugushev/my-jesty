@@ -19,14 +19,17 @@ pub struct MissionBuilder {
 }
 
 impl MissionBuilder {
-    pub(crate) fn build(&self) -> Mission {
-        todo!()
+    pub(crate) fn build(self) -> Mission {
+        Mission {
+            model: self.info,
+            root: String::new()
+        }
     }
 }
 
 pub struct Mission {
     root: String,
-    model: Model,
+    model: MissionInfo,
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
