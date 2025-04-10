@@ -9,20 +9,24 @@ pub mod mission;
 use crate::app::campaign::adventure::Adventure;
 use crate::app::campaign::mission::{Mission, MissionId};
 use crate::app::common::io::open_text_file;
+use crate::app::event::events::all_events;
+use crate::app::event::Event;
 use alloc::collections::BTreeMap;
-use alloc::format;
 use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
+use pd::fs::Fs;
 
 pub struct Campaign {
     adventure: Adventure,
     first_mission_id: MissionId,
     missions: BTreeMap<MissionId, Mission>,
+    events: Vec<Event>,
 }
 
 impl Campaign {
     pub fn load(adventure: Adventure) -> Option<Self> {
         let missions = Mission::load(adventure.clone())?;
-        // todo: add validation
 
         let first_mission_id = match missions.first() {
             Some(mission) => mission.id(),
@@ -32,23 +36,16 @@ impl Campaign {
             }
         };
 
-        println!("Fun with bTree start");
         let mut map = BTreeMap::new();
         for mission in missions.into_iter() {
             map.insert(mission.id(), mission);
         }
 
-        println!("Fun with bTree finish");
-
-        // Ok(Self{
-        //     adventure,
-        //     first_mission_id: MissionId(0)
-        // })
-
         Some(Self {
             adventure,
             first_mission_id,
             missions: map,
+            events: all_events(),
         })
     }
 
@@ -78,120 +75,74 @@ impl Campaign {
         let path = format!("{}/outro_fail.txt", self.adventure.root());
         open_text_file(&path)
     }
-}
 
-// impl Campaign {
-//     pub fn load(info: Campaigns) -> Option<Box<Campaign>> {
-//         Self::test_event();
-//
-//         // let buf = Self::open_file(info);
-//         // let buf = match buf {
-//         //     Ok(buf) => buf,
-//         //     Err(err) => {
-//         //         println!("Filesystem error{err}");
-//         //         return None;
-//         //     }
-//         // };
-//         //
-//         // let json = String::from_utf8(buf);
-//         // let json = match json {
-//         //     Ok(json) => json,
-//         //     Err(err) => {
-//         //         println!("Error from_utf8 {err}");
-//         //         return None;
-//         //     }
-//         // };
-//
-//         // unsafe {
-//         //     let mut pd_json = (*pd::sys::API).json;
-//         //     let decode = (*pd_json).decodeString.unwrap();
-//         //
-//         //     let path = CString::new(json.as_ref());
-//         //     let path = match path {
-//         //         Ok(p) => {p}
-//         //         Err(e) => {
-//         //             println!("Null error {e}");
-//         //             return None;
-//         //         }
-//         //     };
-//         //
-//         //     decode()
-//         // }
-//         // let parsed = JSONValue::load(&json);
-//         // let name = parsed.get_key_value("name");
-//         // match name {
-//         //     Ok(_) => {}
-//         //     Err(e) => {
-//         //         println!("Parsing campaign name error: {e}");
-//         //     }
-//         // }
-//         //
-//         // let events = parsed.get_key_value("events");
-//         // match events {
-//         //     Ok(e) => {
-//         //
-//         //
-//         //     }
-//         //     Err(e) => {
-//         //         println!("Parsing campaign name error: {e}");
-//         //     }
-//         // }
-//
-//         // let values = serde_json::from_str::<Value>(&json);
-//         // match values {
-//         //     Ok(value) => {}
-//         //     Err(err) => {
-//         //         println!("Error parsing json: {}", err);
-//         //     }
-//         // }
-//
-//         None
-//         // let campaign = serde_json::from_str::<Box<Campaign>>(&json);
-//         // match campaign {
-//         //     Ok(campaign) => Some(campaign),
-//         //     Err(err) => {
-//         //         println!("Error parsing json: {}", err);
-//         //         None
-//         //     }
-//         // }
-//     }
-//
-//     fn test_event() {
-//         let file = Self::open_test_file().expect("Open test file");
-//         let json = String::from_utf8(file).expect("File to string");
-//
-//         let values = serde_json::from_str::<Value>(&json);
-//         match values {
-//             Ok(value) => {
-//                 println!("{:?}", value)
-//             }
-//             Err(err) => {
-//                 println!("Error parsing json: {}", err);
-//             }
-//         }
-//         // let event = serde_json::from_str::<Event>(&json).expect("Parse event json");
-//         // println!("{} \n {} \n Events: {}", event.caption, event.description, event.actions.len());
-//     }
-//
-//     fn open_test_file() -> Result<Vec<u8>, ApiError> {
-//         let fs = Fs::Cached();
-//         let path = "assets/text/campaigns/Green_Invaders/m1/events1/event0.json";
-//         let info = fs.metadata(&path)?;
-//         let mut file = fs.open(&path, FileOptions::new().read(true).read_data(true))?;
-//
-//         let mut buf = vec![0_u8; info.size as usize];
-//         file.read(&mut buf, info.size)?;
-//         Ok(buf)
-//     }
-//
-//     fn open_file(info: Campaigns) -> Result<Vec<u8>, ApiError> {
-//         let fs = Fs::Cached();
-//         let path = info.root();
-//         let info = fs.metadata(&path)?;
-//         let mut file = fs.open(&path, FileOptions::new().read(true).read_data(true))?;
-//
-//         let mut buf = vec![0_u8; info.size as usize];
-//         file.read(&mut buf, info.size)?;
-//         Ok(buf)
-//     }
-// }
+    pub fn validate(&self) {
+        println!("Validating campaign");
+        match self.load_intro() {
+            None => println!("VERR: No Intro"),
+            Some(_) => println!("Intro loaded successfully"),
+        }
+        match self.load_outro_victory() {
+            None => println!("VERR: No Intro"),
+            Some(_) => println!("Intro loaded successfully"),
+        }
+        match self.load_outro_fail() {
+            None => println!("VERR: No Intro"),
+            Some(_) => println!("Intro loaded successfully"),
+        }
+
+        self.validate_missions_ordering();
+        self.validate_missions();
+        self.validate_events();
+    }
+
+    fn validate_missions_ordering(&self) {
+        match self.missions.get(&self.first_mission_id) {
+            None => println!("VERR: First mission not found"),
+            Some(_) => println!("First mission is OK"),
+        }
+
+        for mission in self.missions.values() {
+            {
+                let success = mission.next_mission_success();
+                if !success.is_game_over() && !success.is_victory() {
+                    if !self.missions.contains_key(&success) {
+                        println!(
+                            "VERR: No mission found for success from {:?}. Id that not found {:?}",
+                            mission.id(),
+                            success
+                        );
+                    }
+                }
+            }
+            {
+                let failure = mission.next_mission_failure();
+                if !failure.is_game_over() && !failure.is_victory() {
+                    if !self.missions.contains_key(&failure) {
+                        println!(
+                            "VERR: No mission found for failure from {:?}. Id that not found {:?}",
+                            mission.id(),
+                            failure
+                        );
+                    }
+                }
+            }
+        }
+
+        println!("All missions are valid")
+    }
+
+    fn validate_missions(&self) {
+        for mission in self.missions.values() {
+            println!("Validate mission {:?}", mission.id());
+            mission.validate();
+        }
+    }
+
+    fn validate_events(&self) {
+        println!("Validating events");
+        for event in self.events.iter() {
+            event.validate();
+        }
+    }
+}

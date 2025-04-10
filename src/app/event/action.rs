@@ -1,4 +1,4 @@
-mod action_result;
+pub mod action_result;
 pub mod attribute_check_result;
 pub mod consequence;
 
@@ -13,11 +13,11 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Deserialize)]
 pub struct Action {
-    caption: String,
-    attribute_check: Vec<CharacterAttribute>,
-    success: ActionResult,
-    partial_success: Option<ActionResult>,
-    failure: Option<ActionResult>,
+    pub(super) caption: &'static str,
+    pub(super) attribute_check: Vec<CharacterAttribute>,
+    pub(super) success: ActionResult,
+    pub(super) partial_success: ActionResult,
+    pub(super) failure: ActionResult,
 }
 
 impl Action {
@@ -46,13 +46,14 @@ impl Action {
     pub fn success(&self) -> &ActionResult {
         &self.success
     }
-    pub fn partial_success(&self) -> Option<&ActionResult> {
-        self.partial_success.as_ref()
+    pub fn partial_success(&self) -> &ActionResult {
+        &self.partial_success
     }
 
-    pub fn failure(&self) -> Option<&ActionResult> {
-        self.failure.as_ref()
+    pub fn failure(&self) -> &ActionResult {
+        &self.failure
     }
+
     pub fn execute(
         &self,
         character: CharacterStatsSnapshot,
@@ -80,18 +81,18 @@ impl Action {
         }
 
         // partial success check
-        if let Some(partial_success) = &self.partial_success {
+        if self.partial_success.has_result() {
             let partial_success_roll = rand.next_range(0, 2);
             if partial_success_roll == 1 {
                 println!("Executed Partial Success");
-                return partial_success;
+                return &self.partial_success;
             }
         }
 
         // failure
-        if let Some(failure) = &self.failure {
+        if self.failure.has_result() {
             println!("Executed Failure");
-            return failure;
+            return &self.failure;
         }
 
         // 0_o

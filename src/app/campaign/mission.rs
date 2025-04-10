@@ -1,6 +1,9 @@
 use crate::app::campaign::adventure::Adventure;
+use crate::app::campaign::location::Location;
+use crate::app::campaign::location_kind::LocationKind;
 use crate::app::campaign::locations::Locations;
 use crate::app::common::io::open_text_file;
+use crate::app::event::events::all_events;
 use crate::app::event::Event;
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::app::game::encounter::map::zone::Zone;
@@ -50,10 +53,7 @@ impl Mission {
                     model
                         .missions
                         .into_iter()
-                        .map(|model| Self {
-                            root: format!("{}m{}/", adventure.root(), model.id),
-                            model,
-                        })
+                        .map(|model| Self::new(adventure, model))
                         .collect(),
                 ),
                 Err(err) => {
@@ -64,6 +64,11 @@ impl Mission {
         } else {
             None
         }
+    }
+
+    fn new(adventure: Adventure, model: Model) -> Self {
+        let root = format!("{}m{}/", adventure.root(), model.id);
+        Self { root, model }
     }
 
     // todo: validate numbers
@@ -84,17 +89,17 @@ impl Mission {
     }
 
     pub fn load_briefing(&self) -> Option<String> {
-        let path = format!("{}/briefing.txt", self.root);
+        let path = format!("{}briefing.txt", self.root);
         open_text_file(&path)
     }
 
     pub fn load_debriefing_success(&self) -> Option<String> {
-        let path = format!("{}/debriefing_success.txt", self.root);
+        let path = format!("{}debriefing_success.txt", self.root);
         open_text_file(&path)
     }
 
     pub fn load_debriefing_failure(&self) -> Option<String> {
-        let path = format!("{}/debriefing_failure.txt", self.root);
+        let path = format!("{}debriefing_failure.txt", self.root);
         open_text_file(&path)
     }
 
@@ -117,7 +122,7 @@ impl Mission {
         let folder_path = self.get_events_folder(zone_id);
         let fs = Fs::Cached();
         let mut events_paths = vec![];
-        let read_dir_result = fs.read_dir(folder_path, |path| events_paths.push(path), true);
+        let read_dir_result = fs.read_dir(&folder_path, |path| events_paths.push(path), true);
         if read_dir_result.is_err() {
             println!("Folder events not found for zone {:?}", zone_id);
             return None;
@@ -129,11 +134,37 @@ impl Mission {
                 println!("No events found for zone {:?}", zone_id);
                 None
             }
-            Some(path) => Event::load(path),
+            Some(path) => {
+                // todo: use real event
+                // let full_path = format!("{}/{}", folder_path, path);
+                // Event::load(&full_path)
+                None
+            }
         }
     }
 
     fn get_events_folder(&self, zone_id: ZoneId) -> String {
         format!("{}events{}", self.root, zone_id.location_idx())
+    }
+
+    pub fn validate(&self) {
+        if self.load_briefing().is_none() {
+            println!("VERR: Missing briefing in {}", self.model.id);
+        }
+        if self.load_debriefing_success().is_none() {
+            println!("VERR: Missing debriefing success in {}", self.model.id);
+        }
+        if self.load_debriefing_failure().is_none() {
+            println!("VERR: Missing debriefing failure in {}", self.model.id);
+        }
+        let locations = match self.load_locations() {
+            None => {
+                println!("VERR: Missing locations in {}", self.model.id);
+                return;
+            }
+            Some(locations) => locations,
+        };
+
+        locations.validate();
     }
 }

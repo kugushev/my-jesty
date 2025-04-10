@@ -1,8 +1,10 @@
 use crate::app::app_context::AppContext;
+use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::Event;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_page::EventMenuPage;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_state::EventMenuState;
+use alloc::vec;
 
 pub(super) struct EventMenuSelectAction {
     pub page: EventMenuPage,
@@ -41,12 +43,18 @@ impl EventMenuSelectAction {
             let rand_hero = &player_squad.heroes()[rand_hero as usize];
 
             let result = selected_action.success();
+            let (label, consequences) = match result {
+                ActionResult::Result {
+                    label,
+                    consequences,
+                } => (*label, consequences.clone()),
+                ActionResult::None => {
+                    println!("Invalid success action, looks line bug");
+                    ("Ok", vec![])
+                }
+            };
 
-            EventMenuState::results(
-                rand_hero.id(),
-                result.label(),
-                result.consequences().to_vec(),
-            )
+            EventMenuState::results(rand_hero.id(), label, consequences)
         } else {
             EventMenuState::select_hero(player_squad, selected_action)
         };

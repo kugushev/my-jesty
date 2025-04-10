@@ -4,11 +4,15 @@ use crate::app::campaign::adventure::Adventure;
 use crate::app::campaign::Campaign;
 use crate::app::common::ui::buttons_list::ButtonsList;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use crate::app::event::Event;
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
 use alloc::string::{String, ToString};
+use alloc::vec::Vec;
+use alloc::{format, vec};
 use core::cell::RefCell;
+use pd::fs::Fs;
 use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
@@ -44,6 +48,8 @@ impl Home {
             let selected = Adventure::all()[selected];
             match Campaign::load(selected) {
                 Some(campaign) => {
+                    campaign.validate();
+
                     let heroes = HeroesInfo::generate(app_ctx.random());
                     app_ctx.open_scene(AppStateIntent::Game(campaign, heroes));
                 }

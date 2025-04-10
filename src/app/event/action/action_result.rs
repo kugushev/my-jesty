@@ -4,17 +4,36 @@ use alloc::vec::Vec;
 use serde::Deserialize;
 
 #[derive(Clone, Deserialize)]
-pub struct ActionResult {
-    label: String,
-    consequences: Vec<Consequence>,
+pub enum ActionResult {
+    None,
+    Result {
+        label: &'static str,
+        consequences: Vec<Consequence>,
+    },
 }
 
 impl ActionResult {
-    pub fn label(&self) -> &str {
-        &self.label
+    pub fn has_result(&self) -> bool {
+        matches!(self, Self::Result { .. })
     }
 
-    pub fn consequences(&self) -> &[Consequence] {
-        self.consequences.as_slice()
+    pub fn label(&self) -> &str {
+        match self {
+            Self::None => "none",
+            ActionResult::Result {
+                label,
+                consequences,
+            } => label,
+        }
+    }
+
+    pub fn consequences(&self) -> Option<&[Consequence]> {
+        match self {
+            Self::None => None,
+            ActionResult::Result {
+                label,
+                consequences,
+            } => Some(consequences.as_slice()),
+        }
     }
 }

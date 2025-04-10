@@ -29,6 +29,10 @@ impl Location {
         }
     }
 
+    pub fn id(&self) -> i32 {
+        self.id
+    }
+
     pub fn kind(&self) -> LocationKind {
         self.kind
     }

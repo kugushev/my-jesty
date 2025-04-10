@@ -1,42 +1,41 @@
 pub mod action;
+pub mod events;
 
-use crate::app::common::io::open_text_file;
 use crate::app::event::action::Action;
-use alloc::string::String;
+
 use alloc::vec::Vec;
 use serde::{Deserialize, Serialize};
+use crate::app::event::action::action_result::ActionResult;
 
 #[derive(Deserialize)]
 pub struct Event {
-    caption: String,
-    description: String,
-    actions: Vec<Action>,
+    pub(super) caption: &'static str,
+    pub(super) description: &'static str,
+    pub(super) actions: Vec<Action>,
 }
 
 impl Event {
-    pub fn load(path: &str) -> Option<Self> {
-        if let Some(json) = open_text_file(&path) {
-            match serde_json::from_str::<Event>(&json) {
-                Ok(event) => Some(event),
-                Err(err) => {
-                    println!("Error on deserializing event: {}", err);
-                    None
-                }
-            }
-        } else {
-            None
-        }
-    }
-
     pub fn caption(&self) -> &str {
-        self.caption.as_str()
+        self.caption
     }
 
     pub fn description(&self) -> &str {
-        self.description.as_str()
+        self.description
     }
 
     pub fn actions(&self) -> &[Action] {
         self.actions.as_slice()
+    }
+
+    pub fn validate(&self) {
+        if self.actions.is_empty() {
+            println!("VERR: No actions found");
+        }
+
+        for action in self.actions.iter() {
+            if matches!(action.success, ActionResult::None) {
+                println!("VERR: No Succeeded action");
+            }
+        }
     }
 }

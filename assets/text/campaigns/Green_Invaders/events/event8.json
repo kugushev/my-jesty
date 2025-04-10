@@ -1,0 +1,32 @@
+{
+  "caption": "Lingering Sparks",
+  "description": "Neglected by goblins, the forge’s embers become unstable, threatening unpredictable sparks.",
+  "actions": [
+    {
+      "caption": "Quickly douse the embers",
+      "attribute_check": [
+        "AGL"
+      ],
+      "success": {
+        "label": "You adeptly extinguish the embers, clearing a potential danger.",
+        "consequences": [
+          "BonusToHeroAGL",
+          "HealHero"
+        ]
+      },
+      "partial_success": {
+        "label": "The embers partly burn your hand, but danger is averted.",
+        "consequences": [
+          "TraumaToHeroAGL",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "Sparks burst, causing immediate harm.",
+        "consequences": [
+          "MediumDamageToAll"
+        ]
+      }
+    }
+  ]
+}

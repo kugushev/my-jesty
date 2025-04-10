@@ -4,33 +4,33 @@ use alloc::vec::Vec;
 use pd::fs::error::ApiError;
 use pd::fs::{FileOptions, FileOptionsExt, Fs};
 
-pub fn open_file(path: &str) -> Result<Vec<u8>, ApiError> {
+pub fn open_file(path: &str) -> Option<Vec<u8>> {
     println!("Opening file: {}", path);
     let fs = Fs::Cached();
-    let info = fs.metadata(&path)?;
-    let mut file = fs.open(&path, FileOptions::new().read(true).read_data(true))?;
+    let info = fs.metadata(&path).ok()?;
+    let mut file = fs
+        .open(&path, FileOptions::new().read(true).read_data(true))
+        .ok()?;
 
     let mut buf = vec![0_u8; info.size as usize];
-    let bytes = file.read(&mut buf, info.size)?;
+    let bytes = file.read(&mut buf, info.size).ok()?;
 
     println!("Read bytes {}", bytes);
-    Ok(buf)
+    Some(buf)
 }
 
 pub fn open_text_file(path: &str) -> Option<String> {
     match open_file(path) {
-        Ok(bytes) => {
+        Some(bytes) => {
             let string = String::from_utf8(bytes);
-            match string {
-                Ok(string) => Some(string),
-                Err(err) => {
-                    println!("Error reading file: {}", err);
-                    None
-                }
+            if string.is_err() {
+                println!("Error reading file: {}", string.unwrap_err());
+                return None;
             }
+            Some(string.unwrap())
         }
-        Err(err) => {
-            println!("Error opening file {err}");
+        None => {
+            println!("Can't open file {}", path);
             None
         }
     }

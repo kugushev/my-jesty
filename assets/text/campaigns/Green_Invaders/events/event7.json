@@ -1,0 +1,33 @@
+{
+  "caption": "Scared Apprentice",
+  "description": "A terrified blacksmith apprentice emerges from hiding once the goblins are vanquished.",
+  "actions": [
+    {
+      "caption": "Comfort and reassure the apprentice",
+      "attribute_check": [
+        "INT",
+        "STA"
+      ],
+      "success": {
+        "label": "The apprentice thank you and offer precious potions and insights.",
+        "consequences": [
+          "OnePotionToAll",
+          "LvlUpHero"
+        ]
+      },
+      "partial_success": {
+        "label": "You calm him partially, receiving a small gift but causing unease among the team.",
+        "consequences": [
+          "OnePotionToHero",
+          "TraumaToAllLCK"
+        ]
+      },
+      "failure": {
+        "label": "Your awkward approach frightens him more and he drops hot embers, causing minor burns.",
+        "consequences": [
+          "SmallDamageToAll"
+        ]
+      }
+    }
+  ]
+}

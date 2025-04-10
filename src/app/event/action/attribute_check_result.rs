@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct AttributeCheckResult {
-    label: String,
-    consequences: Vec<Consequence>,
+    pub(in crate::app::event) label: String,
+    pub(in crate::app::event) consequences: Vec<Consequence>,
 }
 
 impl AttributeCheckResult {

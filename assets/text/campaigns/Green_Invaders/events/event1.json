@@ -1,0 +1,80 @@
+{
+  "caption": "Goblin's Hidden Stash",
+  "description": "As the dust settles, a suspicious wooden floorboard partially lifted catches your attention. Perhaps the goblins were hiding something beneath.",
+  "actions": [
+    {
+      "caption": "Inspect under the floorboard carefully",
+      "attribute_check": [
+        "INT",
+        "AGL"
+      ],
+      "success": {
+        "label": "With precision and awareness, you uncover a small bounty hidden by the goblins.",
+        "consequences": [
+          "CoupleOfPotionsToHero",
+          "BonusToHeroINT"
+        ]
+      },
+      "partial_success": {
+        "label": "You hastily uncover the stash, grabbing part of it but scraping your hand in the process.",
+        "consequences": [
+          "OnePotionToHero",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "You trigger a hidden goblin trap, injuring yourself severely with sharp spikes.",
+        "consequences": [
+          "CriticalDamageToHero"
+        ]
+      }
+    },
+    {
+      "caption": "Rip open the floor with brute force",
+      "attribute_check": [
+        "STR"
+      ],
+      "success": {
+        "label": "Powerfully ripping the board open, you reveal the entire goblin stash intact. You feel innately stronger.",
+        "consequences": [
+          "DoubleBonusToHeroSTR",
+          "CoupleOfPotionsToHero"
+        ]
+      },
+      "partial_success": {
+        "label": "You tear the floor open but damage some hidden items. Splinters injure your hand slightly.",
+        "consequences": [
+          "BonusToHeroSTR",
+          "SmallDamageToHero"
+        ]
+      },
+      "failure": {
+        "label": "Your careless brute force triggers a hidden trap, severely hurting you.",
+        "consequences": [
+          "CriticalDamageToHero",
+          "TraumaToHeroSTR"
+        ]
+      }
+    },
+    {
+      "caption": "Forget the stash, it's probably nothing valuable",
+      "attribute_check": [],
+      "success": {
+        "label": "You decide against wasting time on the suspicious plank and move on.",
+        "consequences": []
+      },
+      "partial_success": null,
+      "failure": null
+    },
+    {
+      "caption": "Burn the hidden stash without checking",
+      "attribute_check": [],
+      "success": {
+        "label": "You decide it's safer to destroy anything suspicious. It's satisfying even if nothing was gained.",
+        "consequences": []
+      },
+      "partial_success": null,
+      "failure": null
+    }
+  ]
+}

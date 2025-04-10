@@ -1,0 +1,45 @@
+{
+  "caption": "Farmer Elden's Gratitude",
+  "description": "Farmer Elden emerges from hiding, deeply grateful for your bravery and aid.",
+  "actions": [
+    {
+      "caption": "Humbly accept his gratitude",
+      "attribute_check": [],
+      "success": {
+        "label": "Touched by your humility, Elden gives you healing potions as tokens of gratitude.",
+        "consequences": [
+          "OnePotionToAll"
+        ]
+      },
+      "partial_success": null,
+      "failure": null
+    },
+    {
+      "caption": "Ask Farmer Elden for stronger rewards",
+      "attribute_check": [
+        "INT",
+        "LCK"
+      ],
+      "success": {
+        "label": "Your persuasive request convinces Elden to give the party further aid.",
+        "consequences": [
+          "CoupleOfPotionsToHero",
+          "BonusToHeroLCK"
+        ]
+      },
+      "partial_success": {
+        "label": "Reluctantly, Elden allows you a single potion, but he clearly feels uneasy about your request.",
+        "consequences": [
+          "OnePotionToHero",
+          "TraumaToHeroLCK"
+        ]
+      },
+      "failure": {
+        "label": "Insulted by your greed, Elden asks you to leave his barn at once, chastising your manners.",
+        "consequences": [
+          "TraumaToAllLCK"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "caption": "Goblin Reinforcements",
+  "description": "You hear scrambling noises; more goblins approach quickly to reinforce fallen allies.",
+  "actions": [
+    {
+      "caption": "Prepare swiftly for an ambush",
+      "attribute_check": [
+        "LCK",
+        "AGL"
+      ],
+      "success": {
+        "label": "Your swift reaction puts you at an advantage, repelling goblins easily.",
+        "consequences": [
+          "BonusToAllAGL",
+          "LvlUpAll"
+        ]
+      },
+      "partial_success": {
+        "label": "Caught partially unprepared, you win the fight with minor injuries.",
+        "consequences": [
+          "BonusToHeroAGL",
+          "SmallDamageToAll"
+        ]
+      },
+      "failure": {
+        "label": "Surprised and unprepared, you suffer heavy casualties repelling the attack.",
+        "consequences": [
+          "MediumDamageToAll",
+          "TraumaToAllAGL"
+        ]
+      }
+    }
+  ]
+}

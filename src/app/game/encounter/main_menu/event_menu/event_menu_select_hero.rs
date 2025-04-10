@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::Action;
 use crate::app::event::Event;
 use crate::app::game::encounter::heroes::Heroes;
@@ -69,10 +70,16 @@ impl EventMenuSelectHero {
             .action
             .execute(selected_hero.character().stats_snapshot(), app_ctx.random());
 
-        Some(EventMenuState::results(
-            selected_hero.id(),
-            result.label(),
-            result.consequences().to_vec(),
-        ))
+        match result {
+            ActionResult::None => None,
+            ActionResult::Result {
+                label,
+                consequences,
+            } => Some(EventMenuState::results(
+                selected_hero.id(),
+                label,
+                consequences.to_vec(),
+            )),
+        }
     }
 }
