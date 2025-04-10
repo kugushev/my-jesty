@@ -1,18 +1,28 @@
-use crate::app::campaign::adventure::Adventure;
-use crate::app::campaign::location::Location;
-use crate::app::campaign::location_kind::LocationKind;
 use crate::app::campaign::locations::Locations;
+use crate::app::campaign::mission_info::MissionInfo;
 use crate::app::common::io::open_text_file;
-use crate::app::event::events::all_events;
+use crate::app::event::events::Events;
 use crate::app::event::Event;
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
-use crate::app::game::encounter::map::zone::Zone;
 use crate::utils::SimpleRand;
 use alloc::string::String;
 use alloc::vec::Vec;
 use alloc::{format, vec};
 use pd::fs::Fs;
 use serde::Deserialize;
+use crate::app::hardcode::adventure::Adventure;
+
+pub struct MissionBuilder {
+    pub info: MissionInfo,
+    pub locations: Locations,
+    pub events: Events,
+}
+
+impl MissionBuilder {
+    pub(crate) fn build(&self) -> Mission {
+        todo!()
+    }
+}
 
 pub struct Mission {
     root: String,
@@ -46,30 +56,30 @@ pub struct Model {
 
 impl Mission {
     pub fn load(adventure: Adventure) -> Option<Vec<Mission>> {
-        let path = format!("{}missions.json", adventure.root());
-        if let Some(json) = open_text_file(&path) {
-            match serde_json::from_str::<ModelRoot>(&json) {
-                Ok(model) => Some(
-                    model
-                        .missions
-                        .into_iter()
-                        .map(|model| Self::new(adventure, model))
-                        .collect(),
-                ),
-                Err(err) => {
-                    println!("Error on deserializing model: {}", err);
-                    None
-                }
-            }
-        } else {
+        // let path = format!("{}missions.json", adventure.root());
+        // if let Some(json) = open_text_file(&path) {
+        //     match serde_json::from_str::<ModelRoot>(&json) {
+        //         Ok(model) => Some(
+        //             model
+        //                 .missions
+        //                 .into_iter()
+        //                 .map(|model| Self::new(adventure, model))
+        //                 .collect(),
+        //         ),
+        //         Err(err) => {
+        //             println!("Error on deserializing model: {}", err);
+        //             None
+        //         }
+        //     }
+        // } else {
             None
-        }
+        // }
     }
 
-    fn new(adventure: Adventure, model: Model) -> Self {
-        let root = format!("{}m{}/", adventure.root(), model.id);
-        Self { root, model }
-    }
+    // fn new(adventure: Adventure, model: Model) -> Self {
+    //     let root = format!("{}m{}/", adventure.root(), model.id);
+    //     Self { root, model }
+    // }
 
     // todo: validate numbers
 

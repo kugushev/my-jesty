@@ -34,3 +34,8 @@ pub fn all_events() -> Vec<Event> {
         event8(),
     ]
 }
+
+
+pub struct Events {
+    pub events: Vec<Event>,
+}

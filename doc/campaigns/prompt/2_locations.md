@@ -26,7 +26,7 @@ Example:
         "description": "An old wooden barn on the outskirts of town, usually filled with cows and chickens. Now overrun by mischievous Goblins chasing terrified livestock.",
         "enemies": [
           {
-            "type": "Goblin",
+            "kind": "Goblin",
             "count": 3
           }
         ]
@@ -36,7 +36,7 @@ Example:
         "description": "The outdoor stalls are overturned with produce scattered along the muddy riverbanks. Goblins are joyfully tossing fruits at passersby.",
         "enemies": [
           {
-            "type": "Goblin",
+            "kind": "Goblin",
             "count": 4
           }
         ]
@@ -46,7 +46,7 @@ Example:
         "description": "The dusty old mill where the Goblin leader is rumored to hide, mischievously plotting further chaos. This seems to be their temporary headquarters.",
         "enemies": [
           {
-            "type": "Goblin",
+            "kind": "Goblin",
             "count": 5
           }
         ]
@@ -60,8 +60,8 @@ Example:
         "description": "The forge's fire is spilling sparks while Goblins recklessly wave stolen tools, denting armored plates and gleefully setting minor fires.",
         "enemies": [
           {
-            "type": "Goblin",
-            "count": 2
+            "kind": "Goblin",
+            "count": 5
           }
         ]
       },
@@ -70,7 +70,7 @@ Example:
         "description": "The sweet aroma of baking bread contrasts sharply with Goblins throwing dough at fearful bakers and hiding pies in unfortunate locations.",
         "enemies": [
           {
-            "type": "Goblin",
+            "kind": "Goblin",
             "count": 3
           }
         ]
@@ -80,8 +80,8 @@ Example:
         "description": "The dusty old mill where the Goblin leader is rumored to hide, mischievously plotting further chaos. This seems to be their temporary headquarters.",
         "enemies": [
           {
-            "type": "Goblin",
-            "count": 5
+            "kind": "Goblin",
+            "count": 2
           }
         ]
       }

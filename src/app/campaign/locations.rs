@@ -1,15 +1,12 @@
 use crate::app::campaign::location::Location;
 use crate::app::campaign::location_kind::LocationKind;
 use crate::app::common::io::open_text_file;
-use crate::app::event::Event;
-use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use alloc::{format, vec};
 use serde::Deserialize;
 
-#[derive(Deserialize)]
 pub struct Locations {
-    locations: Vec<Location>,
+    pub locations: Vec<Location>,
 }
 
 impl Locations {
@@ -20,18 +17,18 @@ impl Locations {
     }
 
     pub fn load(root: &str) -> Option<Locations> {
-        let path = format!("{}/locations.json", root);
-        if let Some(json) = open_text_file(&path) {
-            match serde_json::from_str::<Locations>(&json) {
-                Ok(locations) => Some(locations),
-                Err(err) => {
-                    println!("Error deserializing locations {err}");
-                    None
-                }
-            }
-        } else {
+        // let path = format!("{}/locations.json", root);
+        // if let Some(json) = open_text_file(&path) {
+        //     match serde_json::from_str::<Locations>(&json) {
+        //         Ok(locations) => Some(locations),
+        //         Err(err) => {
+        //             println!("Error deserializing locations {err}");
+        //             None
+        //         }
+        //     }
+        // } else {
             None
-        }
+        // }
 
         // todo: validate
     }
@@ -61,7 +58,7 @@ impl Locations {
                 LocationKind::Hostile => {
                     hostile_found = true;
                     if location.enemies().is_empty() {
-                        println!("VERR: No enemies found in location {}", location.id());
+                        println!("VERR: No enemies found in location {}", location.name());
                     }
                 }
             }

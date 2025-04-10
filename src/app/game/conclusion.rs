@@ -1,6 +1,5 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
-use crate::app::campaign::adventure::Adventure;
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
@@ -17,6 +16,7 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{
     bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt, Graphics,
 };
+use crate::app::hardcode::adventure::Adventure;
 
 pub struct Conclusion {
     heroes_info: HeroesInfo,

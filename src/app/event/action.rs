@@ -13,11 +13,11 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Deserialize)]
 pub struct Action {
-    pub(super) caption: &'static str,
-    pub(super) attribute_check: Vec<CharacterAttribute>,
-    pub(super) success: ActionResult,
-    pub(super) partial_success: ActionResult,
-    pub(super) failure: ActionResult,
+    pub caption: &'static str,
+    pub attribute_check: Vec<CharacterAttribute>,
+    pub success: ActionResult,
+    pub partial_success: ActionResult,
+    pub failure: ActionResult,
 }
 
 impl Action {

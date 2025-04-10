@@ -3,8 +3,8 @@ use serde::Deserialize;
 
 #[derive(Clone, Deserialize)]
 pub struct EnemyInLocation {
-    kind: EnemyKind,
-    count: i32,
+    pub kind: EnemyKind,
+    pub count: i32,
 }
 
 impl EnemyInLocation {

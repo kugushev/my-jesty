@@ -1,12 +1,12 @@
-pub mod adventure;
 pub mod enemy_in_location;
 pub mod enemy_kind;
 pub mod location;
 pub mod location_kind;
 pub mod locations;
 pub mod mission;
+pub mod campaign_info;
+pub mod mission_info;
 
-use crate::app::campaign::adventure::Adventure;
 use crate::app::campaign::mission::{Mission, MissionId};
 use crate::app::common::io::open_text_file;
 use crate::app::event::events::all_events;
@@ -16,6 +16,9 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use alloc::{format, vec};
 use pd::fs::Fs;
+use crate::app::campaign::campaign_info::CampaignInfo;
+use crate::app::campaign::mission_info::MissionsInfo;
+use crate::app::hardcode::adventure::Adventure;
 
 pub struct Campaign {
     adventure: Adventure,
@@ -25,6 +28,10 @@ pub struct Campaign {
 }
 
 impl Campaign {
+
+    pub fn new(info: CampaignInfo, missions: Vec<Mission>) -> Campaign {
+        todo!()
+    }
     pub fn load(adventure: Adventure) -> Option<Self> {
         let missions = Mission::load(adventure.clone())?;
 
@@ -62,18 +69,21 @@ impl Campaign {
     }
 
     pub fn load_intro(&self) -> Option<String> {
-        let path = format!("{}/intro.txt", self.adventure.root());
-        open_text_file(&path)
+        // let path = format!("{}/intro.txt", self.adventure.root());
+        // open_text_file(&path)
+        None
     }
 
     pub fn load_outro_victory(&self) -> Option<String> {
-        let path = format!("{}/outro_victory.txt", self.adventure.root());
-        open_text_file(&path)
+        // let path = format!("{}/outro_victory.txt", self.adventure.root());
+        // open_text_file(&path)
+        None
     }
 
     pub fn load_outro_fail(&self) -> Option<String> {
-        let path = format!("{}/outro_fail.txt", self.adventure.root());
-        open_text_file(&path)
+        // let path = format!("{}/outro_fail.txt", self.adventure.root());
+        // open_text_file(&path)
+        None
     }
 
     pub fn validate(&self) {

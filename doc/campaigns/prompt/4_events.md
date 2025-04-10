@@ -1,6 +1,6 @@
 !!!SYSTEM!!!
 
-Generate 5 event's that may happens on finishing clearing the level in mission.
+You MUST generate 10 events that may happens on finishing clearing the level in mission.
 
 # Events
 Each event happens only once heroes kill all enemies in location, so event may be related to loot, survivals, hidden enemies, etc.
