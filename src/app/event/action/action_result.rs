@@ -1,40 +1,64 @@
 use crate::app::event::action::consequence::Consequence;
-use alloc::string::String;
+use crate::utils::SimpleRand;
+use alloc::vec;
 use alloc::vec::Vec;
-use serde::Deserialize;
 
-#[derive(Clone, Deserialize)]
-pub enum ActionResult {
-    None,
-    Result {
-        label: &'static str,
-        consequences: Vec<i32>,
-    },
+pub struct ActionResult {
+    label: &'static str,
+    consequences: Vec<Consequence>,
 }
 
 impl ActionResult {
-    pub fn has_result(&self) -> bool {
-        matches!(self, Self::Result { .. })
-    }
-
-    pub fn label(&self) -> &str {
-        match self {
-            Self::None => "none",
-            ActionResult::Result {
-                label,
-                consequences,
-            } => label,
+    pub fn success(label: &'static str, rand: &mut SimpleRand) -> Self {
+        let consequences = if rand.next_range(0, 2) == 0 {
+            vec![
+                Consequence::random_positive_tier1(rand),
+                Consequence::random_positive_tier1(rand),
+            ]
+        } else {
+            vec![Consequence::random_positive_tier2(rand)]
+        };
+        Self {
+            label,
+            consequences,
         }
     }
 
-    pub fn consequences(&self) -> Option<&[Consequence]> {
-        None
-        // match self {
-        //     Self::None => None,
-        //     ActionResult::Result {
-        //         label,
-        //         consequences,
-        //     } => Some(consequences.as_slice()),
-        // }
+    pub fn partial_success(label: &'static str, rand: &mut SimpleRand) -> Self {
+        let consequences = vec![
+            Consequence::random_positive_tier1(rand),
+            Consequence::random_negative_tier1(rand),
+        ];
+        Self {
+            label,
+            consequences,
+        }
+    }
+
+    pub fn failure(label: &'static str, rand: &mut SimpleRand) -> Self {
+        let consequences = if rand.next_range(0, 2) == 0 {
+            vec![
+                Consequence::random_negative_tier1(rand),
+                Consequence::random_negative_tier1(rand),
+            ]
+        } else {
+            vec![Consequence::random_negative_tier2(rand)]
+        };
+        Self {
+            label,
+            consequences,
+        }
+    }
+
+    pub fn label(&self) -> &'static str {
+        self.label
+    }
+
+    pub fn consequences(&self) -> &[Consequence] {
+        &self.consequences
+    }
+
+    pub fn destruct(self) -> (&'static str, Vec<Consequence>) {
+        (self.label, self.consequences)
     }
 }

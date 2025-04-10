@@ -1,9 +1,6 @@
 mod green_invaders;
 
 use crate::app::campaign::Campaign;
-use alloc::string::String;
-use alloc::vec::Vec;
-use alloc::{format, vec};
 use core::fmt::Display;
 
 #[derive(Copy, Clone)]
@@ -37,13 +34,9 @@ impl Adventure {
         ADVENTURES
     }
 
-    pub fn load(self) -> Campaign {
+    pub fn create_campaign(self) -> Campaign {
         match self {
-            Adventure::GreenInvaders => green_invaders::create(),
+            Adventure::GreenInvaders => green_invaders::create(self),
         }
     }
-}
-
-fn get_root(name: &str) -> String {
-    format!("assets/text/campaigns/{name}/")
 }

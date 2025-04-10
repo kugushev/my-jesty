@@ -1,11 +1,9 @@
 use crate::app::campaign::enemy_in_location::EnemyInLocation;
 use crate::app::campaign::location_kind::LocationKind;
-use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
-use serde::Deserialize;
 
-#[derive(Deserialize)]
+#[derive(Clone)]
 pub struct Location {
     pub kind: LocationKind,
     pub name: &'static str,

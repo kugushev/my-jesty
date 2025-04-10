@@ -34,9 +34,9 @@ impl Briefing {
             .expect("papyrusPaper");
 
         let mission = game_ctx.missions_tracker().current();
-        let briefing = mission.load_briefing().unwrap_or("<error>".to_string());
+        let briefing = mission.briefing();
         Self {
-            tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, &briefing))),
+            tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, briefing))),
             mission_name: Rc::new(mission.name().to_string()),
             heroes: Rc::new(heroes),
             background: Rc::new(background),

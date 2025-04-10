@@ -6,6 +6,7 @@ use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::GameStateIntent;
+use crate::app::hardcode::adventure::Adventure;
 use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::format;
@@ -16,7 +17,6 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{
     bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt, Graphics,
 };
-use crate::app::hardcode::adventure::Adventure;
 
 pub struct Intro {
     heroes_info: HeroesInfo,
@@ -32,12 +32,12 @@ impl Intro {
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusScrollCrop")
                 .expect("papyrusScrollCrop");
 
-        let intro = game_ctx.campaign().load_intro().unwrap_or("<error>".into());
+        let intro = game_ctx.campaign().intro();
 
         Self {
             tb_description: Rc::new(RefCell::new(TextBox::new(
                 SCREEN_WIDTH_I32 - MARGIN_X * 2,
-                &intro,
+                intro,
             ))),
             background: Rc::new(background),
             heroes_info,
@@ -60,9 +60,7 @@ impl Intro {
     fn handle_input(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         let buttons_tracker = app_ctx.buttons_tracker();
         if buttons_tracker.a().pressed_this_frame() {
-            game_ctx.open_game_scene(GameStateIntent::Briefing(
-                self.heroes_info.clone(),
-            ));
+            game_ctx.open_game_scene(GameStateIntent::Briefing(self.heroes_info.clone()));
         } else if buttons_tracker.b().pressed_this_frame() {
             app_ctx.open_scene(AppStateIntent::Home);
         }

@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::consequence::Consequence;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::encounter::deck::Deck;
@@ -15,8 +16,9 @@ pub(super) struct EventMenuResults {
 }
 
 impl EventMenuResults {
-    pub(super) fn new(hero_id: HeroID, text: &str, consequences: Vec<Consequence>) -> Self {
-        let mut text = text.to_string();
+    pub(super) fn new(hero_id: HeroID, action_result: ActionResult) -> Self {
+        let (label, consequences) = action_result.destruct();
+        let mut text = label.to_string();
         if !consequences.is_empty() {
             text.push_str(format!("\n Consequences to {}:", hero_id.name()).as_str());
             for consequence in &consequences {

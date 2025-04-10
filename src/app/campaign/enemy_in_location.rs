@@ -1,7 +1,6 @@
 use crate::app::campaign::enemy_kind::EnemyKind;
-use serde::Deserialize;
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone)]
 pub struct EnemyInLocation {
     pub kind: EnemyKind,
     pub count: i32,

@@ -1,69 +1,41 @@
+pub mod campaign_info;
 pub mod enemy_in_location;
 pub mod enemy_kind;
 pub mod location;
 pub mod location_kind;
 pub mod locations;
 pub mod mission;
-pub mod campaign_info;
 pub mod mission_info;
 
-use crate::app::campaign::mission::{Mission, MissionId};
-use crate::app::common::io::open_text_file;
-use crate::app::event::events::all_events;
-use crate::app::event::Event;
-use alloc::collections::BTreeMap;
-use alloc::string::{String, ToString};
-use alloc::vec::Vec;
-use alloc::{format, vec};
-use pd::fs::Fs;
 use crate::app::campaign::campaign_info::CampaignInfo;
-use crate::app::campaign::mission_info::MissionsInfo;
+use crate::app::campaign::mission::{Mission, MissionId};
 use crate::app::hardcode::adventure::Adventure;
+use alloc::collections::BTreeMap;
+use alloc::string::ToString;
+use alloc::vec::Vec;
 
 pub struct Campaign {
     adventure: Adventure,
+    info: CampaignInfo,
     first_mission_id: MissionId,
     missions: BTreeMap<MissionId, Mission>,
-    events: Vec<Event>,
 }
 
 impl Campaign {
+    pub fn new(adventure: Adventure, info: CampaignInfo, missions: Vec<Mission>) -> Campaign {
+        let first_mission_id = missions.first().unwrap().id();
 
-    pub fn new(info: CampaignInfo, missions: Vec<Mission>) -> Campaign {
-        Campaign {
-            adventure: Adventure::GreenInvaders,
-            first_mission_id: MissionId(1),
-            missions: BTreeMap::new(),
-            events: Vec::new(),
+        let mut map = BTreeMap::new();
+        for mission in missions.into_iter() {
+            map.insert(mission.id(), mission);
         }
-    }
-    pub fn load(adventure: Adventure) -> Option<Self> {
-        println!("Loading Campaign",);
-        let campaign = adventure.load();
-        println!("Loaded Campaign",);
-        return None;
 
-        // let missions = Mission::load(adventure.clone())?;
-        //
-        // let first_mission_id = match missions.first() {
-        //     Some(mission) => mission.id(),
-        //     None => {
-        //         println!("Campaign loaded with empty missions");
-        //         return None;
-        //     }
-        // };
-        //
-        // let mut map = BTreeMap::new();
-        // for mission in missions.into_iter() {
-        //     map.insert(mission.id(), mission);
-        // }
-        //
-        // Some(Self {
-        //     adventure,
-        //     first_mission_id,
-        //     missions: map,
-        //     events: all_events(),
-        // })
+        Campaign {
+            adventure,
+            info,
+            first_mission_id,
+            missions: map,
+        }
     }
 
     pub fn adventure(&self) -> Adventure {
@@ -78,42 +50,22 @@ impl Campaign {
         self.missions.get(&id)
     }
 
-    pub fn load_intro(&self) -> Option<String> {
-        // let path = format!("{}/intro.txt", self.adventure.root());
-        // open_text_file(&path)
-        None
+    pub fn intro(&self) -> &'static str {
+        self.info.intro
     }
 
-    pub fn load_outro_victory(&self) -> Option<String> {
-        // let path = format!("{}/outro_victory.txt", self.adventure.root());
-        // open_text_file(&path)
-        None
+    pub fn outro_victory(&self) -> &'static str {
+        self.info.outro_victory
     }
 
-    pub fn load_outro_fail(&self) -> Option<String> {
-        // let path = format!("{}/outro_fail.txt", self.adventure.root());
-        // open_text_file(&path)
-        None
+    pub fn outro_fail(&self) -> &'static str {
+        self.info.outro_failure
     }
 
     pub fn validate(&self) {
         println!("Validating campaign");
-        match self.load_intro() {
-            None => println!("VERR: No Intro"),
-            Some(_) => println!("Intro loaded successfully"),
-        }
-        match self.load_outro_victory() {
-            None => println!("VERR: No Intro"),
-            Some(_) => println!("Intro loaded successfully"),
-        }
-        match self.load_outro_fail() {
-            None => println!("VERR: No Intro"),
-            Some(_) => println!("Intro loaded successfully"),
-        }
-
         self.validate_missions_ordering();
         self.validate_missions();
-        self.validate_events();
     }
 
     fn validate_missions_ordering(&self) {
@@ -156,13 +108,6 @@ impl Campaign {
         for mission in self.missions.values() {
             println!("Validate mission {:?}", mission.id());
             mission.validate();
-        }
-    }
-
-    fn validate_events(&self) {
-        println!("Validating events");
-        for event in self.events.iter() {
-            event.validate();
         }
     }
 }

@@ -1,8 +1,7 @@
 use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
 use core::fmt::{Display, Formatter};
-use serde::{Deserialize, Serialize};
 
-#[derive(Copy, Clone, Debug, Serialize, Deserialize)]
+#[derive(Copy, Clone, Debug)]
 pub enum CharacterAttribute {
     STR,
     AGL,

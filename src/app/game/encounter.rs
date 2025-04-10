@@ -51,10 +51,8 @@ impl Encounter {
         game_ctx: &mut GameContext,
     ) -> Self {
         let current_mission = game_ctx.missions_tracker().current();
-        let locations = current_mission
-            .load_locations()
-            .unwrap_or(Locations::empty());
-        let context = EncounterContext::new(locations);
+        let locations = current_mission.locations();
+        let context = EncounterContext::new(locations.clone());
         let map_spec = MapSpec::new(context.locations().len() as i32);
         let map = Map::new(&context, map_spec, app_ctx);
         let player_squad = Heroes::new(heroes_info, &map, app_ctx);

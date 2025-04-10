@@ -38,15 +38,14 @@ impl Debriefing {
 
         let finished_mission = game_ctx.missions_tracker().current();
         let description = if success {
-            finished_mission.load_debriefing_success()
+            finished_mission.debriefing_success()
         } else {
-            finished_mission.load_debriefing_failure()
+            finished_mission.debriefing_failure()
         };
-        let description = description.unwrap_or("<error>".to_string());
 
         Self {
             success,
-            tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, &description))),
+            tb_description: Rc::new(RefCell::new(TextBox::new(BRIEFING_TAB_WIDTH, description))),
             name: Rc::new(finished_mission.name().to_string()),
             heroes: Rc::new(heroes),
             background: Rc::new(background),

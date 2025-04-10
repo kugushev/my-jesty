@@ -32,7 +32,7 @@ impl EventsView {
 
         let mut zones = vec![];
         for zone in map.enemies_zones() {
-            if current_mission.has_events(zone.id()) {
+            if current_mission.has_events() {
                 zones.push(EventsPerZone::new(*zone))
             }
         }

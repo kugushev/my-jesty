@@ -66,21 +66,10 @@ impl EventMenuSelectHero {
             return None;
         };
 
-        // let result = self
-        //     .action
-        //     .execute(selected_hero.character().stats_snapshot(), app_ctx.random());
+        let result = self
+            .action
+            .execute(selected_hero.character().stats_snapshot(), app_ctx.random());
 
-        None
-        // match result {
-        //     ActionResult::None => None,
-        //     ActionResult::Result {
-        //         label,
-        //         consequences,
-        //     } => Some(EventMenuState::results(
-        //         selected_hero.id(),
-        //         label,
-        //         consequences.to_vec(),
-        //     )),
-        // }
+        Some(EventMenuState::results(selected_hero.id(), result))
     }
 }

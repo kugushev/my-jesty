@@ -5,6 +5,7 @@ use crate::app::common::ui::buttons_list::ButtonsList;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::event::Event;
 use crate::app::game::core::heroes_info::HeroesInfo;
+use crate::app::hardcode::adventure::Adventure;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
 use alloc::string::{String, ToString};
@@ -16,7 +17,6 @@ use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt, Graphics};
-use crate::app::hardcode::adventure::Adventure;
 
 pub struct Home {
     background: Rc<Bitmap<bitmap::api::Cache>>,
@@ -46,15 +46,14 @@ impl Home {
         let selected = self.buttons_list.borrow_mut().update(app_ctx);
         if let Some(selected) = selected {
             let selected = Adventure::all()[selected];
-            match Campaign::load(selected) {
-                Some(campaign) => {
-                    campaign.validate();
+            println!("Creating campaign");
+            let campaign = selected.create_campaign();
+            println!("Created campaign, validating");
+            campaign.validate();
+            println!("Validating finished");
 
-                    let heroes = HeroesInfo::generate(app_ctx.random());
-                    app_ctx.open_scene(AppStateIntent::Game(campaign, heroes));
-                }
-                None => println!("Failed to load campaign!"),
-            }
+            let heroes = HeroesInfo::generate(app_ctx.random());
+            app_ctx.open_scene(AppStateIntent::Game(campaign, heroes));
         }
 
         self.draw(app_ctx);

@@ -16,6 +16,7 @@ use crate::app::game::encounter::map::zone::Zone;
 use alloc::vec::Vec;
 use pd::graphics::api::Cache;
 use pd::graphics::Graphics;
+use crate::app::event::action::action_result::ActionResult;
 
 pub(super) enum EventMenuState {
     SelectAction(EventMenuSelectAction),
@@ -37,10 +38,9 @@ impl EventMenuState {
 
     pub(super) fn results(
         hero_id: HeroID,
-        title: &str,
-        consequences: Vec<Consequence>,
+        action_result: ActionResult
     ) -> EventMenuState {
-        EventMenuState::Results(EventMenuResults::new(hero_id, title, consequences))
+        EventMenuState::Results(EventMenuResults::new(hero_id, action_result))
     }
 
     pub(super) fn update(

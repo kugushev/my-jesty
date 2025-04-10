@@ -93,9 +93,9 @@ impl PlayerCursor {
                     let event = game_ctx
                         .missions_tracker()
                         .current()
-                        .get_random_event(zone.id(), app_ctx.random());
+                        .get_random_event(app_ctx.random());
                     if let Some(event) = event {
-                        mission_ctx.open_menu(MainMenuIntent::Event(event, zone));
+                        mission_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
                         return;
                     }
                 }

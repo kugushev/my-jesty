@@ -5,6 +5,7 @@ use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
+use crate::app::hardcode::adventure::Adventure;
 use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
 use alloc::format;
@@ -16,7 +17,6 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{
     bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt, Graphics,
 };
-use crate::app::hardcode::adventure::Adventure;
 
 pub struct Conclusion {
     heroes_info: HeroesInfo,
@@ -33,15 +33,9 @@ impl Conclusion {
                 .expect("papyrusScrollCrop");
 
         let outro = if victory {
-            game_ctx
-                .campaign()
-                .load_outro_victory()
-                .unwrap_or("<error>".to_string())
+            game_ctx.campaign().outro_victory()
         } else {
-            game_ctx
-                .campaign()
-                .load_outro_fail()
-                .unwrap_or("<error>".to_string())
+            game_ctx.campaign().outro_fail()
         };
 
         Self {

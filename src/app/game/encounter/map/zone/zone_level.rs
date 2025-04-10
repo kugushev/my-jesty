@@ -1,6 +1,4 @@
-use serde::{Deserialize, Serialize};
-
-#[derive(Copy, Clone, Debug, Serialize, Deserialize)]
+#[derive(Copy, Clone, Debug)]
 pub enum ZoneLevel {
     Home,
     Level1,

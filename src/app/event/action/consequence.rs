@@ -5,12 +5,14 @@ use crate::app::game::core::character::Character;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::encounter::deck::Deck;
+use crate::utils::SimpleRand;
+use alloc::vec;
 use alloc::vec::Vec;
+use core::ffi::c_int;
 use core::fmt::{Display, Formatter};
-use serde::{Deserialize, Serialize};
 use Consequence::*;
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Copy, Clone)]
 pub enum Consequence {
     HealHero,
     HealAll,
@@ -52,6 +54,84 @@ pub enum Consequence {
 }
 
 impl Consequence {
+    pub fn random_positive_tier1(random: &mut SimpleRand) -> Consequence {
+        let next = random.next_range(0, 8);
+        match next {
+            0 => HealHero,
+            1 => OnePotionToHero,
+            2 => LvlUpHero,
+            3 => BonusToHeroSTR,
+            4 => BonusToHeroAGL,
+            5 => BonusToHeroINT,
+            6 => BonusToHeroSTA,
+            7 => BonusToHeroLCK,
+            _ => {
+                println!("Unexpected random for random_positive_tier1, return default");
+                HealHero
+            }
+        }
+    }
+
+    pub fn random_negative_tier1(random: &mut SimpleRand) -> Consequence {
+        let next = random.next_range(0, 8);
+        match next {
+            0 => SmallDamageToHero,
+            1 => MediumDamageToHero,
+            2 => SmallDamageToAll,
+            3 => TraumaToHeroSTR,
+            4 => TraumaToHeroAGL,
+            5 => TraumaToHeroINT,
+            6 => TraumaToHeroSTA,
+            7 => TraumaToHeroLCK,
+            _ => {
+                println!("Unexpected random for random_positive_tier2, return default");
+                HealHero
+            }
+        }
+    }
+
+    pub fn random_positive_tier2(random: &mut SimpleRand) -> Consequence {
+        let next = random.next_range(0, 14);
+        match next {
+            0 => HealAll,
+            1 => CoupleOfPotionsToHero,
+            2 => OnePotionToAll,
+            3 => LvlUpAll,
+            4 => DoubleBonusToHeroSTR,
+            5 => DoubleBonusToHeroAGL,
+            6 => DoubleBonusToHeroINT,
+            7 => DoubleBonusToHeroSTA,
+            8 => DoubleBonusToHeroLCK,
+            9 => BonusToAllSTR,
+            10 => BonusToAllAGL,
+            11 => BonusToAllINT,
+            12 => BonusToAllSTA,
+            13 => BonusToAllLCK,
+            _ => {
+                println!("Unexpected random for random_positive_tier2, return default");
+                HealHero
+            }
+        }
+    }
+
+    pub fn random_negative_tier2(random: &mut SimpleRand) -> Consequence {
+        let next = random.next_range(0, 8);
+        match next {
+            0 => MediumDamageToHero,
+            1 => CriticalDamageToHero,
+            2 => MediumDamageToAll,
+            3 => TraumaToAllSTR,
+            4 => TraumaToAllAGL,
+            5 => TraumaToAllINT,
+            6 => TraumaToAllSTA,
+            7 => TraumaToAllLCK,
+            _ => {
+                println!("Unexpected random for random_negative_tier2, return default");
+                HealHero
+            }
+        }
+    }
+
     pub fn apply_to_hero(
         &self,
         character: &mut Character,
