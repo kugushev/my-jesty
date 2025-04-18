@@ -29,7 +29,7 @@ impl MissionsTracker {
 
     pub fn complete_failure(&mut self, campaign: &Campaign) -> NextMission {
         let current = self.current(campaign);
-        let next = current.next_mission_success();
+        let next = current.next_mission_failure();
         self.handle_next_mission(next, campaign, NextMission::GameOver)
     }
 

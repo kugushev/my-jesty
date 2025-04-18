@@ -41,7 +41,7 @@ impl CharacterStats {
         match class {
             Warrior => {
                 stats.str = 1;
-                stats.sta = 1;
+                stats.agl = 1;
             }
             Rogue => {
                 stats.agl = 1;
@@ -52,7 +52,7 @@ impl CharacterStats {
             }
             Militia => {
                 stats.str = 1;
-                stats.agl = 1;
+                stats.sta = 1;
             }
 
             // enemies
@@ -80,7 +80,8 @@ impl CharacterStats {
 
     pub fn max_hp(&self) -> i32 {
         const BASE_HP: i32 = 10;
-        ((self.sta + 1) * BASE_HP).max(BASE_HP)
+        const STA_HP: i32 = 20;
+        (BASE_HP + self.sta * STA_HP).max(BASE_HP)
     }
 
     pub fn get_damage(&self, attack_kind: AttackKind, random: &mut SimpleRand) -> i32 {
@@ -93,9 +94,11 @@ impl CharacterStats {
 
         let mut total = stats_damage + weapon_damage;
 
-        let is_crit = random.next_range(0, 20) < self.lck;
-        if is_crit {
-            total *= 2;
+        let roll = random.next_range(0, 5);
+        let crit = (1 + self.lck - roll).max(1);
+        total *= crit;
+        if crit > 1 {
+            println!("Crit: {}. Damage: {}", crit, total);
         }
 
         total
