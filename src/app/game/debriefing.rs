@@ -3,6 +3,7 @@ use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::HeroesInfo;
+use crate::app::game::core::level::Level;
 use crate::app::game::game_context::next_mission::NextMission;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::GameStateIntent;
@@ -91,7 +92,16 @@ impl Debriefing {
 
         match next_mission {
             NextMission::Mission => {
-                game_ctx.open_game_scene(GameStateIntent::Briefing(HeroesInfo::clone(&self.heroes)))
+                let level = if self.success {
+                    Level::highest(self.heroes.as_ref())
+                } else {
+                    Level::lowest(self.heroes.as_ref())
+                };
+
+                game_ctx.open_game_scene(GameStateIntent::Briefing(
+                    HeroesInfo::clone(&self.heroes),
+                    level,
+                ))
             }
             NextMission::Victory => game_ctx.open_game_scene(GameStateIntent::Conclusion {
                 heroes_info: HeroesInfo::clone(&self.heroes),

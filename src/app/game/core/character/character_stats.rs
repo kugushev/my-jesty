@@ -2,12 +2,13 @@ use crate::app::game::core::attack::attack_kind::AttackKind;
 use crate::app::game::core::attack::damage::Damage;
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_class::CharacterClass;
+use crate::app::game::core::level::Level;
 use crate::utils::SimpleRand;
 use CharacterClass::*;
 
 pub struct CharacterStats {
     class: CharacterClass,
-    level: i32,
+    level: Level,
     str: i32,
     agl: i32,
     int: i32,
@@ -18,7 +19,7 @@ pub struct CharacterStats {
 #[derive(Copy, Clone, Debug)]
 pub struct CharacterStatsSnapshot {
     pub class: CharacterClass,
-    pub level: i32,
+    pub level: Level,
     pub str: i32,
     pub agl: i32,
     pub int: i32,
@@ -28,10 +29,14 @@ pub struct CharacterStatsSnapshot {
 }
 
 impl CharacterStats {
-    pub(crate) fn new(class: CharacterClass) -> CharacterStats {
+    pub(crate) fn new(
+        class: CharacterClass,
+        random: &mut SimpleRand,
+        level: Level,
+    ) -> CharacterStats {
         let mut stats = CharacterStats {
             class,
-            level: 1,
+            level: Level::first(),
             str: 0,
             agl: 0,
             int: 0,
@@ -51,30 +56,28 @@ impl CharacterStats {
                 stats.int = 2;
             }
             Militia => {
-                stats.str = 1;
+                stats.agl = 1;
                 stats.sta = 1;
             }
 
             // enemies
             Goblin => {
-                stats.agl = 1;
-                stats.lck = 5;
+                stats.agl = 2;
             }
             Orc => {
-                stats.str = 3;
-                stats.sta = 3;
+                stats.str = 2;
             }
             DarkKnight => {
-                stats.str = 10;
-                stats.agl = 10;
-                stats.sta = 10;
+                stats.str = 1;
+                stats.agl = 1;
             }
         }
 
+        stats.set_level(random, level);
         stats
     }
 
-    pub fn level(&self) -> i32 {
+    pub fn level(&self) -> Level {
         self.level
     }
 
@@ -127,40 +130,57 @@ impl CharacterStats {
         }
     }
 
-    pub fn set_level(&mut self, random: &mut SimpleRand, level: i32) {
-        for _ in self.level..(level + 1) {
+    pub fn set_level(&mut self, random: &mut SimpleRand, level: Level) {
+        for current in (self.level.value() + 1)..(level.value() + 1) {
             // up a primary stat
             match self.class {
                 Rogue => {
                     self.agl += 1;
                 }
-                Warrior => {
-                    self.str += 1;
-                }
-                Mage => {
-                    self.int += 1;
-                }
-                Militia => match random.next_range(0, 2) {
+                Warrior => match random.next_range(0, 2) {
                     0 => self.str += 1,
                     1 => self.agl += 1,
                     unexpected => {
                         println!("Unexpected {}", unexpected);
                     }
                 },
+                Mage => {
+                    self.int += 1;
+                }
+                Militia => {
+                    self.agl += 1;
+                }
 
-                // no lvl up for enemies so far
-                Orc | Goblin | DarkKnight => {}
+                // level up enemies
+                Orc => {
+                    self.str += 1;
+                    self.sta += 1;
+                }
+                Goblin => {
+                    self.agl += 1;
+                    self.lck += 1;
+                }
+                DarkKnight => {
+                    if current % 2 == 1 {
+                        self.str += 1;
+                    } else {
+                        self.agl += 1;
+                    }
+                    self.sta += 1;
+                }
             }
 
-            // up a random stat
-            match random.next_range(0, 5) {
-                0 => self.str += 1,
-                1 => self.agl += 1,
-                2 => self.int += 1,
-                3 => self.sta += 1,
-                4 => self.lck += 1,
-                unexpected => {
-                    println!("Unexpected {}", unexpected);
+            if self.class.is_hero() {
+                // up a random stat
+                match random.next_range(0, 5) {
+                    0 => self.str += 1,
+                    1 => self.agl += 1,
+                    2 => self.int += 1,
+                    3 => self.sta += 1,
+                    4 => self.lck += 1,
+                    unexpected => {
+                        println!("Unexpected {}", unexpected);
+                    }
                 }
             }
         }

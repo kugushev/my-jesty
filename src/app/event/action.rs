@@ -77,8 +77,8 @@ impl Action {
         }
 
         let expected_success_rolls = character.level;
-        if result >= expected_success_rolls {
-            println!("Executed Success: {} >= {}", result, expected_success_rolls);
+        if result >= expected_success_rolls.value() as i32 {
+            println!("Executed Success: {} >= {:?}", result, expected_success_rolls);
             return ActionResult::success(&self.success, rand);
         }
 

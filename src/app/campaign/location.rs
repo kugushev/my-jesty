@@ -19,7 +19,7 @@ impl Location {
         Location {
             kind: LocationKind::Home,
             name: "Camp placeholder",
-            description: "Camp, that used if thaere are problems with loading locations",
+            description: "Camp, that used if there are some problems with loading locations",
             enemies: vec![],
         }
     }

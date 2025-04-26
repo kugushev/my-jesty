@@ -1,8 +1,8 @@
 use crate::app::game::core::character::character_class::CharacterClass;
-use crate::app::game::core::character::character_stats::{
-    CharacterStats, CharacterStatsSnapshot,
-};
+use crate::app::game::core::character::character_stats::{CharacterStats, CharacterStatsSnapshot};
 use crate::app::game::core::heroes_info::hero_id::HeroID;
+use crate::app::game::core::level::Level;
+use crate::utils::SimpleRand;
 
 #[derive(Copy, Clone)]
 pub struct HeroInfo {
@@ -12,8 +12,12 @@ pub struct HeroInfo {
 }
 
 impl HeroInfo {
-    pub(super) fn gen(id: HeroID, class: CharacterClass) -> Self {
-        Self::new(id, class, &CharacterStats::new(class))
+    pub(super) fn gen(id: HeroID, class: CharacterClass, random: &mut SimpleRand) -> Self {
+        Self::new(
+            id,
+            class,
+            &CharacterStats::new(class, random, Level::first()),
+        )
     }
 
     pub fn new(id: HeroID, class: CharacterClass, stats: &CharacterStats) -> Self {

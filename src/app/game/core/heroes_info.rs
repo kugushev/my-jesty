@@ -21,13 +21,13 @@ pub struct HeroesInfo {
 }
 
 impl HeroesInfo {
-    pub fn generate(_random: &mut SimpleRand) -> Self {
+    pub fn generate(random: &mut SimpleRand) -> Self {
         let mut heroes = vec![];
 
-        heroes.push(HeroInfo::gen(HeroID::new("Grunty"), Warrior));
-        heroes.push(HeroInfo::gen(HeroID::new("Knife"), Rogue));
-        heroes.push(HeroInfo::gen(HeroID::new("Spelly"), Mage));
-        heroes.push(HeroInfo::gen(HeroID::new("Pike"), Militia));
+        heroes.push(HeroInfo::gen(HeroID::new("Grunty"), Warrior, random));
+        heroes.push(HeroInfo::gen(HeroID::new("Knife"), Rogue, random));
+        heroes.push(HeroInfo::gen(HeroID::new("Spelly"), Mage, random));
+        heroes.push(HeroInfo::gen(HeroID::new("Pike"), Militia, random));
 
         Self::new(heroes)
     }
@@ -46,7 +46,7 @@ impl HeroesInfo {
         line_gen.next();
         for hero in &self.heroes {
             gfx.draw_text(hero.id().name(), x, line_gen.next())?;
-            let info = format!(" {} lvl:{}", hero.class().to_string(), hero.stats().level);
+            let info = format!(" {} lvl:{}", hero.class().to_string(), hero.stats().level.value());
             gfx.draw_text(info, x, line_gen.next())?;
         }
 

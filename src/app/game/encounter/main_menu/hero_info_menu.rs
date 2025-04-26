@@ -3,9 +3,9 @@ use crate::app::common::ui::{LineGen, UI_MARGIN_X};
 use crate::app::game::core::character::character_state::CharacterStateSnapshot;
 use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
-use crate::app::game::game_context::GameContext;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::common::{draw_hp, draw_stats};
+use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::format;
 use alloc::rc::Rc;
@@ -55,14 +55,10 @@ impl HeroInfoMenu {
 
             let mut line = LineGen::default();
             gfx.draw_text(id.name(), UI_MARGIN_X, line.next()).fine();
+            gfx.draw_text(format!("Class: {}", state.class), UI_MARGIN_X, line.next())
+                .fine();
             gfx.draw_text(
-                format!("Class: {}", state.class),
-                UI_MARGIN_X,
-                line.next(),
-            )
-            .fine();
-            gfx.draw_text(
-                format!("Level: {}", stats.level),
+                format!("Level: {}", stats.level.value()),
                 UI_MARGIN_X,
                 line.next(),
             )

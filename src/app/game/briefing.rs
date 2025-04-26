@@ -3,6 +3,7 @@ use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::HeroesInfo;
+use crate::app::game::core::level::Level;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::GameStateIntent;
 use crate::utils::ThatIsFine;
@@ -21,6 +22,7 @@ pub struct Briefing {
     mission_name: Rc<String>,
     heroes: Rc<HeroesInfo>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
+    level: Level
 }
 
 const HEROES_TAB_WIDTH: i32 = 104;
@@ -29,7 +31,7 @@ const BRIEFING_TAB_WIDTH: i32 =
     SCREEN_WIDTH_I32 - UI_MARGIN_X * 2 - HEROES_TAB_WIDTH - TAB_PADDING_X;
 
 impl Briefing {
-    pub(super) fn new(heroes: HeroesInfo, game_ctx: &mut GameContext) -> Self {
+    pub(super) fn new(heroes: HeroesInfo, level: Level, game_ctx: &mut GameContext) -> Self {
         let background = Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaper")
             .expect("papyrusPaper");
 
@@ -40,6 +42,7 @@ impl Briefing {
             mission_name: Rc::new(mission.name().to_string()),
             heroes: Rc::new(heroes),
             background: Rc::new(background),
+            level,
         }
     }
 
@@ -60,7 +63,7 @@ impl Briefing {
     fn handle_input(&self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         let buttons = app_ctx.buttons_tracker();
         if buttons.a().pressed_this_frame() {
-            game_ctx.open_game_scene(GameStateIntent::Encounter(HeroesInfo::clone(&self.heroes)))
+            game_ctx.open_game_scene(GameStateIntent::Encounter(HeroesInfo::clone(&self.heroes), self.level))
         } else if buttons.b().pressed_this_frame() {
             game_ctx.open_game_scene(GameStateIntent::Intro(HeroesInfo::clone(&self.heroes)));
         }

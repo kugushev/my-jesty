@@ -44,9 +44,9 @@ impl Game {
 
             self.state = match intent {
                 GameStateIntent::Intro(heroes) => GameState::intro(heroes, &mut self.context),
-                GameStateIntent::Briefing(heroes) => GameState::briefing(heroes, &mut self.context),
-                GameStateIntent::Encounter(heroes) => {
-                    GameState::encounter(heroes, app_ctx, &mut self.context)
+                GameStateIntent::Briefing(heroes, level) => GameState::briefing(heroes, level, &mut self.context),
+                GameStateIntent::Encounter(heroes, level) => {
+                    GameState::encounter(heroes, level, app_ctx, &mut self.context)
                 }
                 GameStateIntent::Debriefing {
                     heroes_info,

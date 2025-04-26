@@ -21,7 +21,7 @@ impl HeroExp {
         }
 
         // consider lvl up on each EXP income
-        let level = stats.level() + 1;
+        let level = stats.level().increment();
         stats.set_level(random, level);
     }
 

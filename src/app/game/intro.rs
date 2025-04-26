@@ -17,6 +17,7 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{
     bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt, Graphics,
 };
+use crate::app::game::core::level::Level;
 
 pub struct Intro {
     heroes_info: HeroesInfo,
@@ -60,7 +61,10 @@ impl Intro {
     fn handle_input(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         let buttons_tracker = app_ctx.buttons_tracker();
         if buttons_tracker.a().pressed_this_frame() {
-            game_ctx.open_game_scene(GameStateIntent::Briefing(self.heroes_info.clone()));
+            game_ctx.open_game_scene(GameStateIntent::Briefing(
+                self.heroes_info.clone(),
+                Level::first(),
+            ));
         } else if buttons_tracker.b().pressed_this_frame() {
             app_ctx.open_scene(AppStateIntent::Home);
         }

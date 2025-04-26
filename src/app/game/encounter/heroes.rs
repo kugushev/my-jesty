@@ -87,7 +87,7 @@ impl Heroes {
 
                 gfx.draw_text(id.name(), x + TEXT_PADDING_X, Y + TEXT_PADDING_Y)
                     .fine();
-                let info = format!("🌐{} lvl{}", hp_potions, level);
+                let info = format!("🌐{} lvl{}", hp_potions, level.value());
                 gfx.draw_text(info, x + TEXT_PADDING_X, Y + TEXT_PADDING_Y + LINE_HEIGHT)
                     .fine();
             });

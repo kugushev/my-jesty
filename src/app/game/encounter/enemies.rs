@@ -104,9 +104,11 @@ fn spawn_enemies(app_ctx: &mut AppContext, context: &EncounterContext, zone: &Zo
         };
 
         for _ in 0..enemy_in_location.count() {
-            let position = zone.get_random_position(app_ctx.random());
+            let random = app_ctx.random();
+            let position = zone.get_random_position(random);
             let bound = NpcBound::Zone(*zone);
-            let enemy = Enemy::new(class, position, bound);
+            let level = zone.spec().get_zone_level(zone.id());
+            let enemy = Enemy::new(class, position, bound, level, random);
             enemies.push(enemy);
         }
     }

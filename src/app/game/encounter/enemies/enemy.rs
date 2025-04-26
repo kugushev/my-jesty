@@ -9,10 +9,12 @@ use crate::app::game::core::character::character_class::CharacterClass;
 use crate::app::game::core::character::character_stats::CharacterStats;
 use crate::app::game::core::character::character_task::CharacterTask;
 use crate::app::game::core::character::Character;
-use crate::app::game::game_context::GameContext;
+use crate::app::game::core::level::Level;
 use crate::app::game::encounter::enemies::enemy::enemy_ai::{Decision, EnemyAI};
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::npc::{Npc, NpcBound};
+use crate::app::game::game_context::GameContext;
+use crate::utils::SimpleRand;
 
 pub struct Enemy {
     character: Character,
@@ -21,8 +23,14 @@ pub struct Enemy {
 }
 
 impl Enemy {
-    pub(super) fn new(class: CharacterClass, start_position: Position, bound: NpcBound) -> Self {
-        let stats = CharacterStats::new(class);
+    pub(super) fn new(
+        class: CharacterClass,
+        start_position: Position,
+        bound: NpcBound,
+        level: Level,
+        random: &mut SimpleRand,
+    ) -> Self {
+        let stats = CharacterStats::new(class, random, level);
         let character = Character::new(class, start_position, stats);
         Self {
             character,

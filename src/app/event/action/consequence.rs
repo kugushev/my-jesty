@@ -2,13 +2,8 @@ use crate::app::app_context::AppContext;
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_attribute::CharacterAttribute::*;
 use crate::app::game::core::character::Character;
-use crate::app::game::core::heroes_info::hero_id::HeroID;
-use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
-use crate::app::game::encounter::deck::Deck;
-use crate::app::game::encounter::heroes::hero::hero_items::HeroItems;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::utils::SimpleRand;
-use alloc::vec::Vec;
 use core::fmt::{Display, Formatter};
 use Consequence::*;
 
@@ -132,11 +127,7 @@ impl Consequence {
         }
     }
 
-    pub fn apply_to_hero(
-        &self,
-        hero: &mut Hero,
-        app_ctx: &mut AppContext,
-    ) {
+    pub fn apply_to_hero(&self, hero: &mut Hero, app_ctx: &mut AppContext) {
         let character = hero.character_mut();
         match self {
             HealHero => {
@@ -153,7 +144,7 @@ impl Consequence {
                 let stats_ref = character.stats();
                 let mut stats = stats_ref.borrow_mut();
                 let current = stats.level();
-                stats.set_level(app_ctx.random(), current + 1);
+                stats.set_level(app_ctx.random(), current.increment());
             }
             BonusToHeroSTR => apply_to_attribute(character, STR, 1),
             BonusToHeroAGL => apply_to_attribute(character, AGL, 1),
@@ -195,7 +186,7 @@ impl Consequence {
                     let stats_ref = character.stats();
                     let mut stats = stats_ref.borrow_mut();
                     let current = stats.level();
-                    stats.set_level(app_ctx.random(), current + 1);
+                    stats.set_level(app_ctx.random(), current.increment());
                 }
                 BonusToAllSTR => apply_to_attribute(character, STR, 1),
                 BonusToAllAGL => apply_to_attribute(character, AGL, 1),

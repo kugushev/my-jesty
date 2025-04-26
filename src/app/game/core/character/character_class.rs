@@ -3,6 +3,7 @@ use crate::app::game::core::attack::attack_kind::AttackKind::{Spell, Stab, Swing
 use alloc::vec;
 use alloc::vec::Vec;
 use core::fmt::Display;
+use CharacterClass::*;
 
 #[derive(Copy, Clone, Debug)]
 pub enum CharacterClass {
@@ -20,15 +21,22 @@ pub enum CharacterClass {
 impl CharacterClass {
     pub fn attacks(&self) -> Vec<AttackKind> {
         match self {
-            CharacterClass::Rogue => vec![Stab],
-            CharacterClass::Warrior => vec![Stab, Swing],
-            CharacterClass::Mage => vec![Spell],
-            CharacterClass::Militia => vec![Stab],
+            Rogue => vec![Stab],
+            Warrior => vec![Stab, Swing],
+            Mage => vec![Spell],
+            Militia => vec![Stab],
 
             // enemies
-            CharacterClass::Orc => vec![Swing],
-            CharacterClass::Goblin => vec![Stab],
-            CharacterClass::DarkKnight => vec![Stab, Swing],
+            Orc => vec![Swing],
+            Goblin => vec![Stab],
+            DarkKnight => vec![Stab, Swing],
+        }
+    }
+
+    pub fn is_hero(&self) -> bool {
+        match self {
+            Rogue | Warrior | Mage | Militia => true,
+            Orc | Goblin | DarkKnight => false,
         }
     }
 }
@@ -39,13 +47,13 @@ impl Display for CharacterClass {
             f,
             "{}",
             match self {
-                CharacterClass::Rogue => "Rogue",
-                CharacterClass::Warrior => "Warrior",
-                CharacterClass::Mage => "Mage",
-                CharacterClass::Militia => "Militia",
-                CharacterClass::Orc => "Orc",
-                CharacterClass::Goblin => "Goblin",
-                CharacterClass::DarkKnight => "Dark Knight",
+                Rogue => "Rogue",
+                Warrior => "Warrior",
+                Mage => "Mage",
+                Militia => "Militia",
+                Orc => "Orc",
+                Goblin => "Goblin",
+                DarkKnight => "Dark Knight",
             }
         )
     }

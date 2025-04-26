@@ -8,6 +8,7 @@ use crate::app::game::game_context::GameContext;
 use crate::app::game::intro::Intro;
 use alloc::boxed::Box;
 use pd::system::prelude::SystemEvent;
+use crate::app::game::core::level::Level;
 
 pub enum GameState {
     Intro(Box<Intro>),
@@ -19,8 +20,8 @@ pub enum GameState {
 
 pub enum GameStateIntent {
     Intro(HeroesInfo),
-    Briefing(HeroesInfo),
-    Encounter(HeroesInfo),
+    Briefing(HeroesInfo, Level),
+    Encounter(HeroesInfo, Level),
     Debriefing {
         heroes_info: HeroesInfo,
         success: bool,
@@ -36,16 +37,17 @@ impl GameState {
         Self::Intro(Box::new(Intro::new(heroes, game_ctx)))
     }
 
-    pub(super) fn briefing(heroes: HeroesInfo, game_ctx: &mut GameContext) -> GameState {
-        let briefing = Briefing::new(heroes, game_ctx);
+    pub(super) fn briefing(heroes: HeroesInfo, level: Level, game_ctx: &mut GameContext) -> GameState {
+        let briefing = Briefing::new(heroes, level, game_ctx);
         Self::Briefing(Box::new(briefing))
     }
     pub(super) fn encounter(
         heroes_info: HeroesInfo,
+        level: Level,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) -> GameState {
-        Self::Encounter(Box::new(Encounter::new(&heroes_info, app_ctx, game_ctx)))
+        Self::Encounter(Box::new(Encounter::new(&heroes_info, level, app_ctx, game_ctx)))
     }
     pub(super) fn debriefing(
         heroes: HeroesInfo,

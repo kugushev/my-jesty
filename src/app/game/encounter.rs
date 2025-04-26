@@ -16,6 +16,7 @@ use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::heroes_info::HeroesInfo;
+use crate::app::game::core::level::Level;
 use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::encounter_context::EncounterContext;
@@ -46,13 +47,14 @@ pub struct Encounter {
 impl Encounter {
     pub(super) fn new(
         heroes_info: &HeroesInfo,
+        level: Level,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
     ) -> Self {
         let current_mission = game_ctx.missions_tracker().current();
         let locations = current_mission.locations();
         let context = EncounterContext::new(locations.clone());
-        let map_spec = MapSpec::new(context.locations().len() as i32);
+        let map_spec = MapSpec::new(context.locations().len() as i32, level);
         let map = Map::new(&context, map_spec, app_ctx);
         let player_squad = Heroes::new(heroes_info, &map, app_ctx);
         let enemies = Enemies::new(&map, app_ctx, &context);
@@ -97,7 +99,13 @@ impl Encounter {
                 app_ctx,
                 game_ctx,
             );
-            self.map.update(&self.v_screen, &self.player_cursor, app_ctx, game_ctx, &self.context);
+            self.map.update(
+                &self.v_screen,
+                &self.player_cursor,
+                app_ctx,
+                game_ctx,
+                &self.context,
+            );
             self.heroes.update(
                 &self.v_screen,
                 &mut self.enemies,

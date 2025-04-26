@@ -41,4 +41,8 @@ impl Zone {
     pub fn is_in_zone(&self, position: Position) -> bool {
         self.y_start <= position.y() && position.y() <= self.y_end
     }
+    
+    pub fn spec(&self) -> MapSpec {
+        self.map_spec
+    }
 }
