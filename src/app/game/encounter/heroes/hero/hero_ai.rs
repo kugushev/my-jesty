@@ -15,6 +15,7 @@ use crate::app::game::encounter::map::mana_drops::ManaDropDescriptor;
 use crate::app::game::encounter::map::Map;
 use alloc::vec::Vec;
 use core::ops::Mul;
+use crate::app::game::encounter::heroes::hero::hero_items::AUTO_HEAL_THRESHOLD;
 
 #[derive(Default)]
 pub(super) struct HeroAI {
@@ -195,7 +196,7 @@ impl HeroAI {
 fn is_healthy(me: &Character) -> bool {
     let state = me.state();
     let hp_left = state.hp() as f32 / state.max_hp() as f32;
-    hp_left > 0.3
+    hp_left > AUTO_HEAL_THRESHOLD
 }
 
 fn aggro<'lt_enemies>(

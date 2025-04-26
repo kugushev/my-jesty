@@ -5,7 +5,7 @@ pub mod encounter_context;
 mod enemies;
 pub mod events_view;
 mod foliages;
-mod heroes;
+pub mod heroes;
 mod main_menu;
 pub mod map;
 mod npc;

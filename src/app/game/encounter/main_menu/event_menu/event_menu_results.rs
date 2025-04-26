@@ -63,18 +63,17 @@ impl EventMenuResults {
         };
 
         for consequence in &self.consequences {
-            consequence.apply_to_hero(hero.character_mut(), deck, self.hero_id, app_ctx);
+            consequence.apply_to_hero(
+                hero,
+                app_ctx,
+            );
         }
     }
 
     fn apply_to_all(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext, deck: &mut Deck) {
-        let mut heroes = player_squad
-            .heroes_mut()
-            .iter_mut()
-            .map(|h| (h.id(), h.character_mut()))
-            .collect();
+        let heroes = player_squad.heroes_mut();
         for consequence in &self.consequences {
-            consequence.apply_to_all(&mut heroes, deck, app_ctx);
+            consequence.apply_to_all(heroes, app_ctx);
         }
     }
 }

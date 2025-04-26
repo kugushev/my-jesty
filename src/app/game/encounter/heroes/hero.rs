@@ -9,18 +9,20 @@ use crate::app::game::core::character::Character;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::heroes_info::hero_info::HeroInfo;
 use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
-use crate::app::game::game_context::GameContext;
 use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::heroes::hero::hero_ai::{Decision, HeroAI};
 use crate::app::game::encounter::heroes::hero::hero_exp::HeroExp;
+use crate::app::game::encounter::heroes::hero::hero_items::HeroItems;
 use crate::app::game::encounter::heroes::hero::hero_mood::HeroMood;
 use crate::app::game::encounter::map::Map;
+use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
 
 mod hero_ai;
 mod hero_exp;
+pub mod hero_items;
 mod hero_mood;
 
 pub struct Hero {
@@ -29,6 +31,7 @@ pub struct Hero {
     ai: HeroAI,
     mood: HeroMood,
     exp: HeroExp,
+    items: HeroItems,
 }
 
 const HEAL_DISTANCE: f32 = 10.0;
@@ -42,6 +45,7 @@ impl Hero {
             ai: Default::default(),
             mood: HeroMood::Normal,
             exp: HeroExp::default(),
+            items: Default::default(),
         }
     }
 
@@ -59,6 +63,14 @@ impl Hero {
 
     pub fn exp(&self) -> &HeroExp {
         &self.exp
+    }
+
+    pub fn items(&self) -> &HeroItems {
+        &self.items
+    }
+
+    pub fn items_mut(&mut self) -> &mut HeroItems {
+        &mut self.items
     }
 
     pub fn apply(&mut self, skill: HeroSkill) {
@@ -80,6 +92,8 @@ impl Hero {
         game_ctx: &mut GameContext,
         others: Vec<&Hero>,
     ) {
+        self.items.update(&mut self.character, app_ctx, game_ctx);
+
         self.ai.update(app_ctx, game_ctx);
 
         let decision = self.ai.think(
@@ -108,7 +122,7 @@ impl Hero {
             }
             Decision::Collect { target } => {
                 map.mana_drops_mut().collect(target);
-                deck.push(self.id, HeroSkill::Heal);
+                self.items.add_hp_potion();
                 HeroMood::Normal
             }
         };

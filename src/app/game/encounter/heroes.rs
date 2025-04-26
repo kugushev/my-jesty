@@ -5,12 +5,12 @@ use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32}
 use crate::app::game::core::character::character_aggregator::CharacterAggregator;
 use crate::app::game::core::heroes_info::hero_info::HeroInfo;
 use crate::app::game::core::heroes_info::HeroesInfo;
-use crate::app::game::game_context::GameContext;
 use crate::app::game::encounter::constants::UI_FOOTER_HEIGHT;
 use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::app::game::encounter::map::Map;
+use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
 use alloc::{format, vec};
@@ -74,6 +74,7 @@ impl Heroes {
             let state = hero.character().state();
             let hp_left = state.hp() as f32 / state.max_hp() as f32;
             let level = hero.character().stats().borrow().level();
+            let hp_potions = hero.items().hp_potions();
 
             app_ctx.gfx().defer(move |gfx| {
                 gfx.fill_rect(x, Y, WIDTH, HEIGHT, Color::WHITE.into());
@@ -86,7 +87,7 @@ impl Heroes {
 
                 gfx.draw_text(id.name(), x + TEXT_PADDING_X, Y + TEXT_PADDING_Y)
                     .fine();
-                let info = format!("Lvl:{}", level);
+                let info = format!("🌐{} lvl{}", hp_potions, level);
                 gfx.draw_text(info, x + TEXT_PADDING_X, Y + TEXT_PADDING_Y + LINE_HEIGHT)
                     .fine();
             });

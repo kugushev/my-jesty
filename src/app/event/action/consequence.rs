@@ -5,6 +5,8 @@ use crate::app::game::core::character::Character;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::encounter::deck::Deck;
+use crate::app::game::encounter::heroes::hero::hero_items::HeroItems;
+use crate::app::game::encounter::heroes::hero::Hero;
 use crate::utils::SimpleRand;
 use alloc::vec::Vec;
 use core::fmt::{Display, Formatter};
@@ -132,20 +134,20 @@ impl Consequence {
 
     pub fn apply_to_hero(
         &self,
-        character: &mut Character,
-        deck: &mut Deck,
-        hero_id: HeroID,
+        hero: &mut Hero,
         app_ctx: &mut AppContext,
     ) {
+        let character = hero.character_mut();
         match self {
             HealHero => {
                 let amount = character.state().max_hp();
                 character.state_mut().heal(amount)
             }
-            OnePotionToHero => deck.push(hero_id, HeroSkill::Heal),
+            OnePotionToHero => hero.items_mut().add_hp_potion(),
             CoupleOfPotionsToHero => {
-                deck.push(hero_id, HeroSkill::Heal);
-                deck.push(hero_id, HeroSkill::Heal);
+                let items = hero.items_mut();
+                items.add_hp_potion();
+                items.add_hp_potion();
             }
             LvlUpHero => {
                 let stats_ref = character.stats();
@@ -178,19 +180,17 @@ impl Consequence {
         }
     }
 
-    pub fn apply_to_all<'a>(
-        &self,
-        heroes: &mut Vec<(HeroID, &'a mut Character)>,
-        deck: &mut Deck,
-        app_ctx: &mut AppContext,
-    ) {
-        for (hero_id, character) in heroes {
+    pub fn apply_to_all<'a>(&self, heroes: &mut [Hero], app_ctx: &mut AppContext) {
+        for hero in heroes {
+            let character = hero.character_mut();
             match self {
                 HealAll => {
                     let amount = character.state().max_hp();
                     character.state_mut().heal(amount)
                 }
-                OnePotionToAll => deck.push(*hero_id, HeroSkill::Heal),
+                OnePotionToAll => {
+                    hero.items_mut().add_hp_potion();
+                }
                 LvlUpAll => {
                     let stats_ref = character.stats();
                     let mut stats = stats_ref.borrow_mut();
