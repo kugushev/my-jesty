@@ -97,7 +97,7 @@ impl Encounter {
                 app_ctx,
                 game_ctx,
             );
-            self.map.update(&self.v_screen, app_ctx, game_ctx);
+            self.map.update(&self.v_screen, &self.player_cursor, app_ctx, game_ctx, &self.context);
             self.heroes.update(
                 &self.v_screen,
                 &mut self.enemies,
