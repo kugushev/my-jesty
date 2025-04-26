@@ -18,6 +18,7 @@ use pd::graphics::{
 };
 
 pub struct Conclusion {
+    victory: bool,
     heroes_info: HeroesInfo,
     tb_description: Rc<RefCell<TextBox>>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
@@ -44,6 +45,7 @@ impl Conclusion {
             ))),
             background: Rc::new(background),
             heroes_info,
+            victory,
         }
     }
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
@@ -54,8 +56,9 @@ impl Conclusion {
         let adventure = game_ctx.campaign().adventure();
         let tb_description = Rc::clone(&self.tb_description);
         let background = Rc::clone(&self.background);
+        let victory = self.victory;
         app_ctx.gfx().defer(move |gfx| {
-            Self::draw_ui(adventure, gfx, tb_description.borrow(), background).fine();
+            Self::draw_ui(adventure, gfx, tb_description.borrow(), background, victory).fine();
         });
     }
 
@@ -71,6 +74,7 @@ impl Conclusion {
         gfx: &mut Graphics<Cache>,
         tb_description: Ref<TextBox>,
         background: Rc<Bitmap<bitmap::api::Cache>>,
+        victory: bool,
     ) -> Result<(), NulError> {
         let mut line_gen = LineGen::new(39);
         let caption_y = line_gen.next();
@@ -85,7 +89,8 @@ impl Conclusion {
             gfx,
         );
 
-        let caption = format!("COMPLETED! {}", adventure);
+        let caption_prefix = if victory { "VICTORY" } else { "GAME OVER" };
+        let caption = format!("{}! {}", caption_prefix, adventure);
         let caption_width = gfx.get_text_width(caption.clone(), None, 0)?;
         gfx.draw_text(caption, (SCREEN_WIDTH_I32 - caption_width) / 2, caption_y)?;
 

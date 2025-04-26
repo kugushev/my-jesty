@@ -97,9 +97,8 @@ impl Map {
     ) {
         self.foliages.update(v_screen, app_ctx, game_ctx);
         self.mana_drops.update(v_screen, app_ctx, game_ctx);
-
-        let cursor_position = cursor.position();
-        let zone = v_screen.map_spec().get_zone_id(cursor_position.y());
+        
+        let zone = cursor.zone_under();
         let location_name = match enc_ctx
             .locations()
             .locations

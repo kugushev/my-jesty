@@ -135,6 +135,7 @@ impl Encounter {
             );
         } else {
             self.main_menu.update(
+                &self.v_screen,
                 &mut self.heroes,
                 &mut self.deck,
                 &mut self.events,

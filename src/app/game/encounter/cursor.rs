@@ -10,6 +10,7 @@ use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
+use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::app::game::encounter::map::Map;
 use crate::app::game::encounter::player::Player;
 use crate::app::game::game_context::GameContext;
@@ -38,6 +39,11 @@ impl PlayerCursor {
 
     pub fn position(&self) -> Position {
         self.position
+    }
+
+    pub fn zone_under(&self) -> ZoneId {
+        let cursor_position = self.position();
+        cursor_position.map_spec().get_zone_id(cursor_position.y())
     }
 
     pub(super) fn update(
@@ -81,7 +87,7 @@ impl PlayerCursor {
         &mut self,
         heroes: &Heroes,
         enemies: &Enemies,
-        mission_ctx: &mut EncounterContext,
+        enc_ctx: &mut EncounterContext,
         events: &mut EventsView,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -94,7 +100,7 @@ impl PlayerCursor {
                         .current()
                         .get_random_event(app_ctx.random());
                     if let Some(event) = event {
-                        mission_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
+                        enc_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
                         return;
                     }
                 }
@@ -102,7 +108,7 @@ impl PlayerCursor {
 
             for hero in heroes.heroes() {
                 if self.hit_test(hero.position()) {
-                    mission_ctx.open_menu(MainMenuIntent::HeroInfo(
+                    enc_ctx.open_menu(MainMenuIntent::HeroInfo(
                         hero.id(),
                         hero.character().state().snapshot(),
                         hero.character().stats_snapshot(),
@@ -113,12 +119,24 @@ impl PlayerCursor {
 
             for enemy in enemies.enemies() {
                 if self.hit_test(enemy.position()) {
-                    mission_ctx.open_menu(MainMenuIntent::EnemyInfo(
+                    enc_ctx.open_menu(MainMenuIntent::EnemyInfo(
                         enemy.character().state().snapshot(),
                         enemy.character().stats_snapshot(),
                     ));
                     return;
                 }
+            }
+
+            // open zone info
+            let zone_id = self.zone_under();
+            let location_name = enc_ctx
+                .locations()
+                .locations
+                .get(zone_id.location_idx() as usize);
+            if let Some(location) = location_name {
+                enc_ctx.open_menu(MainMenuIntent::ZoneInfo(zone_id, location.clone()));
+            } else {
+                println!("Unable to find location for zone {:?}", zone_id)
             }
         }
     }
