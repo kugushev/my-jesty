@@ -45,7 +45,7 @@ impl CharacterHpBar {
                 );
             }
 
-            let sprite_width = state.hp() * WIDTH / state.max_hp();
+            let sprite_width = state.hp().min(state.max_hp()) * WIDTH / state.max_hp();
             sprite.set_size(sprite_width as f32, HEIGHT as f32);
         }
     }

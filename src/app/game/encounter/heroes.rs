@@ -63,24 +63,26 @@ impl Heroes {
     }
 
     fn draw_ui(&mut self, app_ctx: &mut AppContext) {
-        const WIDTH: i32 = 80;
+        const WIDTH: i32 = 99;
         const HEIGHT: i32 = UI_FOOTER_HEIGHT;
-        const PADDING: i32 = 4;
+        const PADDING: i32 = 0;
         const LINE_HEIGHT: i32 = UI_FOOTER_HEIGHT / 2;
         const Y: i32 = SCREEN_HEIGHT_I32 - HEIGHT;
         let mut x: i32 = SCREEN_WIDTH_I32 - WIDTH;
         for hero in self.heroes.iter() {
             let id = hero.id();
             let state = hero.character().state();
-            let hp_left = state.hp() as f32 / state.max_hp() as f32;
+            let hp_left = state.hp().min(state.max_hp()) as f32 / state.max_hp() as f32;
             let level = hero.character().stats().borrow().level();
             let hp_potions = hero.items().hp_potions();
 
             app_ctx.gfx().defer(move |gfx| {
                 gfx.fill_rect(x, Y, WIDTH, HEIGHT, Color::WHITE.into());
                 // draw hp
-                let hp_bar_length = (WIDTH as f32 * hp_left) as i32;
-                gfx.draw_line(x, Y, x + hp_bar_length, Y, 2, Color::BLACK.into());
+                // let hp_bar_length = (WIDTH as f32 * hp_left) as i32;
+                // gfx.draw_line(x, Y, x + hp_bar_length, Y, 2, Color::BLACK.into());
+                let hp_bar_length = (HEIGHT as f32 * hp_left) as i32;
+                gfx.draw_line(x, Y + HEIGHT - hp_bar_length, x, Y + HEIGHT, 2, Color::BLACK.into());
 
                 const TEXT_PADDING_X: i32 = 4;
                 const TEXT_PADDING_Y: i32 = 2;

@@ -58,8 +58,8 @@ pub fn clear_screen() {
 // Font Symbols
 // 円	    16
 // �		15
-// Ⓐ		18
 // Ⓑ		18
+// Ⓐ		18
 // 🌐		15
 // ›		9
 // ▸		8

@@ -1,17 +1,33 @@
 use crate::app::app_context::AppContext;
-use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32};
-use crate::app::game::game_context::GameContext;
+use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::encounter::constants::UI_FOOTER_HEIGHT;
 use crate::app::game::encounter::cursor::PlayerCursor;
-use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::encounter::map::Map;
+use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::format;
+use alloc::rc::Rc;
+use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
+use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 
-#[derive(Default)]
 pub struct Player {
     mana: f32,
+    footer_bitmap: Rc<Bitmap<bitmap::api::Cache>>,
+}
+
+impl Default for Player {
+    fn default() -> Self {
+        let footer =
+            Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperClipped")
+                .expect("papyrusPaperClipped");
+
+        Self {
+            mana: 0.0,
+            footer_bitmap: Rc::new(footer),
+        }
+    }
 }
 
 impl Player {
@@ -47,31 +63,28 @@ impl Player {
     fn draw_ui(&mut self, app_ctx: &mut AppContext) {
         let mana = self.mana();
         let progress = self.mana - mana as f32;
+        let footer = self.footer_bitmap.clone();
         app_ctx.gfx().defer(move |gfx| {
-            const WIDTH: i32 = 64;
-            const HEIGHT: i32 = UI_FOOTER_HEIGHT / 2;
-            gfx.fill_rect(
-                0,
-                SCREEN_HEIGHT_I32 - HEIGHT,
-                WIDTH,
-                HEIGHT,
-                Color::WHITE.into(),
-            );
+            const WIDTH: i32 = SCREEN_WIDTH_I32;
+            const HEIGHT: i32 = 40;
+            const Y: i32 = SCREEN_HEIGHT_I32 - HEIGHT - UI_FOOTER_HEIGHT;
+
+            gfx.draw(footer.as_ref(), 0, Y, BitmapFlip::Unflipped);
 
             let progress_x = WIDTH as f32 * progress;
-            let progress_y = SCREEN_HEIGHT_I32 - HEIGHT;
+            const HP_BAR_WIDTH: i32 = 1;
+            let progress_y = Y + HEIGHT - HP_BAR_WIDTH;
             gfx.draw_line(
                 0,
                 progress_y,
                 progress_x as i32,
                 progress_y,
-                2,
+                HP_BAR_WIDTH,
                 Color::BLACK.into(),
             );
 
-            let mana_ui = format!("Mana: {}", mana);
-            gfx.draw_text(mana_ui, 4, SCREEN_HEIGHT_I32 - HEIGHT + 2)
-                .fine();
+            let mana_ui = format!("Ⓑ: Cast {} of '{}'", mana, "Conjure Health Potion");
+            gfx.draw_text(mana_ui, 48, Y + 20).fine();
         });
     }
 }

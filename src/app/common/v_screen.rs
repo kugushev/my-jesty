@@ -13,7 +13,7 @@ pub const SCREEN_WIDTH: f32 = 400.0;
 pub const SCREEN_WIDTH_I32: i32 = 400;
 pub const SCREEN_HEIGHT: f32 = 240.0;
 pub const SCREEN_HEIGHT_I32: i32 = 240;
-const SCREEN_HEIGHT_FOR_CLIPPING: f32 = SCREEN_HEIGHT + 64.0;
+const SCREEN_HEIGHT_FOR_CLIPPING: f32 = SCREEN_HEIGHT;
 
 impl VScreen {
     pub fn new(height: MapSpec) -> Self {
@@ -31,12 +31,21 @@ impl VScreen {
         let c0 = min(end, s0 + SCREEN_HEIGHT_FOR_CLIPPING);
         let c1 = max(s1 - SCREEN_HEIGHT_FOR_CLIPPING, self.map_spec.start());
 
-        if s0 <= v_y && v_y < c0 {
+        let screen_y = if s0 <= v_y && v_y < c0 {
             Some(v_y - s0)
         } else if c1 <= v_y && v_y < s1 {
             Some(SCREEN_HEIGHT_FOR_CLIPPING - (s1 - v_y))
         } else {
             None
+        }?;
+
+        const CLIP_ALIGNMENT: f32 = 64.0 / 2.0;
+        if screen_y < 72.0 - CLIP_ALIGNMENT {
+            None
+        } else if screen_y > SCREEN_HEIGHT - 80.0 + CLIP_ALIGNMENT {
+            None
+        } else {
+            Some(screen_y)
         }
     }
 

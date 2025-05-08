@@ -52,6 +52,9 @@ impl CharacterState {
 
     pub fn heal(&mut self, amount: i32) {
         self.hp = min(self.hp + amount as f32, self.max_hp() as f32);
+        if self.is_dying() && self.hp > 0.0 {
+            self.dead_counter = None;
+        }
     }
     pub fn is_dying(&self) -> bool {
         self.dead_counter.is_some()
