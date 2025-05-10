@@ -2,7 +2,6 @@ use crate::app::app_context::AppContext;
 use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::consequence::Consequence;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
-use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_page::EventMenuPage;
 use alloc::string::ToString;
@@ -39,14 +38,13 @@ impl EventMenuResults {
     pub(super) fn apply_results(
         &self,
         player_squad: &mut Heroes,
-        deck: &mut Deck,
         app_ctx: &mut AppContext,
     ) {
-        self.apply_to_hero(player_squad, app_ctx, deck);
-        self.apply_to_all(player_squad, app_ctx, deck);
+        self.apply_to_hero(player_squad, app_ctx);
+        self.apply_to_all(player_squad, app_ctx);
     }
 
-    fn apply_to_hero(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext, deck: &mut Deck) {
+    fn apply_to_hero(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext) {
         let hero = player_squad
             .heroes_mut()
             .iter_mut()
@@ -70,7 +68,7 @@ impl EventMenuResults {
         }
     }
 
-    fn apply_to_all(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext, deck: &mut Deck) {
+    fn apply_to_all(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext) {
         let heroes = player_squad.heroes_mut();
         for consequence in &self.consequences {
             consequence.apply_to_all(heroes, app_ctx);

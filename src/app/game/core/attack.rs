@@ -1,6 +1,8 @@
 use crate::app::game::core::attack::attack_kind::AttackKind;
 use crate::app::game::core::attack::attacker::{Attackable, Attacker};
+use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::utils::SimpleRand;
+use alloc::format;
 
 pub mod attack_kind;
 pub mod attacker;
@@ -10,13 +12,21 @@ pub fn attack(
     from: &mut dyn Attacker,
     to: &mut dyn Attackable,
     kind: AttackKind,
-    random: &mut SimpleRand
+    random: &mut SimpleRand,
+    enc_ctx: &mut EncounterContext,
 ) -> Option<AttackKind> {
     let target_position = to.position();
     let damage = from.attack(target_position, kind, random);
 
     if let Some(damage) = damage {
-        to.suffer(damage);
+        let applied_damage = to.suffer(damage);
+
+        let crit_msg = if damage.is_crit() { "CRITICAL" } else { "" };
+        enc_ctx.log(format!(
+            "{from} does {kind} to {to}. {} {crit_msg} damage, reduced to {applied_damage}",
+            damage.amount()
+        ));
+
         Some(damage.kind())
     } else {
         None

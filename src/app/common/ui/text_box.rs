@@ -99,5 +99,7 @@ pub fn multiline_string(string: &str, width: i32) -> Result<(String, i32), NulEr
 
     multiline.push_str(line.as_str());
 
+    lines += string.lines().count() as i32;
+
     Ok((multiline, lines))
 }

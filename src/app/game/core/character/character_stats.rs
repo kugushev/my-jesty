@@ -87,7 +87,7 @@ impl CharacterStats {
         (BASE_HP + self.sta * STA_HP).max(BASE_HP)
     }
 
-    pub fn get_damage(&self, attack_kind: AttackKind, random: &mut SimpleRand) -> i32 {
+    pub fn get_damage(&self, attack_kind: AttackKind, random: &mut SimpleRand) -> (i32, bool) {
         let weapon_damage = self.weapon_damage(random);
         let stats_damage = match attack_kind {
             AttackKind::Swing => self.str,
@@ -100,11 +100,9 @@ impl CharacterStats {
         let roll = random.next_range(0, 5);
         let crit = (1 + self.lck - roll).max(1);
         total *= crit;
-        if crit > 1 {
-            println!("Crit: {}. Damage: {}", crit, total);
-        }
+        let is_crit = crit > 1;
 
-        total
+        (total, is_crit)
     }
 
     pub fn reduce_damage(&self, damage: Damage) -> i32 {

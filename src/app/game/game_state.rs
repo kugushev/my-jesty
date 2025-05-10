@@ -83,8 +83,8 @@ impl GameState {
         game_ctx: &mut GameContext,
     ) {
         match self {
-            GameState::Encounter(mission) => {
-                mission.on_event(event, app_ctx, game_ctx);
+            GameState::Encounter(encounter) => {
+                encounter.on_event(event, app_ctx, game_ctx);
             }
             _ => {}
         }

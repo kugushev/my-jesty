@@ -57,12 +57,13 @@ impl Enemies {
         heroes: &mut Heroes,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
+        enc_ctx: &mut EncounterContext,
     ) {
         for enemies_per_zone in &mut self.enemies_per_zones {
             let mut i = 0;
             let mut dead = vec![];
             for enemy in enemies_per_zone.iter_mut() {
-                enemy.update(v_screen, heroes, app_ctx, game_ctx);
+                enemy.update(v_screen, heroes, app_ctx, game_ctx, enc_ctx);
                 if enemy.character().state().is_dead() {
                     dead.push(i)
                 }

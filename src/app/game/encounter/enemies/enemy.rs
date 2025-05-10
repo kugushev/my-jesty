@@ -10,11 +10,13 @@ use crate::app::game::core::character::character_stats::CharacterStats;
 use crate::app::game::core::character::character_task::CharacterTask;
 use crate::app::game::core::character::Character;
 use crate::app::game::core::level::Level;
+use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::enemy::enemy_ai::{Decision, EnemyAI};
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::npc::{Npc, NpcBound};
 use crate::app::game::game_context::GameContext;
 use crate::utils::SimpleRand;
+use core::fmt::{Display, Formatter};
 
 pub struct Enemy {
     character: Character,
@@ -49,6 +51,7 @@ impl Enemy {
         player_squad: &mut Heroes,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
+        enc_ctx: &mut EncounterContext,
     ) {
         self.ai.update(app_ctx, game_ctx);
 
@@ -63,7 +66,7 @@ impl Enemy {
         match decision {
             Decision::Nothing => {}
             Decision::Attack { target, kind, .. } => {
-                attack(self, target, kind, app_ctx.random());
+                attack(self, target, kind, app_ctx.random(), enc_ctx);
             }
             Decision::Move { target, running } => {
                 self.character
@@ -78,6 +81,12 @@ impl Enemy {
 impl Npc for Enemy {
     fn bound(&self) -> NpcBound {
         self.bound
+    }
+}
+
+impl Display for Enemy {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
+        self.character.class().fmt(f)
     }
 }
 

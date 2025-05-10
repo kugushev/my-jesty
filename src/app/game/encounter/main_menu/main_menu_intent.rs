@@ -12,4 +12,5 @@ pub enum MainMenuIntent {
     EnemyInfo(CharacterStateSnapshot, CharacterStatsSnapshot),
     ZoneInfo(ZoneId, Location),
     Event(Event, Zone),
+    BattleLog
 }

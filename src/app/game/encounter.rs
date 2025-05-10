@@ -1,6 +1,5 @@
 pub mod constants;
 mod cursor;
-pub mod deck;
 pub mod encounter_context;
 mod enemies;
 pub mod events_view;
@@ -9,6 +8,7 @@ pub mod heroes;
 mod main_menu;
 pub mod map;
 mod npc;
+pub mod pause_screen;
 mod player;
 mod tracker;
 
@@ -18,13 +18,13 @@ use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::core::level::Level;
 use crate::app::game::encounter::cursor::PlayerCursor;
-use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::MainMenu;
 use crate::app::game::encounter::map::Map;
+use crate::app::game::encounter::pause_screen::PauseScreen;
 use crate::app::game::encounter::player::Player;
 use crate::app::game::encounter::tracker::Tracker;
 use crate::app::game::game_context::GameContext;
@@ -39,7 +39,7 @@ pub struct Encounter {
     heroes: Heroes,
     enemies: Enemies,
     main_menu: MainMenu,
-    deck: Deck,
+    pause: PauseScreen,
     tracker: Tracker,
     events: EventsView,
 }
@@ -68,7 +68,7 @@ impl Encounter {
             heroes: player_squad,
             enemies,
             main_menu: MainMenu::None,
-            deck: Deck::default(),
+            pause: PauseScreen::default(),
             tracker: Tracker::default(),
             events,
         }
@@ -76,18 +76,15 @@ impl Encounter {
 
     pub(super) fn on_event(
         &mut self,
-        event: SystemEvent,
-        app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
+        _event: SystemEvent,
+        _app_ctx: &mut AppContext,
+        _game_ctx: &mut GameContext,
     ) {
-        if matches!(event, SystemEvent::Pause) {
-            self.deck.on_pause(app_ctx, game_ctx);
-        }
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         if let Some(menu) = self.context.take_main_menu_intent() {
-            self.main_menu.switch(menu);
+            self.main_menu.switch(menu, &self.context);
         }
 
         if matches!(self.main_menu, MainMenu::None) {
@@ -110,14 +107,20 @@ impl Encounter {
                 &self.v_screen,
                 &mut self.enemies,
                 &mut self.map,
-                &mut self.deck,
                 app_ctx,
                 game_ctx,
+                &mut self.context,
             );
-            self.enemies
-                .update(&self.v_screen, &mut self.heroes, app_ctx, game_ctx);
-            self.deck
-                .update(&mut self.heroes, &mut self.player, app_ctx, game_ctx);
+            self.enemies.update(
+                &self.v_screen,
+                &mut self.heroes,
+                app_ctx,
+                game_ctx,
+                &mut self.context,
+            );
+            self.pause.update(
+                &mut self.context,
+            );
             self.tracker
                 .update(&mut self.heroes, &mut self.enemies, game_ctx);
             self.events.update(&self.enemies, &self.v_screen, app_ctx);
@@ -137,7 +140,6 @@ impl Encounter {
             self.main_menu.update(
                 &self.v_screen,
                 &mut self.heroes,
-                &mut self.deck,
                 &mut self.events,
                 &mut self.context,
                 app_ctx,

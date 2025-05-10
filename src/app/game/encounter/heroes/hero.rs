@@ -9,7 +9,7 @@ use crate::app::game::core::character::Character;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::heroes_info::hero_info::HeroInfo;
 use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
-use crate::app::game::encounter::deck::Deck;
+use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::heroes::hero::hero_ai::{Decision, HeroAI};
 use crate::app::game::encounter::heroes::hero::hero_exp::HeroExp;
@@ -19,6 +19,7 @@ use crate::app::game::encounter::map::Map;
 use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::vec::Vec;
+use core::fmt::{Display, Formatter};
 
 mod hero_ai;
 mod hero_exp;
@@ -87,9 +88,9 @@ impl Hero {
         v_screen: &VScreen,
         enemies: &mut Enemies,
         map: &mut Map,
-        deck: &mut Deck,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
+        enc_ctx: &mut EncounterContext,
         others: Vec<&Hero>,
     ) {
         self.items.update(&mut self.character, app_ctx, game_ctx);
@@ -108,7 +109,7 @@ impl Hero {
         self.mood = match decision {
             Decision::Nothing => self.mood,
             Decision::Attack { target, kind, .. } => {
-                attack(self, target, kind, app_ctx.random());
+                attack(self, target, kind, app_ctx.random(), enc_ctx);
                 HeroMood::Normal
             }
             Decision::Move {
@@ -187,6 +188,12 @@ impl Hero {
             self.exp.gain_exp(stats.borrow_mut(), app_ctx.random());
             self.exp.freeze();
         }
+    }
+}
+
+impl Display for Hero {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
+        write!(f, "{}", self.id.name())
     }
 }
 

@@ -8,7 +8,6 @@ use crate::app::app_context::AppContext;
 use crate::app::common::ui::{UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::event::Event;
-use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
@@ -50,7 +49,6 @@ impl EventMenu {
     pub(super) fn update(
         &mut self,
         player_squad: &mut Heroes,
-        deck: &mut Deck,
         events: &mut EventsView,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
@@ -62,7 +60,6 @@ impl EventMenu {
             let next_state = state.update(
                 &self.event,
                 player_squad,
-                deck,
                 events,
                 self.event_zone,
                 app_ctx,

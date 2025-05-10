@@ -6,7 +6,7 @@ use crate::app::game::core::character::character_aggregator::CharacterAggregator
 use crate::app::game::core::heroes_info::hero_info::HeroInfo;
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::encounter::constants::UI_HEROES_FOOTER_HEIGHT;
-use crate::app::game::encounter::deck::Deck;
+use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::app::game::encounter::map::Map;
@@ -47,15 +47,15 @@ impl Heroes {
         v_screen: &VScreen,
         enemies: &mut Enemies,
         map: &mut Map,
-        deck: &mut Deck,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
+        enc_ctx: &mut EncounterContext
     ) {
         for i in 0..self.heroes.len() {
             let (left, right) = self.heroes.split_at_mut(i);
             if let Some((hero, right)) = right.split_first_mut() {
                 let others = left.iter().chain(right.iter()).collect();
-                hero.update(v_screen, enemies, map, deck, app_ctx, game_ctx, others)
+                hero.update(v_screen, enemies, map, app_ctx, game_ctx, enc_ctx, others)
             }
         }
 

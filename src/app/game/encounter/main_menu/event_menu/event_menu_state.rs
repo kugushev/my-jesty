@@ -3,7 +3,6 @@ use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::action::Action;
 use crate::app::event::Event;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
-use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
@@ -45,7 +44,6 @@ impl EventMenuState {
         &mut self,
         event: &Event,
         player_squad: &mut Heroes,
-        deck: &mut Deck,
         events: &mut EventsView,
         event_zone: Zone,
         app_ctx: &mut AppContext,
@@ -65,7 +63,7 @@ impl EventMenuState {
             }
             EventMenuState::SelectHero(obj) => obj.handle_selected(event, player_squad, selected, app_ctx),
             EventMenuState::Results(obj) => {
-                obj.apply_results(player_squad, deck, app_ctx);
+                obj.apply_results(player_squad, app_ctx);
 
                 events.complete_event(event_zone);
                 mission_ctx.open_menu(MainMenuIntent::BackToGame);

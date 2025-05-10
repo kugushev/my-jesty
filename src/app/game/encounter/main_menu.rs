@@ -4,12 +4,14 @@ mod event_menu;
 mod hero_info_menu;
 pub mod main_menu_intent;
 pub mod zone_info_menu;
+mod battle_log_menu;
 
 use crate::app::app_context::AppContext;
-use crate::app::game::encounter::deck::Deck;
+use crate::app::common::v_screen::VScreen;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
+use crate::app::game::encounter::main_menu::battle_log_menu::BattleLogMenu;
 use crate::app::game::encounter::main_menu::enemy_info_menu::EnemyInfoMenu;
 use crate::app::game::encounter::main_menu::event_menu::EventMenu;
 use crate::app::game::encounter::main_menu::hero_info_menu::HeroInfoMenu;
@@ -17,7 +19,6 @@ use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::main_menu::zone_info_menu::ZoneInfoMenu;
 use crate::app::game::game_context::GameContext;
 use alloc::boxed::Box;
-use crate::app::common::v_screen::VScreen;
 
 pub(super) enum MainMenu {
     None,
@@ -25,10 +26,11 @@ pub(super) enum MainMenu {
     EnemyInfo(Box<EnemyInfoMenu>),
     ZoneInfo(Box<ZoneInfoMenu>),
     Event(Box<EventMenu>),
+    BattleLog(Box<BattleLogMenu>),
 }
 
 impl MainMenu {
-    pub(crate) fn switch(&mut self, intent: MainMenuIntent) {
+    pub(crate) fn switch(&mut self, intent: MainMenuIntent, enc_ctx: &EncounterContext) {
         match intent {
             MainMenuIntent::BackToGame => *self = MainMenu::None,
             MainMenuIntent::HeroInfo(hero_id, state, stats) => {
@@ -43,6 +45,9 @@ impl MainMenu {
             MainMenuIntent::Event(event, zone) => {
                 *self = MainMenu::Event(Box::new(EventMenu::new(event, zone)))
             }
+            MainMenuIntent::BattleLog => {
+                *self = MainMenu::BattleLog(Box::new(BattleLogMenu::new(enc_ctx)))
+            }
         }
     }
 
@@ -50,7 +55,6 @@ impl MainMenu {
         &mut self,
         v_screen: &VScreen,
         player_squad: &mut Heroes,
-        deck: &mut Deck,
         events: &mut EventsView,
         enc_ctx: &mut EncounterContext,
         app_ctx: &mut AppContext,
@@ -78,7 +82,10 @@ impl MainMenu {
                 model.update(v_screen, app_ctx, game_ctx, enc_ctx);
             }
             MainMenu::Event(model) => {
-                model.update(player_squad, deck, events, app_ctx, game_ctx, enc_ctx);
+                model.update(player_squad, events, app_ctx, game_ctx, enc_ctx);
+            }
+            MainMenu::BattleLog(model) => {
+                model.update(app_ctx)
             }
         }
     }
@@ -90,6 +97,7 @@ impl MainMenu {
             MainMenu::ZoneInfo(_) => true,
             MainMenu::None => false,
             MainMenu::Event(_) => false,
+            MainMenu::BattleLog(_) => true
         }
     }
 }

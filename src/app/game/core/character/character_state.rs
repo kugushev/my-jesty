@@ -87,9 +87,10 @@ impl CharacterState {
         }
     }
 
-    pub fn apply_damage(&mut self, damage: Damage) {
+    pub fn apply_damage(&mut self, damage: Damage) -> i32 {
         let reduced = self.stats.borrow().reduce_damage(damage);
         self.apply_direct_damage(reduced);
+        reduced
     }
 
     pub fn apply_direct_damage(&mut self, amount: i32) {
@@ -100,12 +101,17 @@ impl CharacterState {
         }
     }
 
-    pub fn issue_attack(&mut self, kind: AttackKind, random: &mut SimpleRand) -> Option<Damage> {
+    pub fn issue_attack(
+        &mut self,
+        kind: AttackKind,
+        random: &mut SimpleRand
+    ) -> Option<Damage> {
         if !self.is_dying() && self.attack_cooldown <= 0.0 {
             const ATTACK_COOLDOWN: f32 = 1.0;
             self.attack_cooldown = ATTACK_COOLDOWN;
-            let damage = self.stats.borrow().get_damage(kind, random);
-            Some(Damage::new(kind, damage))
+            let (damage, is_crit) = self.stats.borrow().get_damage(kind, random);
+
+            Some(Damage::new(kind, damage, is_crit))
         } else {
             None
         }

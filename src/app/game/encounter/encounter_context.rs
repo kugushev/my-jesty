@@ -2,10 +2,13 @@ use crate::app::campaign::location::Location;
 use crate::app::campaign::locations::Locations;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::map::zone::Zone;
+use alloc::collections::VecDeque;
+use alloc::string::String;
 
 pub struct EncounterContext {
     locations: Locations,
     main_menu_intent: Option<MainMenuIntent>,
+    log: VecDeque<String>,
 }
 
 impl EncounterContext {
@@ -13,6 +16,7 @@ impl EncounterContext {
         Self {
             locations,
             main_menu_intent: None,
+            log: VecDeque::new(),
         }
     }
 
@@ -32,5 +36,17 @@ impl EncounterContext {
 
     pub(super) fn take_main_menu_intent(&mut self) -> Option<MainMenuIntent> {
         self.main_menu_intent.take()
+    }
+
+    pub fn log(&mut self, message: String) {
+        self.log.push_back(message);
+        const LOG_CAPACITY: usize = 256;
+        if self.log.len() > LOG_CAPACITY {
+            self.log.pop_front();
+        }
+    }
+
+    pub fn logs(&self) -> impl DoubleEndedIterator<Item = &String> {
+        self.log.iter()
     }
 }
