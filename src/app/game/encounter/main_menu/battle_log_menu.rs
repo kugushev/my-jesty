@@ -8,6 +8,7 @@ use alloc::string::String;
 use core::cell::RefCell;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt};
+use crate::app::game::encounter::main_menu::common::load_background;
 
 pub(super) struct BattleLogMenu {
     background: Rc<Bitmap<bitmap::api::Cache>>,
@@ -16,9 +17,6 @@ pub(super) struct BattleLogMenu {
 
 impl BattleLogMenu {
     pub(super) fn new(enx_ctx: &EncounterContext) -> BattleLogMenu {
-        let background =
-            Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal0")
-                .expect("papyrusPaper");
         const DESCRIPTION_WIDTH: i32 = SCREEN_WIDTH_I32 - UI_MARGIN_X * 2;
 
         let mut text = String::new();
@@ -30,7 +28,7 @@ impl BattleLogMenu {
 
         let tb_description = Rc::new(RefCell::new(TextBox::new(DESCRIPTION_WIDTH, &text)));
         Self {
-            background: Rc::new(background),
+            background: load_background(),
             tb_description,
         }
     }

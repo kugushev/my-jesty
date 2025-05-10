@@ -3,8 +3,10 @@ use crate::app::game::core::character::character_state::CharacterStateSnapshot;
 use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
 use crate::utils::ThatIsFine;
 use alloc::format;
+use alloc::rc::Rc;
 use pd::graphics::api::Cache;
-use pd::graphics::Graphics;
+use pd::graphics::bitmap::Bitmap;
+use pd::graphics::{bitmap, Graphics};
 
 pub(super) fn draw_hp(
     gfx: &mut Graphics<Cache>,
@@ -31,4 +33,10 @@ pub(super) fn draw_stats(
         let text = format!("{}: {}", name, stat);
         gfx.draw_text(text, UI_MARGIN_X, line.next()).fine();
     }
+}
+
+pub(super) fn load_background() -> Rc<Bitmap<bitmap::api::Cache>> {
+    let bitmap = Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal0")
+        .expect("papyrusPaperHorizontal0");
+    Rc::new(bitmap)
 }

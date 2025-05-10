@@ -4,7 +4,7 @@ use crate::app::game::core::character::character_state::CharacterStateSnapshot;
 use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::encounter::heroes::Heroes;
-use crate::app::game::encounter::main_menu::common::{draw_hp, draw_stats};
+use crate::app::game::encounter::main_menu::common::{draw_hp, draw_stats, load_background};
 use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::format;
@@ -26,15 +26,11 @@ impl HeroInfoMenu {
         state: CharacterStateSnapshot,
         stats: CharacterStatsSnapshot,
     ) -> HeroInfoMenu {
-        let background =
-            Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal0")
-                .expect("papyrusPaper");
-
         Self {
             hero_id,
             state,
             stats,
-            background: Rc::new(background),
+            background: load_background()
         }
     }
 

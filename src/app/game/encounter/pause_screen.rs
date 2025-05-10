@@ -28,18 +28,20 @@ impl Default for PauseScreen {
 }
 
 impl PauseScreen {
-    pub(super) fn update(
-        &mut self,
-        enc_ctx: &mut EncounterContext,
-    ) {
+    pub(super) fn update(&mut self, enc_ctx: &mut EncounterContext) {
         if self.open.get_userdata().is_some() && *self.open.get_userdata().unwrap() {
             self.open.set_userdata(false);
 
             let menu = self.selector.selected_option();
-            println!("Open menu {menu}");
-            if menu == 2 {
-                enc_ctx.open_menu(MainMenuIntent::BattleLog)
+
+            match menu {
+                0 => enc_ctx.open_menu(MainMenuIntent::Skills),
+                2 => enc_ctx.open_menu(MainMenuIntent::BattleLog),
+                _ => {
+                    println!("Unable to open menu {menu}");
+                }
             }
+
             return;
         }
     }

@@ -1,10 +1,11 @@
+mod battle_log_menu;
 mod common;
 mod enemy_info_menu;
 mod event_menu;
 mod hero_info_menu;
 pub mod main_menu_intent;
+mod skills_menu;
 pub mod zone_info_menu;
-mod battle_log_menu;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::VScreen;
@@ -16,6 +17,7 @@ use crate::app::game::encounter::main_menu::enemy_info_menu::EnemyInfoMenu;
 use crate::app::game::encounter::main_menu::event_menu::EventMenu;
 use crate::app::game::encounter::main_menu::hero_info_menu::HeroInfoMenu;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
+use crate::app::game::encounter::main_menu::skills_menu::SkillsMenu;
 use crate::app::game::encounter::main_menu::zone_info_menu::ZoneInfoMenu;
 use crate::app::game::game_context::GameContext;
 use alloc::boxed::Box;
@@ -27,6 +29,7 @@ pub(super) enum MainMenu {
     ZoneInfo(Box<ZoneInfoMenu>),
     Event(Box<EventMenu>),
     BattleLog(Box<BattleLogMenu>),
+    SkillsMenu(Box<SkillsMenu>),
 }
 
 impl MainMenu {
@@ -48,6 +51,7 @@ impl MainMenu {
             MainMenuIntent::BattleLog => {
                 *self = MainMenu::BattleLog(Box::new(BattleLogMenu::new(enc_ctx)))
             }
+            MainMenuIntent::Skills => *self = MainMenu::SkillsMenu(Box::new(SkillsMenu::new())),
         }
     }
 
@@ -84,20 +88,15 @@ impl MainMenu {
             MainMenu::Event(model) => {
                 model.update(player_squad, events, app_ctx, game_ctx, enc_ctx);
             }
-            MainMenu::BattleLog(model) => {
-                model.update(app_ctx)
-            }
+            MainMenu::BattleLog(model) => model.update(app_ctx),
+            MainMenu::SkillsMenu(model) => model.update(app_ctx),
         }
     }
 
     fn use_default_b(&self) -> bool {
         match self {
-            MainMenu::HeroInfo(_) => true,
-            MainMenu::EnemyInfo(_) => true,
-            MainMenu::ZoneInfo(_) => true,
-            MainMenu::None => false,
             MainMenu::Event(_) => false,
-            MainMenu::BattleLog(_) => true
+            _ => true,
         }
     }
 }

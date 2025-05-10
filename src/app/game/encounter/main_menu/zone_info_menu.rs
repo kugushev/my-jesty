@@ -4,6 +4,7 @@ use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::encounter::encounter_context::EncounterContext;
+use crate::app::game::encounter::main_menu::common::load_background;
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
@@ -23,9 +24,6 @@ pub(super) struct ZoneInfoMenu {
 
 impl ZoneInfoMenu {
     pub(super) fn new(zone_id: ZoneId, location: Location) -> ZoneInfoMenu {
-        let background =
-            Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal0")
-                .expect("papyrusPaper");
         const DESCRIPTION_WIDTH: i32 = SCREEN_WIDTH_I32 - UI_MARGIN_X * 2;
 
         let tb_description = Rc::new(RefCell::new(TextBox::new(
@@ -35,7 +33,7 @@ impl ZoneInfoMenu {
         Self {
             zone_id,
             location,
-            background: Rc::new(background),
+            background: load_background(),
             tb_description,
         }
     }
