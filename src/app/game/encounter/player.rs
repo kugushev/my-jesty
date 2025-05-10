@@ -1,7 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
-use crate::app::game::encounter::constants::UI_FOOTER_HEIGHT;
+use crate::app::game::encounter::constants::{UI_HEROES_FOOTER_HEIGHT, UI_MAGIC_FOOTER_HEIGHT};
 use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::map::Map;
 use crate::app::game::game_context::GameContext;
@@ -66,8 +66,8 @@ impl Player {
         let footer = self.footer_bitmap.clone();
         app_ctx.gfx().defer(move |gfx| {
             const WIDTH: i32 = SCREEN_WIDTH_I32;
-            const HEIGHT: i32 = 40;
-            const Y: i32 = SCREEN_HEIGHT_I32 - HEIGHT - UI_FOOTER_HEIGHT;
+            const HEIGHT: i32 = UI_MAGIC_FOOTER_HEIGHT;
+            const Y: i32 = SCREEN_HEIGHT_I32 - HEIGHT - UI_HEROES_FOOTER_HEIGHT;
 
             gfx.draw(footer.as_ref(), 0, Y, BitmapFlip::Unflipped);
 

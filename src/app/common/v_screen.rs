@@ -1,5 +1,8 @@
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::{max, min};
+use crate::app::game::encounter::constants::{
+    UI_HEROES_FOOTER_HEIGHT, UI_MAGIC_FOOTER_HEIGHT,
+};
 use core::ffi::{c_float, c_int};
 use pd::controls;
 
@@ -40,9 +43,11 @@ impl VScreen {
         }?;
 
         const CLIP_ALIGNMENT: f32 = 64.0 / 2.0;
-        if screen_y < 72.0 - CLIP_ALIGNMENT {
-            None
-        } else if screen_y > SCREEN_HEIGHT - 80.0 + CLIP_ALIGNMENT {
+        const BOTTOM: f32 = SCREEN_HEIGHT
+            - (UI_HEROES_FOOTER_HEIGHT + UI_MAGIC_FOOTER_HEIGHT) as f32
+            + CLIP_ALIGNMENT;
+
+        if screen_y > BOTTOM {
             None
         } else {
             Some(screen_y)

@@ -4,7 +4,9 @@ use crate::app::common::position::Position;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::attack::attacker::Attackable;
 use crate::app::game::core::character::character_aggregator::CharacterAggregator;
-use crate::app::game::encounter::constants::UI_FOOTER_HEIGHT;
+use crate::app::game::encounter::constants::{
+    UI_HEROES_FOOTER_HEIGHT, UI_MAGIC_FOOTER_HEIGHT, UI_MAGIC_HEADER_HEIGHT,
+};
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::EventsView;
@@ -14,13 +16,16 @@ use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::app::game::encounter::map::Map;
 use crate::app::game::encounter::player::Player;
 use crate::app::game::game_context::GameContext;
+use alloc::rc::Rc;
 use micromath::vector::Vector;
-use pd::graphics::color::Color;
+use pd::graphics::bitmap::Bitmap;
+use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 
 pub(super) struct PlayerCursor {
     x: i32,
     y: i32,
     position: Position,
+    bitmap: Rc<Bitmap<bitmap::api::Cache>>,
 }
 
 const CURSOR_SIZE: i32 = 16;
@@ -30,10 +35,12 @@ impl PlayerCursor {
     pub fn new(map_spec: MapSpec) -> Self {
         let x = SCREEN_WIDTH_I32 / 2;
         let y = SCREEN_HEIGHT_I32 / 2;
+        let bitmap = Bitmap::<bitmap::api::Cache>::load("assets/img/icons/cursor").expect("Cursor");
         Self {
             x,
             y,
             position: Position::new(x as f32, y as f32, map_spec),
+            bitmap: Rc::new(bitmap),
         }
     }
 
@@ -155,17 +162,20 @@ impl PlayerCursor {
     }
 
     fn clip(&mut self) {
-        if self.x > SCREEN_WIDTH_I32 {
-            self.x = SCREEN_WIDTH_I32;
+        const X_CLIP: i32 = SCREEN_WIDTH_I32;
+        if self.x > X_CLIP {
+            self.x = X_CLIP;
         } else if self.x < 0 {
             self.x = 0;
         }
 
-        const CLIP_Y: i32 = SCREEN_HEIGHT_I32 - UI_FOOTER_HEIGHT;
-        if self.y > CLIP_Y {
-            self.y = CLIP_Y;
-        } else if self.y < 0 {
-            self.y = 0;
+        const CLIP_Y_START: i32 = UI_MAGIC_HEADER_HEIGHT;
+        const CLIP_Y_END: i32 =
+            SCREEN_HEIGHT_I32 - UI_MAGIC_FOOTER_HEIGHT - UI_HEROES_FOOTER_HEIGHT;
+        if self.y > CLIP_Y_END {
+            self.y = CLIP_Y_END;
+        } else if self.y < CLIP_Y_START {
+            self.y = CLIP_Y_START;
         }
     }
 
@@ -176,42 +186,10 @@ impl PlayerCursor {
 
     fn draw(&mut self, app_ctx: &mut AppContext) {
         let (x, y) = (self.x, self.y);
+        let bitmap = self.bitmap.clone();
         app_ctx.gfx().defer(move |gfx| {
-            let color = Color::BLACK.into();
-            gfx.draw_ellipse(
-                x - CURSOR_SIZE / 2,
-                y - CURSOR_SIZE / 2,
-                CURSOR_SIZE,
-                CURSOR_SIZE,
-                1,
-                0.0,
-                0.0,
-                color,
-            );
-
-            let white_size = CURSOR_SIZE - 2;
-            gfx.draw_ellipse(
-                x - white_size / 2,
-                y - white_size / 2,
-                white_size,
-                white_size,
-                white_size,
-                0.0,
-                0.0,
-                Color::WHITE.into(),
-            );
-
-            let mid_size = CURSOR_SIZE / 4;
-            gfx.draw_ellipse(
-                x - mid_size / 2,
-                y - mid_size / 2,
-                mid_size,
-                mid_size,
-                mid_size,
-                0.0,
-                0.0,
-                color,
-            );
+            const SHIFT: i32 = 2;
+            gfx.draw(bitmap.as_ref(), x - SHIFT, y, BitmapFlip::Unflipped);
         });
     }
 }

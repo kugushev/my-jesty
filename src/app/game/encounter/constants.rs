@@ -1,1 +1,3 @@
-pub(super) const UI_FOOTER_HEIGHT: i32 = 40;
+pub const UI_HEROES_FOOTER_HEIGHT: i32 = 40;
+pub const UI_MAGIC_FOOTER_HEIGHT: i32 = 40;
+pub const UI_MAGIC_HEADER_HEIGHT: i32 = 30;

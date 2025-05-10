@@ -5,7 +5,7 @@ use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32}
 use crate::app::game::core::character::character_aggregator::CharacterAggregator;
 use crate::app::game::core::heroes_info::hero_info::HeroInfo;
 use crate::app::game::core::heroes_info::HeroesInfo;
-use crate::app::game::encounter::constants::UI_FOOTER_HEIGHT;
+use crate::app::game::encounter::constants::UI_HEROES_FOOTER_HEIGHT;
 use crate::app::game::encounter::deck::Deck;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::heroes::hero::Hero;
@@ -64,9 +64,9 @@ impl Heroes {
 
     fn draw_ui(&mut self, app_ctx: &mut AppContext) {
         const WIDTH: i32 = 99;
-        const HEIGHT: i32 = UI_FOOTER_HEIGHT;
+        const HEIGHT: i32 = UI_HEROES_FOOTER_HEIGHT;
         const PADDING: i32 = 0;
-        const LINE_HEIGHT: i32 = UI_FOOTER_HEIGHT / 2;
+        const LINE_HEIGHT: i32 = UI_HEROES_FOOTER_HEIGHT / 2;
         const Y: i32 = SCREEN_HEIGHT_I32 - HEIGHT;
         let mut x: i32 = SCREEN_WIDTH_I32 - WIDTH;
         for hero in self.heroes.iter() {
