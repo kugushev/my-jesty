@@ -1,7 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::math_ex::VectorEx;
 use crate::app::common::position::Position;
-use crate::app::common::v_screen::SCREEN_WIDTH;
+use crate::app::common::v_screen::{SCREEN_WIDTH, SCREEN_WIDTH_CLIPPED_I32, SCREEN_WIDTH_CLIPPED};
 use crate::app::game::core::attack::attack_kind::AttackKind;
 use crate::app::game::core::attack::attacker::Attackable;
 use crate::app::game::core::character::character_task::CharacterTask;
@@ -254,7 +254,7 @@ fn random_walk<'lt_enemies>(
 ) -> Decision<'lt_enemies> {
     let random_position = my_position.map_spec().get_random_position(app_ctx.random());
 
-    let target = step_to(my_position, random_position, SCREEN_WIDTH);
+    let target = step_to(my_position, random_position, SCREEN_WIDTH_CLIPPED);
     Decision::Move {
         target,
         running: false,
@@ -283,7 +283,7 @@ fn mana_drops<'lt_enemies>(map: &mut Map, my_position: Position) -> Option<Decis
 fn flee<'lt_enemies>(app_ctx: &mut AppContext, my_position: Position) -> Decision<'lt_enemies> {
     let random_position = my_position.map_spec().get_random_position(app_ctx.random());
 
-    let target = step_to(my_position, random_position, SCREEN_WIDTH);
+    let target = step_to(my_position, random_position, SCREEN_WIDTH_CLIPPED);
     Decision::Move {
         target,
         running: true,

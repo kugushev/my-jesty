@@ -1,6 +1,6 @@
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::min;
-use crate::app::common::v_screen::{MAP_PADDING_F32, SCREEN_WIDTH};
+use crate::app::common::v_screen::{MAP_PADDING_F32, SCREEN_WIDTH, SCREEN_WIDTH_CLIPPED};
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use micromath::vector::{F32x2, Vector, Vector2d};
 use micromath::F32Ext;

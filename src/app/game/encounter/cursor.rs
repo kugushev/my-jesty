@@ -1,7 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;
-use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_CLIPPED_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::attack::attacker::Attackable;
 use crate::app::game::core::character::character_aggregator::CharacterAggregator;
 use crate::app::game::encounter::constants::UI_FOOTER_HEIGHT;
@@ -28,7 +28,7 @@ const CURSOR_SIZE_F32: f32 = CURSOR_SIZE as f32;
 
 impl PlayerCursor {
     pub fn new(map_spec: MapSpec) -> Self {
-        let x = SCREEN_WIDTH_I32 / 2;
+        let x = SCREEN_WIDTH_CLIPPED_I32 / 2;
         let y = SCREEN_HEIGHT_I32 / 2;
         Self {
             x,
@@ -155,8 +155,8 @@ impl PlayerCursor {
     }
 
     fn clip(&mut self) {
-        if self.x > SCREEN_WIDTH_I32 {
-            self.x = SCREEN_WIDTH_I32;
+        if self.x > SCREEN_WIDTH_CLIPPED_I32 {
+            self.x = SCREEN_WIDTH_CLIPPED_I32;
         } else if self.x < 0 {
             self.x = 0;
         }

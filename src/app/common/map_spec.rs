@@ -1,5 +1,5 @@
 use crate::app::common::position::Position;
-use crate::app::common::v_screen::{MAP_PADDING, SCREEN_HEIGHT, SCREEN_WIDTH};
+use crate::app::common::v_screen::{MAP_PADDING, SCREEN_HEIGHT, SCREEN_WIDTH, SCREEN_WIDTH_CLIPPED_I32};
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::utils::SimpleRand;
 use micromath::F32Ext;
@@ -72,7 +72,7 @@ impl MapSpec {
     }
 
     pub fn get_random_x(&self, random: &mut SimpleRand) -> f32 {
-        random.next_range(MAP_PADDING, SCREEN_WIDTH as i32 - MAP_PADDING) as f32
+        random.next_range(MAP_PADDING, SCREEN_WIDTH_CLIPPED_I32 - MAP_PADDING) as f32
     }
 
     pub fn get_random_y(&self, random: &mut SimpleRand) -> f32 {
