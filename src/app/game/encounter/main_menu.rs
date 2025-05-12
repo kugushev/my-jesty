@@ -33,7 +33,7 @@ pub(super) enum MainMenu {
 }
 
 impl MainMenu {
-    pub(crate) fn switch(&mut self, intent: MainMenuIntent, enc_ctx: &EncounterContext) {
+    pub(crate) fn switch(&mut self, intent: MainMenuIntent, game_ctx: &mut GameContext, enc_ctx: &EncounterContext) {
         match intent {
             MainMenuIntent::BackToGame => *self = MainMenu::None,
             MainMenuIntent::HeroInfo(hero_id, state, stats) => {
@@ -51,7 +51,7 @@ impl MainMenu {
             MainMenuIntent::BattleLog => {
                 *self = MainMenu::BattleLog(Box::new(BattleLogMenu::new(enc_ctx)))
             }
-            MainMenuIntent::Skills => *self = MainMenu::SkillsMenu(Box::new(SkillsMenu::new())),
+            MainMenuIntent::Skills => *self = MainMenu::SkillsMenu(Box::new(SkillsMenu::new(game_ctx.skills()))),
         }
     }
 

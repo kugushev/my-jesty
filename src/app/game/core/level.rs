@@ -15,8 +15,8 @@ impl Level {
     pub fn lowest(heroes: &HeroesInfo) -> Level {
         let min_level = heroes
             .heroes()
-            .iter()
-            .map(|h| h.stats().level.value())
+            .values()
+            .map(|h| h.stats().level().value())
             .min()
             .expect("Heroes info not found for min");
         Level(min_level)
@@ -25,8 +25,8 @@ impl Level {
     pub fn highest(heroes: &HeroesInfo) -> Level {
         let min_level = heroes
             .heroes()
-            .iter()
-            .map(|h| h.stats().level.value())
+            .values()
+            .map(|h| h.stats().level().value())
             .max()
             .expect("Heroes info not found for max");
         Level(min_level)
@@ -35,7 +35,7 @@ impl Level {
     pub fn value(&self) -> u32 {
         self.0
     }
-    
+
     pub fn increment(self) -> Self {
         Level(self.0 + 1)
     }

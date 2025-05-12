@@ -3,7 +3,7 @@ use crate::app::app_state::AppStateIntent;
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::game::core::heroes_info::HeroesInfo;
+use crate::app::game::core::level::Level;
 use crate::app::game::game_context::GameContext;
 use crate::app::game::game_state::GameStateIntent;
 use crate::app::hardcode::adventure::Adventure;
@@ -17,10 +17,8 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::{
     bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt, Graphics,
 };
-use crate::app::game::core::level::Level;
 
 pub struct Intro {
-    heroes_info: HeroesInfo,
     tb_description: Rc<RefCell<TextBox>>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
 }
@@ -28,7 +26,7 @@ pub struct Intro {
 const MARGIN_X: i32 = UI_MARGIN_X + 40;
 
 impl Intro {
-    pub(super) fn new(heroes_info: HeroesInfo, game_ctx: &mut GameContext) -> Self {
+    pub(super) fn new(game_ctx: &mut GameContext) -> Self {
         let background =
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusScrollCrop")
                 .expect("papyrusScrollCrop");
@@ -40,8 +38,7 @@ impl Intro {
                 SCREEN_WIDTH_I32 - MARGIN_X * 2,
                 intro,
             ))),
-            background: Rc::new(background),
-            heroes_info,
+            background: Rc::new(background)
         }
     }
 
@@ -62,7 +59,6 @@ impl Intro {
         let buttons_tracker = app_ctx.buttons_tracker();
         if buttons_tracker.a().pressed_this_frame() {
             game_ctx.open_game_scene(GameStateIntent::Briefing(
-                self.heroes_info.clone(),
                 Level::first(),
             ));
         } else if buttons_tracker.b().pressed_this_frame() {

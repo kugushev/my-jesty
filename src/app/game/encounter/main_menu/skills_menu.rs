@@ -11,6 +11,7 @@ use core::cell::RefCell;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt};
+use crate::app::game::core::skills::Skills;
 
 pub(super) struct SkillsMenu {
     background: Rc<Bitmap<bitmap::api::Cache>>,
@@ -20,7 +21,7 @@ pub(super) struct SkillsMenu {
 }
 
 impl SkillsMenu {
-    pub(super) fn new() -> SkillsMenu {
+    pub(super) fn new(skills: &Skills) -> SkillsMenu {
         let background = Rc::new(
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHalf")
                 .expect("papyrusPaperHalf"),
@@ -32,6 +33,11 @@ impl SkillsMenu {
         //     )
         //     .expect("papyrusPaperHorizontalShort3p4"),
         // );
+
+        // todo: идея - скиллы-перки сделать как в pathfinder
+        // есть пассивные и активные
+        // т.е. у мага только активные
+        // а у ополченца - только пассивки. Он сам неплохо наваливает, зато маг дает кучу возможностей "по всей карте"
 
         let buttons = vec![
             "<Conjuration>".to_string(),

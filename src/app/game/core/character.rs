@@ -39,8 +39,7 @@ pub struct Character {
 }
 
 impl Character {
-    pub fn new(class: CharacterClass, start_position: Position, stats: CharacterStats) -> Self {
-        let stats = Rc::new(RefCell::new(stats));
+    pub fn new(class: CharacterClass, start_position: Position, stats: Rc<RefCell<CharacterStats>>) -> Self {
         let state = CharacterState::new(class, stats.clone());
         Self {
             class,

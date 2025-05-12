@@ -16,6 +16,8 @@ use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::npc::{Npc, NpcBound};
 use crate::app::game::game_context::GameContext;
 use crate::utils::SimpleRand;
+use alloc::rc::Rc;
+use core::cell::RefCell;
 use core::fmt::{Display, Formatter};
 
 pub struct Enemy {
@@ -33,7 +35,7 @@ impl Enemy {
         random: &mut SimpleRand,
     ) -> Self {
         let stats = CharacterStats::new(class, random, level);
-        let character = Character::new(class, start_position, stats);
+        let character = Character::new(class, start_position, Rc::new(RefCell::new(stats)));
         Self {
             character,
             bound,

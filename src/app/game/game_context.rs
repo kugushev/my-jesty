@@ -4,6 +4,8 @@ pub mod next_mission;
 
 use crate::app::campaign::Campaign;
 use crate::app::game::core::character::character_view::character_view_registry::CharacterViewRegistry;
+use crate::app::game::core::heroes_info::HeroesInfo;
+use crate::app::game::core::skills::Skills;
 use crate::app::game::game_context::missions_tracker::MissionsTracker;
 use crate::app::game::game_context::missions_tracker_ref_bundle::MissionsTrackerRefBundle;
 use crate::app::game::game_state::GameStateIntent;
@@ -13,16 +15,20 @@ pub struct GameContext {
     character_view_registry: CharacterViewRegistry,
     missions_tracker: MissionsTracker,
     next_game_state: Option<GameStateIntent>,
+    heroes: HeroesInfo,
+    skills: Skills,
 }
 
 impl GameContext {
-    pub fn new(campaign: Campaign) -> Self {
+    pub fn new(campaign: Campaign, heroes: HeroesInfo) -> Self {
         let first_mission = campaign.first_mission_id();
         Self {
             campaign,
             character_view_registry: Default::default(),
             missions_tracker: MissionsTracker::new(first_mission),
             next_game_state: None,
+            skills: Skills::default(),
+            heroes,
         }
     }
 
@@ -49,5 +55,13 @@ impl GameContext {
 
     pub(super) fn after_update(&mut self) -> Option<GameStateIntent> {
         self.next_game_state.take()
+    }
+
+    pub(super) fn heroes(&self) -> &HeroesInfo {
+        &self.heroes
+    }
+
+    pub(super) fn skills(&self) -> &Skills {
+        &self.skills
     }
 }

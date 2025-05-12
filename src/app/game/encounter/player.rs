@@ -1,6 +1,5 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::encounter::constants::{UI_HEROES_FOOTER_HEIGHT, UI_MAGIC_FOOTER_HEIGHT};
 use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::map::Map;
@@ -37,10 +36,6 @@ impl Player {
 
     pub fn consume_mana(&mut self, amount: i32) {
         self.mana -= amount as f32;
-    }
-
-    pub fn restore_mana(&mut self, _skill: HeroSkill) {
-        self.mana += 0.1;
     }
 
     pub(super) fn update(

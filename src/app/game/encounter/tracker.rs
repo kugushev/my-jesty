@@ -19,7 +19,6 @@ impl Tracker {
         }
         if all_heroes_are_dead {
             game_ctx.open_game_scene(GameStateIntent::Debriefing {
-                heroes_info: heroes.into(),
                 success: false,
             });
             return;
@@ -27,7 +26,6 @@ impl Tracker {
 
         if enemies.enemies().count() == 0 {
             game_ctx.open_game_scene(GameStateIntent::Debriefing {
-                heroes_info: heroes.into(),
                 success: true,
             });
             return;

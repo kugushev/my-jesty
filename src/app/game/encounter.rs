@@ -15,7 +15,6 @@ mod tracker;
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
-use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::core::level::Level;
 use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::encounter_context::EncounterContext;
@@ -46,7 +45,6 @@ pub struct Encounter {
 
 impl Encounter {
     pub(super) fn new(
-        heroes_info: &HeroesInfo,
         level: Level,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -56,9 +54,9 @@ impl Encounter {
         let context = EncounterContext::new(locations.clone());
         let map_spec = MapSpec::new(context.locations().len() as i32, level);
         let map = Map::new(&context, map_spec, app_ctx);
-        let player_squad = Heroes::new(heroes_info, &map, app_ctx);
         let enemies = Enemies::new(&map, app_ctx, &context);
         let events = EventsView::new(&map, current_mission);
+        let player_squad = Heroes::new(game_ctx.heroes(), &map, app_ctx);
         Self {
             context,
             player_cursor: PlayerCursor::new(map_spec),
@@ -84,7 +82,7 @@ impl Encounter {
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         if let Some(menu) = self.context.take_main_menu_intent() {
-            self.main_menu.switch(menu, &self.context);
+            self.main_menu.switch(menu, game_ctx, &self.context);
         }
 
         if matches!(self.main_menu, MainMenu::None) {
@@ -118,9 +116,7 @@ impl Encounter {
                 game_ctx,
                 &mut self.context,
             );
-            self.pause.update(
-                &mut self.context,
-            );
+            self.pause.update(&mut self.context);
             self.tracker
                 .update(&mut self.heroes, &mut self.enemies, game_ctx);
             self.events.update(&self.enemies, &self.v_screen, app_ctx);

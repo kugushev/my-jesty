@@ -3,7 +3,6 @@ use crate::app::app_state::AppStateIntent;
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
-use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::game_context::GameContext;
 use crate::app::hardcode::adventure::Adventure;
 use crate::utils::ThatIsFine;
@@ -19,7 +18,6 @@ use pd::graphics::{
 
 pub struct Conclusion {
     victory: bool,
-    heroes_info: HeroesInfo,
     tb_description: Rc<RefCell<TextBox>>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
 }
@@ -27,7 +25,7 @@ pub struct Conclusion {
 const MARGIN_X: i32 = UI_MARGIN_X + 40;
 
 impl Conclusion {
-    pub(super) fn new(heroes_info: HeroesInfo, victory: bool, game_ctx: &mut GameContext) -> Self {
+    pub(super) fn new(victory: bool, game_ctx: &mut GameContext) -> Self {
         let background =
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusScrollCrop")
                 .expect("papyrusScrollCrop");
@@ -44,7 +42,6 @@ impl Conclusion {
                 &outro,
             ))),
             background: Rc::new(background),
-            heroes_info,
             victory,
         }
     }

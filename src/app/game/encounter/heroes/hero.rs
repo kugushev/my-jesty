@@ -8,7 +8,6 @@ use crate::app::game::core::character::character_task::CharacterTask;
 use crate::app::game::core::character::Character;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::heroes_info::hero_info::HeroInfo;
-use crate::app::game::core::heroes_info::hero_skill::HeroSkill;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::heroes::hero::hero_ai::{Decision, HeroAI};
@@ -38,8 +37,8 @@ pub struct Hero {
 const HEAL_DISTANCE: f32 = 10.0;
 
 impl Hero {
-    pub(super) fn new(info: HeroInfo, start_position: Position) -> Self {
-        let character = Character::new(info.class(), start_position, info.stats().into());
+    pub(super) fn new(info: &HeroInfo, start_position: Position) -> Self {
+        let character = Character::new(info.class(), start_position, info.stats_rc());
         Self {
             id: info.id(),
             character,
@@ -72,15 +71,6 @@ impl Hero {
 
     pub fn items_mut(&mut self) -> &mut HeroItems {
         &mut self.items
-    }
-
-    pub fn apply(&mut self, skill: HeroSkill) {
-        match skill {
-            HeroSkill::Heal => {
-                let amount = self.character.state().max_hp();
-                self.character.state_mut().heal(amount);
-            }
-        }
     }
 
     pub(super) fn update(

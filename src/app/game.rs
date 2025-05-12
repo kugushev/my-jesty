@@ -23,8 +23,8 @@ pub struct Game {
 
 impl Game {
     pub(super) fn new(campaign: Campaign, heroes: HeroesInfo) -> Self {
-        let mut context = GameContext::new(campaign);
-        let state = GameState::intro(heroes, &mut context);
+        let mut context = GameContext::new(campaign, heroes);
+        let state = GameState::intro(&mut context);
         Self {
             context,
             state,
@@ -43,19 +43,17 @@ impl Game {
             self.scene_changed = true;
 
             self.state = match intent {
-                GameStateIntent::Intro(heroes) => GameState::intro(heroes, &mut self.context),
-                GameStateIntent::Briefing(heroes, level) => GameState::briefing(heroes, level, &mut self.context),
-                GameStateIntent::Encounter(heroes, level) => {
-                    GameState::encounter(heroes, level, app_ctx, &mut self.context)
+                GameStateIntent::Intro => GameState::intro(&mut self.context),
+                GameStateIntent::Briefing(level) => GameState::briefing(level, &mut self.context),
+                GameStateIntent::Encounter(level) => {
+                    GameState::encounter(level, app_ctx, &mut self.context)
                 }
-                GameStateIntent::Debriefing {
-                    heroes_info,
-                    success,
-                } => GameState::debriefing(heroes_info, success, &mut self.context),
-                GameStateIntent::Conclusion {
-                    heroes_info,
-                    victory,
-                } => GameState::conclusion(heroes_info, victory, &mut self.context),
+                GameStateIntent::Debriefing { success } => {
+                    GameState::debriefing(success, &mut self.context)
+                }
+                GameStateIntent::Conclusion { victory } => {
+                    GameState::conclusion(victory, &mut self.context)
+                }
             };
         }
     }
