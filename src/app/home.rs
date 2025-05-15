@@ -1,6 +1,6 @@
 use crate::app::app_context::AppContext;
 use crate::app::app_state::AppStateIntent;
-use crate::app::common::ui::buttons_list::ButtonsList;
+use crate::app::common::ui::buttons_list::{ButtonsAction, ButtonsList};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::hardcode::adventure::Adventure;
@@ -38,17 +38,20 @@ impl Home {
     }
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext) {
-        let selected = self.buttons_list.borrow_mut().update(app_ctx);
-        if let Some(selected) = selected {
-            let selected = Adventure::all()[selected];
-            println!("Creating campaign");
-            let campaign = selected.create_campaign();
-            println!("Created campaign, validating");
-            campaign.validate();
-            println!("Validating finished");
+        {
+            let mut buttons_list = self.buttons_list.borrow_mut();
+            let buttons_action = buttons_list.update(app_ctx);
+            if matches!(buttons_action, ButtonsAction::Clicked) {
+                let selected = Adventure::all()[buttons_list.index()];
+                println!("Creating campaign");
+                let campaign = selected.create_campaign();
+                println!("Created campaign, validating");
+                campaign.validate();
+                println!("Validating finished");
 
-            let heroes = HeroesInfo::generate(app_ctx.random());
-            app_ctx.open_scene(AppStateIntent::Game(campaign, heroes));
+                let heroes = HeroesInfo::generate(app_ctx.random());
+                app_ctx.open_scene(AppStateIntent::Game(campaign, heroes));
+            }
         }
 
         self.draw(app_ctx);

@@ -15,6 +15,12 @@ pub struct ButtonsList {
     width: i32,
 }
 
+pub enum ButtonsAction {
+    None,
+    Changed,
+    Clicked,
+}
+
 impl ButtonsList {
     pub fn new(items: Vec<String>, x: i32, y: i32, width: i32) -> Self {
         Self {
@@ -26,34 +32,35 @@ impl ButtonsList {
         }
     }
 
-    pub fn update(&mut self, app_ctx: &mut AppContext) -> Option<usize> {
-        let a_clicked = self.handle_input(app_ctx);
-
-        if a_clicked {
-            Some(self.selected)
-        } else {
-            None
-        }
+    pub fn index(&self) -> usize {
+        self.selected
     }
 
-    fn handle_input(&mut self, app_ctx: &mut AppContext) -> bool {
+    pub fn update(&mut self, app_ctx: &mut AppContext) -> ButtonsAction {
+        self.handle_input(app_ctx)
+    }
+
+    fn handle_input(&mut self, app_ctx: &mut AppContext) -> ButtonsAction {
         let tracker = app_ctx.buttons_tracker();
 
         if tracker.a().pressed_this_frame() {
-            return true;
+            ButtonsAction::Clicked
         } else if tracker.up().pressed_this_frame() {
             if self.selected == 0 {
                 self.selected = self.items.len() - 1;
             } else {
                 self.selected = self.selected - 1;
             }
+            ButtonsAction::Changed
         } else if tracker.down().pressed_this_frame() {
             self.selected = self.selected + 1;
             if self.selected >= self.items.len() {
                 self.selected = 0;
             }
+            ButtonsAction::Changed
+        } else {
+            ButtonsAction::None
         }
-        false
     }
 
     pub fn draw(&self, gfx: &mut Graphics<Cache>) {

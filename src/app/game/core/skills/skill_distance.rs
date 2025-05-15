@@ -1,5 +1,5 @@
 pub enum SkillDistance{
-    Hero,
+    Zero,
     Melee,
     HalfZone,
     Zone,

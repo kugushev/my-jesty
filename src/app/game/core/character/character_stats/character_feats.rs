@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 
 pub struct CharacterFeats {
     skills: Vec<HeroSkill>,
+    // todo: add passive feats
 }
 
 impl CharacterFeats {

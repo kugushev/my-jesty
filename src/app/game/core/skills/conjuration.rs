@@ -11,11 +11,11 @@ impl Conjuration {
         }
     }
 
-    pub fn name(&self) -> &str {
+    pub fn name(&self) -> &'static str {
         &self.name
     }
 
-    pub fn description(&self) -> &str {
+    pub fn description(&self) -> &'static str {
         &self.description
     }
 }

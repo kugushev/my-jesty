@@ -4,10 +4,10 @@ use crate::app::game::core::attack::attack_kind::AttackKind;
 use crate::app::game::core::attack::damage::Damage;
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_class::CharacterClass;
+use crate::app::game::core::character::character_stats::character_feats::CharacterFeats;
 use crate::app::game::core::level::Level;
 use crate::utils::SimpleRand;
 use CharacterClass::*;
-use crate::app::game::core::character::character_stats::character_feats::CharacterFeats;
 
 pub struct CharacterStats {
     class: CharacterClass,
@@ -80,6 +80,10 @@ impl CharacterStats {
 
         stats.set_level(random, level);
         stats
+    }
+
+    pub fn feats(&self) -> &CharacterFeats {
+        &self.feats
     }
 
     pub fn level(&self) -> Level {

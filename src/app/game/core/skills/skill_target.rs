@@ -1,6 +1,6 @@
 #[derive(Copy, Clone)]
 pub enum SkillTarget {
-    Hero,
+    SenderHimself,
     UnderCursorFirstEnemy,
     UnderCursorRandomEnemy,
     UnderCursorFirstAlly,

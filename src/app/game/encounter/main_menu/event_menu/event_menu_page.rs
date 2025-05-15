@@ -1,5 +1,5 @@
 use crate::app::app_context::AppContext;
-use crate::app::common::ui::buttons_list::ButtonsList;
+use crate::app::common::ui::buttons_list::{ButtonsAction, ButtonsList};
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{UI_MARGIN_X, UI_MARGIN_Y, UI_PADDING_Y};
 use crate::app::game::encounter::main_menu::event_menu::{
@@ -33,7 +33,12 @@ impl EventMenuPage {
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext) -> Option<usize> {
         self.tb_description.update(app_ctx);
-        self.buttons_list.update(app_ctx)
+        let buttons_action = self.buttons_list.update(app_ctx);
+        if matches!(buttons_action, ButtonsAction::Clicked) {
+            Some(self.buttons_list.index())
+        } else {
+            None
+        }
     }
 
     pub(super) fn draw(&self, gfx: &mut Graphics<Cache>) {

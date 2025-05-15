@@ -48,7 +48,7 @@ impl TextBox {
         gfx.fill_rect(x, 0, self.width, y, Color::WHITE.into());
         let bottom_y = y + height;
         gfx.fill_rect(
-            0,
+            x,
             bottom_y,
             self.width,
             SCREEN_HEIGHT_I32 - bottom_y,
