@@ -3,17 +3,21 @@ use crate::app::common::ui::buttons_list::ButtonsList;
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
+use crate::app::game::core::skills::Skills;
+use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
 use alloc::string::ToString;
 use alloc::vec;
+use alloc::vec::Vec;
 use core::cell::RefCell;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapDrawMode, BitmapDrawModeExt, BitmapFlip, BitmapFlipExt};
-use crate::app::game::core::skills::Skills;
+use crate::app::game::core::heroes_info::hero_id::HeroID;
 
 pub(super) struct SkillsMenu {
+    skills: Rc<Vec<SkillView>>,
     background: Rc<Bitmap<bitmap::api::Cache>>,
     // background_right: Rc<Bitmap<bitmap::api::Cache>>,
     selector: Rc<RefCell<ButtonsList>>,
@@ -21,7 +25,7 @@ pub(super) struct SkillsMenu {
 }
 
 impl SkillsMenu {
-    pub(super) fn new(skills: &Skills) -> SkillsMenu {
+    pub(super) fn new(game_ctx: &mut GameContext) -> SkillsMenu {
         let background = Rc::new(
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHalf")
                 .expect("papyrusPaperHalf"),
@@ -39,18 +43,21 @@ impl SkillsMenu {
         // т.е. у мага только активные
         // а у ополченца - только пассивки. Он сам неплохо наваливает, зато маг дает кучу возможностей "по всей карте"
 
-        let buttons = vec![
-            "<Conjuration>".to_string(),
-            "HP Potion".to_string(),
-            "<Knife>".to_string(),
-            "Throw Dagger".to_string(),
-            "<Spelly>".to_string(),
-            "Fireball".to_string(),
-            "Iceball".to_string(),
-            "<Grunty>".to_string(),
-            "<Pike>".to_string(),
-            "Militia Restore".to_string(),
-        ];
+        let mut skills = vec![];
+
+        for conjuration in game_ctx.skills().conjurations() {
+            let view = SkillView::Conjuration {
+                name: conjuration.name(),
+                description: conjuration.description(),
+            };
+            skills.push(view);
+        }
+
+        for (id, hero) in game_ctx.heroes().heroes() {
+
+            hero.stats().level()
+
+        }
 
         const WIDTH: i32 = SCREEN_WIDTH_I32 / 2 - 2 * UI_MARGIN_X;
 
@@ -99,5 +106,17 @@ impl SkillsMenu {
 
             draw_navigation_tips(gfx, true).fine();
         });
+    }
+}
+
+enum SkillView {
+    Conjuration {
+        name: &'static str,
+        description: &'static str,
+    },
+    HeroSkill {
+        name: &'static str,
+        description: &'static str,
+        hero_id: HeroID,
     }
 }

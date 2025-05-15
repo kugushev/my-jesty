@@ -1,3 +1,5 @@
+mod character_feats;
+
 use crate::app::game::core::attack::attack_kind::AttackKind;
 use crate::app::game::core::attack::damage::Damage;
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
@@ -5,9 +7,11 @@ use crate::app::game::core::character::character_class::CharacterClass;
 use crate::app::game::core::level::Level;
 use crate::utils::SimpleRand;
 use CharacterClass::*;
+use crate::app::game::core::character::character_stats::character_feats::CharacterFeats;
 
 pub struct CharacterStats {
     class: CharacterClass,
+    feats: CharacterFeats,
     level: Level,
     str: i32,
     agl: i32,
@@ -36,6 +40,7 @@ impl CharacterStats {
     ) -> CharacterStats {
         let mut stats = CharacterStats {
             class,
+            feats: CharacterFeats::new(class),
             level: Level::first(),
             str: 0,
             agl: 0,
@@ -200,20 +205,6 @@ impl CharacterStats {
         match self.class {
             Rogue | Warrior | Mage | Militia => random.next_range(0, 2),
             Orc | Goblin | DarkKnight => 0,
-        }
-    }
-}
-
-impl From<CharacterStatsSnapshot> for CharacterStats {
-    fn from(stats: CharacterStatsSnapshot) -> CharacterStats {
-        CharacterStats {
-            class: stats.class,
-            level: stats.level,
-            str: stats.str,
-            agl: stats.agl,
-            int: stats.int,
-            sta: stats.sta,
-            lck: stats.lck,
         }
     }
 }
