@@ -7,6 +7,7 @@ use crate::app::hardcode::adventure::Adventure;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
 use alloc::string::ToString;
+use alloc::{format, vec};
 use core::cell::RefCell;
 use pd::graphics::api::Cache;
 use pd::graphics::bitmap::Bitmap;
@@ -29,7 +30,8 @@ impl Home {
             let padding = 10;
             let start_x = SCREEN_WIDTH_I32 - button_width - padding;
             let start_y = 14;
-            ButtonsList::new(buttons, start_x, start_y, button_width)
+            let height = SCREEN_HEIGHT_I32 - start_y - 100;
+            ButtonsList::new(buttons, start_x, start_y, button_width, height)
         };
         Self {
             background: Rc::new(home_bitmap),
@@ -68,7 +70,7 @@ impl Home {
                 gfx.draw(background.as_ref(), -70, 0, BitmapFlip::Unflipped);
             }
 
-            buttons.borrow().draw(gfx);
+            buttons.borrow_mut().draw(gfx);
             draw_hint(gfx);
         });
     }

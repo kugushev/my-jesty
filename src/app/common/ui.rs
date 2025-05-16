@@ -4,8 +4,8 @@ use pd::graphics::api::Cache;
 use pd::graphics::color::Color;
 use pd::graphics::Graphics;
 
-pub mod text_box;
 pub mod buttons_list;
+pub mod text_box;
 
 pub const UI_MARGIN_X: i32 = 32;
 pub const UI_MARGIN_Y: i32 = 32;
@@ -31,6 +31,10 @@ impl LineGen {
         let y = self.0;
         self.0 += UI_LINE_HEIGHT;
         y
+    }
+
+    pub fn line_height() -> i32 {
+        UI_LINE_HEIGHT
     }
 }
 

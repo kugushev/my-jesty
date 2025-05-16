@@ -5,6 +5,8 @@ use crate::app::common::ui::{draw_navigation_tips, UI_LINE_HEIGHT, UI_MARGIN_X, 
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::skills::Skills;
+use crate::app::game::encounter::encounter_context::EncounterContext;
+use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
@@ -27,26 +29,13 @@ pub(super) struct SkillsMenu {
 const PAGE_WIDTH: i32 = SCREEN_WIDTH_I32 / 2 - 2 * UI_MARGIN_X;
 
 impl SkillsMenu {
-    pub(super) fn new(game_ctx: &mut GameContext) -> SkillsMenu {
+    pub(super) fn new(game_ctx: &mut GameContext, heroes: &Heroes) -> SkillsMenu {
         let background = Rc::new(
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHalf")
                 .expect("papyrusPaperHalf"),
         );
 
-        // let background_right = Rc::new(
-        //     Bitmap::<bitmap::api::Cache>::load(
-        //         "assets/img/background/papyrusPaperHorizontalShort3p4",
-        //     )
-        //     .expect("papyrusPaperHorizontalShort3p4"),
-        // );
-
-        // todo: идея - скиллы-перки сделать как в pathfinder
-        // есть пассивные и активные
-        // т.е. у мага только активные
-        // а у ополченца - только пассивки. Он сам неплохо наваливает, зато маг дает кучу возможностей "по всей карте"
-
         let mut skills = vec![];
-
         for conjuration in game_ctx.skills().conjurations() {
             let view = SkillView::Conjuration {
                 name: conjuration.name(),
@@ -54,13 +43,13 @@ impl SkillsMenu {
             };
             skills.push(view);
         }
-
-        for (id, hero) in game_ctx.heroes().heroes() {
-            for skill in hero.stats().feats().skills() {
+        for hero in heroes.heroes() {
+            for skill in hero.character().stats().borrow().feats().skills() {
                 let view = SkillView::HeroSkill {
                     name: skill.name,
                     description: skill.description,
-                    hero_id: *id,
+                    hero_id: hero.id(),
+                    is_available: !hero.character().state().is_dying(),
                 };
                 skills.push(view);
             }
@@ -70,7 +59,13 @@ impl SkillsMenu {
             .iter()
             .map(|skill| skill.name().to_string())
             .collect();
-        let selector = ButtonsList::new(buttons, UI_MARGIN_X, UI_MARGIN_Y, PAGE_WIDTH);
+        let selector = ButtonsList::new(
+            buttons,
+            UI_MARGIN_X,
+            UI_MARGIN_Y,
+            PAGE_WIDTH,
+            SCREEN_HEIGHT_I32 - 2 * UI_MARGIN_Y,
+        );
 
         let description = get_description_view(&selector, &skills)
             .unwrap_or_else(|| TextBox::new(PAGE_WIDTH, "..."));
@@ -108,14 +103,14 @@ impl SkillsMenu {
         app_ctx.gfx().defer(move |gfx| {
             gfx.clear(Color::WHITE.into());
 
-            let selector_ref = selector.borrow_mut();
+            let mut selector_ref = selector.borrow_mut();
             selector_ref.draw(gfx);
             let selected_skill = selector_ref.index();
 
             const SEPARATOR: i32 = 200;
             const LEFT_X: i32 = SEPARATOR + UI_MARGIN_X;
 
-            const DESCRIPTION_Y: i32 = UI_MARGIN_Y + 4 * UI_LINE_HEIGHT;
+            const DESCRIPTION_Y: i32 = UI_MARGIN_Y + 5 * UI_LINE_HEIGHT;
             const BORDER_HEIGHT_BOTTOM: i32 = 10;
             description.borrow_mut().draw_and_clean_topdown(
                 LEFT_X,
@@ -131,13 +126,27 @@ impl SkillsMenu {
                         gfx.draw_text(name, LEFT_X, UI_MARGIN_Y + UI_LINE_HEIGHT)
                             .fine();
                     }
-                    SkillView::HeroSkill { name, hero_id, .. } => {
+                    SkillView::HeroSkill {
+                        name,
+                        hero_id,
+                        is_available,
+                        ..
+                    } => {
                         gfx.draw_text("Hero Skill", LEFT_X, UI_MARGIN_Y).fine();
                         gfx.draw_text(name, LEFT_X, UI_MARGIN_Y + UI_LINE_HEIGHT)
                             .fine();
                         let by = format!("By '{}'", hero_id.name());
                         gfx.draw_text(&by, LEFT_X, UI_MARGIN_Y + 2 * UI_LINE_HEIGHT)
                             .fine();
+
+                        if !is_available {
+                            gfx.draw_text(
+                                "Unavailable! Hero is dead.",
+                                LEFT_X,
+                                UI_MARGIN_Y + 3 * UI_LINE_HEIGHT,
+                            )
+                            .fine();
+                        }
                     }
                 }
             }
@@ -167,6 +176,7 @@ enum SkillView {
         name: &'static str,
         description: &'static str,
         hero_id: HeroID,
+        is_available: bool,
     },
 }
 

@@ -82,7 +82,7 @@ impl Encounter {
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         if let Some(menu) = self.context.take_main_menu_intent() {
-            self.main_menu.switch(menu, game_ctx, &self.context);
+            self.main_menu.switch(menu, game_ctx, &self.context, &self.heroes);
         }
 
         if matches!(self.main_menu, MainMenu::None) {

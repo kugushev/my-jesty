@@ -2,6 +2,7 @@ use crate::app::app_context::AppContext;
 use crate::app::common::ui::buttons_list::{ButtonsAction, ButtonsList};
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{UI_MARGIN_X, UI_MARGIN_Y, UI_PADDING_Y};
+use crate::app::common::v_screen::SCREEN_HEIGHT_I32;
 use crate::app::game::encounter::main_menu::event_menu::{
     EVENT_MENU_DESCRIPTION_HEIGHT, EVENT_MENU_WIDTH,
 };
@@ -20,9 +21,15 @@ impl EventMenuPage {
         let tb_description = TextBox::new(EVENT_MENU_WIDTH, text);
 
         let buttons_list = {
-            let button_x = UI_MARGIN_X;
-            let button_y = UI_MARGIN_Y + EVENT_MENU_DESCRIPTION_HEIGHT + UI_PADDING_Y * 2;
-            ButtonsList::new(buttons, button_x, button_y, EVENT_MENU_WIDTH)
+            const BUTTONS_X: i32 = UI_MARGIN_X;
+            const BUTTONS_Y: i32 = UI_MARGIN_Y + EVENT_MENU_DESCRIPTION_HEIGHT + UI_PADDING_Y * 2;
+            ButtonsList::new(
+                buttons,
+                BUTTONS_X,
+                BUTTONS_Y,
+                EVENT_MENU_WIDTH,
+                SCREEN_HEIGHT_I32 - BUTTONS_Y - UI_MARGIN_Y,
+            )
         };
 
         Self {
@@ -41,7 +48,7 @@ impl EventMenuPage {
         }
     }
 
-    pub(super) fn draw(&self, gfx: &mut Graphics<Cache>) {
+    pub(super) fn draw(&mut self, gfx: &mut Graphics<Cache>) {
         self.tb_description.draw_and_clean_topdown(
             UI_MARGIN_X,
             UI_MARGIN_Y,

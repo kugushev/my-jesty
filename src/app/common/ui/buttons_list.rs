@@ -10,9 +10,11 @@ use pd::graphics::Graphics;
 pub struct ButtonsList {
     items: Vec<String>,
     selected: usize,
+    view_shift_y: i32,
     x: i32,
     y: i32,
     width: i32,
+    height: i32,
 }
 
 pub enum ButtonsAction {
@@ -22,13 +24,15 @@ pub enum ButtonsAction {
 }
 
 impl ButtonsList {
-    pub fn new(items: Vec<String>, x: i32, y: i32, width: i32) -> Self {
+    pub fn new(items: Vec<String>, x: i32, y: i32, width: i32, height: i32) -> Self {
         Self {
             items,
             selected: 0,
+            view_shift_y: 0,
             x,
             y,
             width,
+            height,
         }
     }
 
@@ -63,8 +67,17 @@ impl ButtonsList {
         }
     }
 
-    pub fn draw(&self, gfx: &mut Graphics<Cache>) {
-        let mut line = LineGen::new(self.y);
+    pub fn draw(&mut self, gfx: &mut Graphics<Cache>) {
+        let selected_y_start = self.y + self.selected as i32 * LineGen::line_height();
+        let selected_y_end = selected_y_start + LineGen::line_height();
+
+        if selected_y_end > self.y + self.height - self.view_shift_y {
+            self.view_shift_y = selected_y_end - (self.y + self.height);
+        } else if selected_y_start < self.y - self.view_shift_y {
+            self.view_shift_y = selected_y_start - self.y;
+        }
+
+        let mut line = LineGen::new(self.y - self.view_shift_y);
         let mut i = 0;
         for item in self.items.iter() {
             let is_selected = self.selected == i;
@@ -81,16 +94,22 @@ impl ButtonsList {
         is_selected: bool,
     ) {
         let button_width = self.width;
-        let button_height = UI_LINE_HEIGHT;
         let start_x = self.x;
         let start_y = line.next();
+
+        // clipping
+        if start_y > self.y + self.height {
+            return;
+        } else if start_y + UI_LINE_HEIGHT < self.y {
+            return;
+        }
 
         if is_selected {
             gfx.draw_rect(
                 start_x,
                 start_y,
                 button_width,
-                button_height,
+                LineGen::line_height(),
                 Color::BLACK.into(),
             );
         }

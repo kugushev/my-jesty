@@ -38,6 +38,7 @@ impl MainMenu {
         intent: MainMenuIntent,
         game_ctx: &mut GameContext,
         enc_ctx: &EncounterContext,
+        heroes: &Heroes,
     ) {
         match intent {
             MainMenuIntent::BackToGame => *self = MainMenu::None,
@@ -57,7 +58,7 @@ impl MainMenu {
                 *self = MainMenu::BattleLog(Box::new(BattleLogMenu::new(enc_ctx)))
             }
             MainMenuIntent::Skills => {
-                *self = MainMenu::SkillsMenu(Box::new(SkillsMenu::new(game_ctx)))
+                *self = MainMenu::SkillsMenu(Box::new(SkillsMenu::new(game_ctx, heroes)))
             }
         }
     }
