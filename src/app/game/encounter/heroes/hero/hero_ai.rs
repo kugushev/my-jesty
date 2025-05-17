@@ -6,16 +6,16 @@ use crate::app::game::core::attack::attack_kind::AttackKind;
 use crate::app::game::core::attack::attacker::Attackable;
 use crate::app::game::core::character::character_task::CharacterTask;
 use crate::app::game::core::character::{Character, MELEE_DISTANCE};
-use crate::app::game::game_context::GameContext;
-use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
+use crate::app::game::encounter::enemies::Enemies;
+use crate::app::game::encounter::heroes::hero::hero_items::AUTO_HEAL_THRESHOLD;
 use crate::app::game::encounter::heroes::hero::hero_mood::HeroMood;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::app::game::encounter::map::mana_drops::ManaDropDescriptor;
 use crate::app::game::encounter::map::Map;
+use crate::app::game::game_context::GameContext;
 use alloc::vec::Vec;
 use core::ops::Mul;
-use crate::app::game::encounter::heroes::hero::hero_items::AUTO_HEAL_THRESHOLD;
 
 #[derive(Default)]
 pub(super) struct HeroAI {
@@ -181,7 +181,7 @@ impl HeroAI {
     }
 
     fn init_crush(&mut self, others: &Vec<&Hero>, app_ctx: &mut AppContext) -> Option<HeroID> {
-        let is_standalone = app_ctx.random().next_range(0, 2) == 1;
+        let is_standalone = app_ctx.random().toss_coin();
         let crush = if is_standalone {
             None
         } else {

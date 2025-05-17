@@ -47,7 +47,7 @@ impl EventMenuState {
         events: &mut EventsView,
         event_zone: Zone,
         app_ctx: &mut AppContext,
-        mission_ctx: &mut EncounterContext,
+        enc_ctx: &mut EncounterContext,
     ) -> Option<EventMenuState> {
         let page = self.unwrap_page_mut();
         let selected = page.update(app_ctx);
@@ -61,12 +61,12 @@ impl EventMenuState {
             EventMenuState::SelectAction(obj) => {
                 obj.handle_selected(event, selected, player_squad, app_ctx)
             }
-            EventMenuState::SelectHero(obj) => obj.handle_selected(event, player_squad, selected, app_ctx),
+            EventMenuState::SelectHero(obj) => obj.handle_selected(event, event_zone, player_squad, selected, app_ctx),
             EventMenuState::Results(obj) => {
                 obj.apply_results(player_squad, app_ctx);
 
                 events.complete_event(event_zone);
-                mission_ctx.open_menu(MainMenuIntent::BackToGame);
+                enc_ctx.open_menu(MainMenuIntent::BackToGame);
                 None
             }
         }

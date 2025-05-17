@@ -8,7 +8,7 @@ use alloc::string::String;
 pub struct EncounterContext {
     locations: Locations,
     main_menu_intent: Option<MainMenuIntent>,
-    log: VecDeque<String>,
+    log: VecDeque<String>
 }
 
 impl EncounterContext {
@@ -16,7 +16,7 @@ impl EncounterContext {
         Self {
             locations,
             main_menu_intent: None,
-            log: VecDeque::new(),
+            log: VecDeque::new()
         }
     }
 

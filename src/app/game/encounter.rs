@@ -1,3 +1,4 @@
+mod casts;
 pub mod constants;
 mod cursor;
 pub mod encounter_context;
@@ -16,6 +17,7 @@ use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::level::Level;
+use crate::app::game::encounter::casts::Casts;
 use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
@@ -41,14 +43,11 @@ pub struct Encounter {
     pause: PauseScreen,
     tracker: Tracker,
     events: EventsView,
+    casts: Casts,
 }
 
 impl Encounter {
-    pub(super) fn new(
-        level: Level,
-        app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
-    ) -> Self {
+    pub(super) fn new(level: Level, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
         let current_mission = game_ctx.missions_tracker().current();
         let locations = current_mission.locations();
         let context = EncounterContext::new(locations.clone());
@@ -69,6 +68,7 @@ impl Encounter {
             pause: PauseScreen::default(),
             tracker: Tracker::default(),
             events,
+            casts: Casts::default(),
         }
     }
 
@@ -82,7 +82,8 @@ impl Encounter {
 
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         if let Some(menu) = self.context.take_main_menu_intent() {
-            self.main_menu.switch(menu, game_ctx, &self.context, &self.heroes);
+            self.main_menu
+                .switch(menu, game_ctx, &self.context, &self.heroes);
         }
 
         if matches!(self.main_menu, MainMenu::None) {
@@ -93,6 +94,7 @@ impl Encounter {
                 &self.v_screen,
                 app_ctx,
                 game_ctx,
+                &mut self.context,
             );
             self.map.update(
                 &self.v_screen,
@@ -123,23 +125,32 @@ impl Encounter {
 
             self.player_cursor.update(
                 &self.v_screen,
-                &mut self.player,
                 &self.heroes,
                 &self.enemies,
-                &mut self.map,
-                &mut self.context,
                 &mut self.events,
                 app_ctx,
                 game_ctx,
+                &mut self.context,
+            );
+
+            self.casts.update(
+                &self.player_cursor,
+                &mut self.heroes,
+                &mut self.enemies,
+                &mut self.map,
+                app_ctx,
+                game_ctx,
+                &mut self.context
             );
         } else {
             self.main_menu.update(
                 &self.v_screen,
                 &mut self.heroes,
                 &mut self.events,
-                &mut self.context,
+                &mut self.casts,
                 app_ctx,
                 game_ctx,
+                &mut self.context,
             );
         }
     }

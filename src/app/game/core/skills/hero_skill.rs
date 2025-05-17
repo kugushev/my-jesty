@@ -1,33 +1,68 @@
-use crate::app::event::action::Action;
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
-use crate::app::game::core::skills::skill_effect::SkillEffect;
-use crate::app::game::core::skills::skill_target::SkillTarget;
-use alloc::vec::Vec;
+use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::core::skills::skill_distance::SkillDistance;
+use crate::app::game::core::skills::skill_effect::SkillEffect;
 use crate::app::game::core::skills::skill_radius::SkillRadius;
+use crate::app::game::core::skills::skill_target::SkillTarget;
+use crate::app::game::encounter::heroes::hero::Hero;
+use crate::utils::SimpleRand;
+use alloc::vec::Vec;
 
 pub mod magic_missile;
 
+#[derive(Clone)]
 pub struct HeroSkill {
     pub name: &'static str,
     pub description: &'static str,
     pub actions: Vec<HeroSkillAction>,
 }
 
+impl HeroSkill {
+    pub fn skill_complexity(hero: &Hero) -> u32 {
+        hero.character().stats().borrow().level().value()
+    }
+}
+
+#[derive(Clone)]
 pub struct HeroSkillAction {
     pub caption: &'static str,
     pub distance: SkillDistance,
-    pub attribute_check: Vec<CharacterAttribute>,
+    pub attribute_check: CharacterAttribute,
     pub success: HeroSkillActionResult,
     pub partial_success: HeroSkillActionResult,
     pub failure: HeroSkillActionResult,
 }
 
+impl HeroSkillAction {
+    pub(crate) fn execute(
+        &self,
+        character: CharacterStatsSnapshot,
+        rand: &mut SimpleRand,
+    ) -> &HeroSkillActionResult {
+        // success
+        let roll = self.attribute_check.roll(character, rand);
+        if roll >= character.level.value() as i32 {
+            return &self.success;
+        }
+
+        // partial success
+        if rand.toss_coin() {
+            println!("Partial success");
+            return &self.partial_success;
+        }
+
+        println!("Failure");
+        &self.failure
+    }
+}
+
+#[derive(Clone)]
 pub struct HeroSkillActionResult {
     pub caption: &'static str,
     pub effects: Vec<HeroSkillActionResultEffect>,
 }
 
+#[derive(Clone)]
 pub struct HeroSkillActionResultEffect {
     pub effect: SkillEffect,
     pub target: SkillTarget,

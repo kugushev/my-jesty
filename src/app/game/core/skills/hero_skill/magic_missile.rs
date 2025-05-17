@@ -17,10 +17,10 @@ pub fn magic_missile() -> HeroSkill {
         actions: vec![
             HeroSkillAction {
                 caption: "Throw to an enemy",
-                attribute_check: vec![AGL],
+                attribute_check: AGL,
                 distance: Zone,
                 success: HeroSkillActionResult {
-                    caption: "You successfully hit the enemy",
+                    caption: "The hero successfully hit the enemy",
                     effects: vec![
                         HeroSkillActionResultEffect {
                             effect: MediumDamage,
@@ -30,7 +30,7 @@ pub fn magic_missile() -> HeroSkill {
                 },
                 partial_success: HeroSkillActionResult {
                     caption:
-                        "You missed, but the missile has been exploded and damaged everyone in the area",
+                        "The hero missed, but the missile has been exploded and damaged everyone in the area",
                     effects: vec![
                         HeroSkillActionResultEffect {
                             effect: MediumDamage,
@@ -39,13 +39,13 @@ pub fn magic_missile() -> HeroSkill {
                         }],
                 },
                 failure: HeroSkillActionResult {
-                    caption: "You missed",
+                    caption: "The hero missed",
                     effects: vec![],
                 },
             },
             HeroSkillAction {
                 caption: "Launch to seek an enemy",
-                attribute_check: vec![INT],
+                attribute_check: INT,
                 distance: TwoZones,
                 success: HeroSkillActionResult {
                     caption: "The seeking missile found his target",
@@ -53,20 +53,20 @@ pub fn magic_missile() -> HeroSkill {
                         HeroSkillActionResultEffect {
                             effect: SmallDamage,
                             target: AroundHeroFirstEnemy,
-                            radius: Point,
+                            radius: Width,
                         }],
                 },
                 partial_success: HeroSkillActionResult {
-                    caption: "The seeking missile found his target, but exhaust damaged you",
+                    caption: "The seeking missile found his target, but exhaust damaged the hero",
                     effects: vec![
                         HeroSkillActionResultEffect {
                             effect: SmallDamage,
                             target: AroundHeroFirstEnemy,
-                            radius: Point,
+                            radius: Width,
                         },
                         HeroSkillActionResultEffect {
                             effect: SmallDamage,
-                            target: SkillTarget::SenderHimself,
+                            target: SenderHimself,
                             radius: Point,
                         },
                     ],
@@ -77,16 +77,16 @@ pub fn magic_missile() -> HeroSkill {
                         HeroSkillActionResultEffect {
                             effect: SmallDamage,
                             target: AroundHeroRandomAlly,
-                            radius: Point,
+                            radius: Width,
                         }],
                 },
             },
             HeroSkillAction {
-                caption: "Throw under you foot to initiate explosion in the area around",
-                attribute_check: vec![LCK],
+                caption: "Throw under the hero foot to initiate explosion in the area around",
+                attribute_check: LCK,
                 distance: Zero,
                 success: HeroSkillActionResult {
-                    caption: "You damaged all enemies in the area",
+                    caption: "The hero damaged all enemies in the area",
                     effects: vec![
                         HeroSkillActionResultEffect {
                             effect: SmallDamage,
@@ -95,7 +95,7 @@ pub fn magic_missile() -> HeroSkill {
                         }],
                 },
                 partial_success: HeroSkillActionResult {
-                    caption: "You damaged all enemies in the area,... and allies,... and yourself",
+                    caption: "The hero damaged all enemies in the area,... and allies,... and the hero",
                     effects: vec![
                         HeroSkillActionResultEffect {
                             effect: SmallDamage,
@@ -110,7 +110,7 @@ pub fn magic_missile() -> HeroSkill {
                     ],
                 },
                 failure: HeroSkillActionResult {
-                    caption: "The explosion damaged only you",
+                    caption: "The explosion damaged only the hero",
                     effects: vec![
                         HeroSkillActionResultEffect {
                             effect: SmallDamage,

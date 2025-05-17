@@ -4,6 +4,7 @@ pub mod consequence;
 use crate::app::event::action::action_result::ActionResult;
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
+use crate::app::game::core::level::Level;
 use crate::utils::SimpleRand;
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -59,6 +60,7 @@ impl Action {
     pub fn execute(
         &self,
         character: CharacterStatsSnapshot,
+        complexity: Level,
         rand: &mut SimpleRand,
     ) -> ActionResult {
         if self.attribute_check.is_empty() {
@@ -66,26 +68,24 @@ impl Action {
         }
 
         // success check
-        let mut result = 0;
+        let mut rolls = 0;
         for attribute in self.attribute_check.iter() {
-            let rolls = attribute.get_value(character);
-            for _ in 0..rolls {
-                let roll = rand.next_range(0, 2);
-                println!("Roll {}: {}", attribute, roll);
-                result += roll;
-            }
+            rolls += attribute.roll(character, rand);
         }
 
-        let expected_success_rolls = character.level;
-        if result >= expected_success_rolls.value() as i32 {
-            println!("Executed Success: {} >= {:?}", result, expected_success_rolls);
+        let expected_success_rolls = complexity;
+        if rolls >= expected_success_rolls.value() as i32 {
+            println!(
+                "Executed Success: {} >= {:?}",
+                rolls, expected_success_rolls
+            );
             return ActionResult::success(&self.success, rand);
         }
 
         // partial success check
         if !self.partial_success.is_empty() {
-            let partial_success_roll = rand.next_range(0, 2);
-            if partial_success_roll == 1 {
+            let partial_success_roll = rand.toss_coin();
+            if partial_success_roll {
                 println!("Executed Partial Success");
                 return ActionResult::partial_success(&self.partial_success, rand);
             }

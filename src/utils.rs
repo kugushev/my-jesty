@@ -45,4 +45,12 @@ impl SimpleRand {
         let rand_idx = self.next_range(0, vec.len() as i32);
         Some(&vec[rand_idx as usize])
     }
+
+    pub fn toss_coin(&mut self) -> bool {
+        let value = self.next_range(0, 2);
+        match value {
+            0 => false,
+            _ => true,
+        }
+    }
 }

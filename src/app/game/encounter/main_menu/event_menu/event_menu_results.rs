@@ -35,20 +35,13 @@ impl EventMenuResults {
         }
     }
 
-    pub(super) fn apply_results(
-        &self,
-        player_squad: &mut Heroes,
-        app_ctx: &mut AppContext,
-    ) {
+    pub(super) fn apply_results(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext) {
         self.apply_to_hero(player_squad, app_ctx);
         self.apply_to_all(player_squad, app_ctx);
     }
 
     fn apply_to_hero(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext) {
-        let hero = player_squad
-            .heroes_mut()
-            .iter_mut()
-            .find(|h| h.id() == self.hero_id);
+        let hero = player_squad.find_mut(self.hero_id);
         let hero = match hero {
             None => {
                 println!("No such hero found {}, take random", self.hero_id.name());
@@ -61,10 +54,7 @@ impl EventMenuResults {
         };
 
         for consequence in &self.consequences {
-            consequence.apply_to_hero(
-                hero,
-                app_ctx,
-            );
+            consequence.apply_to_hero(hero, app_ctx);
         }
     }
 

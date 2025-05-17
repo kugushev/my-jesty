@@ -56,14 +56,12 @@ impl PlayerCursor {
     pub(super) fn update(
         &mut self,
         v_screen: &VScreen,
-        player: &mut Player,
         heroes: &Heroes,
         enemies: &Enemies,
-        map: &mut Map,
-        enc_ctx: &mut EncounterContext,
         events: &mut EventsView,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
+        enc_ctx: &mut EncounterContext,
     ) {
         self.handle_arrows_input(app_ctx);
         self.clip();
@@ -71,7 +69,6 @@ impl PlayerCursor {
         self.draw(app_ctx);
 
         self.handle_a(heroes, enemies, enc_ctx, events, app_ctx, game_ctx);
-        self.handle_b(player, map, app_ctx);
     }
 
     fn handle_arrows_input(&mut self, app_ctx: &mut AppContext) {
@@ -151,14 +148,6 @@ impl PlayerCursor {
     fn hit_test(&self, position: Position) -> bool {
         let distance = position.vec().distance(self.position.vec());
         distance <= CURSOR_SIZE_F32
-    }
-
-    fn handle_b(&mut self, player: &mut Player, map: &mut Map, app_ctx: &mut AppContext) {
-        const MANA_DROP_COST: i32 = 1;
-        if app_ctx.buttons_tracker().b().pressed_this_frame() && player.mana() >= MANA_DROP_COST {
-            player.consume_mana(MANA_DROP_COST);
-            map.mana_drops_mut().drop(self.position)
-        }
     }
 
     fn clip(&mut self) {

@@ -10,7 +10,7 @@ pub struct ActionResult {
 
 impl ActionResult {
     pub fn success(label: &'static str, rand: &mut SimpleRand) -> Self {
-        let consequences = if rand.next_range(0, 2) == 0 {
+        let consequences = if rand.toss_coin() {
             vec![
                 Consequence::random_positive_tier1(rand),
                 Consequence::random_positive_tier1(rand),
@@ -36,7 +36,7 @@ impl ActionResult {
     }
 
     pub fn failure(label: &'static str, rand: &mut SimpleRand) -> Self {
-        let consequences = if rand.next_range(0, 2) == 0 {
+        let consequences = if rand.toss_coin() {
             vec![
                 Consequence::random_negative_tier1(rand),
                 Consequence::random_negative_tier1(rand),

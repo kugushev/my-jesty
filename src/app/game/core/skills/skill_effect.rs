@@ -1,10 +1,10 @@
 #[derive(Copy, Clone)]
 pub enum SkillEffect {
-    Nothing,
+    // Nothing,
     SmallDamage,
     MediumDamage,
-    CriticalDamage,
-    SmallHeal,
-    MediumHeal,
-    CriticalHeal,
+    // CriticalDamage,
+    // SmallHeal,
+    // MediumHeal,
+    // CriticalHeal,
 }

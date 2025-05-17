@@ -24,7 +24,7 @@ impl CharacterFeats {
 
         feats
     }
-    
+
     pub fn skills(&self) -> &[HeroSkill] {
         &self.skills
     }

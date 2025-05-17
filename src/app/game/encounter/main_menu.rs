@@ -1,4 +1,5 @@
 mod battle_log_menu;
+mod cast_menu;
 mod common;
 mod enemy_info_menu;
 mod event_menu;
@@ -9,10 +10,12 @@ pub mod zone_info_menu;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::VScreen;
+use crate::app::game::encounter::casts::Casts;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::battle_log_menu::BattleLogMenu;
+use crate::app::game::encounter::main_menu::cast_menu::CastMenu;
 use crate::app::game::encounter::main_menu::enemy_info_menu::EnemyInfoMenu;
 use crate::app::game::encounter::main_menu::event_menu::EventMenu;
 use crate::app::game::encounter::main_menu::hero_info_menu::HeroInfoMenu;
@@ -30,6 +33,7 @@ pub(super) enum MainMenu {
     Event(Box<EventMenu>),
     BattleLog(Box<BattleLogMenu>),
     SkillsMenu(Box<SkillsMenu>),
+    CastMenu(Box<CastMenu>),
 }
 
 impl MainMenu {
@@ -60,17 +64,21 @@ impl MainMenu {
             MainMenuIntent::Skills => {
                 *self = MainMenu::SkillsMenu(Box::new(SkillsMenu::new(game_ctx, heroes)))
             }
+            MainMenuIntent::Cast(skill, hero) => {
+                *self = MainMenu::CastMenu(Box::new(CastMenu::new(skill, hero, heroes)))
+            }
         }
     }
 
     pub(crate) fn update(
         &mut self,
         v_screen: &VScreen,
-        player_squad: &mut Heroes,
+        heroes: &mut Heroes,
         events: &mut EventsView,
-        enc_ctx: &mut EncounterContext,
+        casts: &mut Casts,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
+        enc_ctx: &mut EncounterContext,
     ) {
         if self.use_default_b() {
             let tracker = app_ctx.buttons_tracker();
@@ -85,7 +93,7 @@ impl MainMenu {
                 println!("None menu should not be called")
             }
             MainMenu::HeroInfo(model) => {
-                model.update(player_squad, app_ctx, game_ctx);
+                model.update(heroes, app_ctx, game_ctx);
             }
             MainMenu::EnemyInfo(model) => {
                 model.update(app_ctx, game_ctx);
@@ -94,10 +102,11 @@ impl MainMenu {
                 model.update(v_screen, app_ctx, game_ctx, enc_ctx);
             }
             MainMenu::Event(model) => {
-                model.update(player_squad, events, app_ctx, game_ctx, enc_ctx);
+                model.update(heroes, events, app_ctx, game_ctx, enc_ctx);
             }
             MainMenu::BattleLog(model) => model.update(app_ctx),
-            MainMenu::SkillsMenu(model) => model.update(app_ctx),
+            MainMenu::SkillsMenu(model) => model.update(casts, app_ctx, enc_ctx),
+            MainMenu::CastMenu(model) => model.update(casts, heroes, app_ctx, game_ctx, enc_ctx),
         }
     }
 

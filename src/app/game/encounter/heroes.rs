@@ -3,6 +3,7 @@ pub mod hero;
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::{VScreen, SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::character::character_aggregator::CharacterAggregator;
+use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::heroes_info::HeroesInfo;
 use crate::app::game::encounter::constants::UI_HEROES_FOOTER_HEIGHT;
 use crate::app::game::encounter::encounter_context::EncounterContext;
@@ -41,6 +42,14 @@ impl Heroes {
         self.heroes.as_mut_slice()
     }
 
+    pub fn find(&self, hero_id: HeroID) -> Option<&Hero> {
+        self.heroes.iter().find(|h| h.id() == hero_id)
+    }
+
+    pub fn find_mut(&mut self, hero_id: HeroID) -> Option<&mut Hero> {
+        self.heroes.iter_mut().find(|h| h.id() == hero_id)
+    }
+
     pub(super) fn update(
         &mut self,
         v_screen: &VScreen,
@@ -48,7 +57,7 @@ impl Heroes {
         map: &mut Map,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
-        enc_ctx: &mut EncounterContext
+        enc_ctx: &mut EncounterContext,
     ) {
         for i in 0..self.heroes.len() {
             let (left, right) = self.heroes.split_at_mut(i);
@@ -81,7 +90,14 @@ impl Heroes {
                 // let hp_bar_length = (WIDTH as f32 * hp_left) as i32;
                 // gfx.draw_line(x, Y, x + hp_bar_length, Y, 2, Color::BLACK.into());
                 let hp_bar_length = (HEIGHT as f32 * hp_left) as i32;
-                gfx.draw_line(x, Y + HEIGHT - hp_bar_length, x, Y + HEIGHT, 2, Color::BLACK.into());
+                gfx.draw_line(
+                    x,
+                    Y + HEIGHT - hp_bar_length,
+                    x,
+                    Y + HEIGHT,
+                    2,
+                    Color::BLACK.into(),
+                );
 
                 const TEXT_PADDING_X: i32 = 4;
                 const TEXT_PADDING_Y: i32 = 2;

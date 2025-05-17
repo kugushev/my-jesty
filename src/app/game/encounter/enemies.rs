@@ -51,6 +51,12 @@ impl Enemies {
         Some(enemies.as_slice())
     }
 
+    pub fn enemies_per_zone_mut(&mut self, zone_id: ZoneId) -> Option<&mut [Enemy]> {
+        let index = self.enemies_zones.iter().position(|z| *z == zone_id)?;
+        let enemies = self.enemies_per_zones.get_mut(index)?;
+        Some(enemies.as_mut_slice())
+    }
+
     pub(super) fn update(
         &mut self,
         v_screen: &VScreen,

@@ -144,12 +144,9 @@ impl CharacterStats {
                 Rogue => {
                     self.agl += 1;
                 }
-                Warrior => match random.next_range(0, 2) {
-                    0 => self.str += 1,
-                    1 => self.agl += 1,
-                    unexpected => {
-                        println!("Unexpected {}", unexpected);
-                    }
+                Warrior => match random.toss_coin() {
+                    true => self.str += 1,
+                    false => self.agl += 1,
                 },
                 Mage => {
                     self.int += 1;

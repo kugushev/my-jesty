@@ -6,6 +6,7 @@ use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_page::EventMenuPage;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_state::EventMenuState;
+use crate::app::game::encounter::map::zone::Zone;
 use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -56,23 +57,25 @@ impl EventMenuSelectHero {
     pub fn handle_selected(
         &mut self,
         _event: &Event,
+        event_zone: Zone,
         player_squad: &Heroes,
         selected: usize,
         app_ctx: &mut AppContext,
     ) -> Option<EventMenuState> {
         if selected >= self.available_heroes.len() {
             println!("Error: unexpected selected hero");
-            return self.fallback(&player_squad, app_ctx);
+            return self.fallback(&player_squad, app_ctx, event_zone);
         }
 
         let selected_hero = self.available_heroes.get(selected);
         let (hero, stats) = if let Some(hero) = selected_hero {
             hero
         } else {
-            return self.fallback(&player_squad, app_ctx);
+            return self.fallback(&player_squad, app_ctx, event_zone);
         };
 
-        let result = self.action.execute(*stats, app_ctx.random());
+        let complexity = event_zone.spec().get_zone_level(event_zone.id());
+        let result = self.action.execute(*stats, complexity, app_ctx.random());
 
         Some(EventMenuState::results(*hero, result))
     }
@@ -81,15 +84,19 @@ impl EventMenuSelectHero {
         &mut self,
         player_squad: &&Heroes,
         app_ctx: &mut AppContext,
+        event_zone: Zone,
     ) -> Option<EventMenuState> {
         let rand_hero = app_ctx
             .random()
             .next_range(0, player_squad.heroes().len() as i32);
         let rand_hero = &player_squad.heroes()[rand_hero as usize];
 
-        let result = self
-            .action
-            .execute(rand_hero.character().stats_snapshot(), app_ctx.random());
+        let complexity = event_zone.spec().get_zone_level(event_zone.id());
+        let result = self.action.execute(
+            rand_hero.character().stats_snapshot(),
+            complexity,
+            app_ctx.random(),
+        );
 
         Some(EventMenuState::results(rand_hero.id(), result))
     }

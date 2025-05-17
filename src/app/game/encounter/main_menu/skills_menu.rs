@@ -4,9 +4,13 @@ use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{draw_navigation_tips, UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::hero_id::HeroID;
-use crate::app::game::core::skills::Skills;
+use crate::app::game::core::skills::conjuration::Conjuration;
+use crate::app::game::core::skills::hero_skill::HeroSkill;
+use crate::app::game::encounter::casts::skill_to_cast::SkillToCast;
+use crate::app::game::encounter::casts::Casts;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::heroes::Heroes;
+use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
@@ -38,16 +42,14 @@ impl SkillsMenu {
         let mut skills = vec![];
         for conjuration in game_ctx.skills().conjurations() {
             let view = SkillView::Conjuration {
-                name: conjuration.name(),
-                description: conjuration.description(),
+                skill: conjuration.clone(),
             };
             skills.push(view);
         }
         for hero in heroes.heroes() {
             for skill in hero.character().stats().borrow().feats().skills() {
                 let view = SkillView::HeroSkill {
-                    name: skill.name,
-                    description: skill.description,
+                    skill: skill.clone(),
                     hero_id: hero.id(),
                     is_available: !hero.character().state().is_dying(),
                 };
@@ -78,7 +80,12 @@ impl SkillsMenu {
         }
     }
 
-    pub(super) fn update(&mut self, app_ctx: &mut AppContext) {
+    pub(super) fn update(
+        &mut self,
+        casts: &mut Casts,
+        app_ctx: &mut AppContext,
+        enc_ctx: &mut EncounterContext,
+    ) {
         let buttons_action = self.selector.borrow_mut().update(app_ctx);
         match buttons_action {
             ButtonsAction::None => {}
@@ -90,7 +97,21 @@ impl SkillsMenu {
                 }
             }
             ButtonsAction::Clicked => {
-                // todo: close and add "current Skill" to player
+                if let Some(selected) = self.skills.get(self.selector.borrow().index()) {
+                    let new_current_skill = match selected {
+                        SkillView::Conjuration { skill, .. } => {
+                            SkillToCast::Conjuration(skill.clone())
+                        }
+                        SkillView::HeroSkill { skill, hero_id, .. } => {
+                            SkillToCast::HeroSkill(skill.clone(), *hero_id)
+                        }
+                    };
+
+                    casts.set_current_skill(new_current_skill);
+                    enc_ctx.open_menu(MainMenuIntent::BackToGame);
+                } else {
+                    println!("Error: selected skill not found!")
+                }
             }
         }
 
@@ -121,31 +142,27 @@ impl SkillsMenu {
 
             if let Some(skill) = skills.get(selected_skill) {
                 match skill {
-                    SkillView::Conjuration { name, .. } => {
+                    SkillView::Conjuration { skill, .. } => {
                         gfx.draw_text("Conjuration", LEFT_X, UI_MARGIN_Y).fine();
-                        gfx.draw_text(name, LEFT_X, UI_MARGIN_Y + UI_LINE_HEIGHT)
+                        gfx.draw_text(skill.name(), LEFT_X, UI_MARGIN_Y + UI_LINE_HEIGHT)
                             .fine();
                     }
                     SkillView::HeroSkill {
-                        name,
+                        skill,
                         hero_id,
                         is_available,
                         ..
                     } => {
                         gfx.draw_text("Hero Skill", LEFT_X, UI_MARGIN_Y).fine();
-                        gfx.draw_text(name, LEFT_X, UI_MARGIN_Y + UI_LINE_HEIGHT)
+                        gfx.draw_text(skill.name, LEFT_X, UI_MARGIN_Y + UI_LINE_HEIGHT)
                             .fine();
                         let by = format!("By '{}'", hero_id.name());
                         gfx.draw_text(&by, LEFT_X, UI_MARGIN_Y + 2 * UI_LINE_HEIGHT)
                             .fine();
 
                         if !is_available {
-                            gfx.draw_text(
-                                "Unavailable! Hero is dead.",
-                                LEFT_X,
-                                UI_MARGIN_Y + 3 * UI_LINE_HEIGHT,
-                            )
-                            .fine();
+                            gfx.draw_text("Unavailable!", LEFT_X, UI_MARGIN_Y + 3 * UI_LINE_HEIGHT)
+                                .fine();
                         }
                     }
                 }
@@ -169,12 +186,10 @@ fn get_description_view(selector: &ButtonsList, skills: &Vec<SkillView>) -> Opti
 
 enum SkillView {
     Conjuration {
-        name: &'static str,
-        description: &'static str,
+        skill: Conjuration,
     },
     HeroSkill {
-        name: &'static str,
-        description: &'static str,
+        skill: HeroSkill,
         hero_id: HeroID,
         is_available: bool,
     },
@@ -183,15 +198,15 @@ enum SkillView {
 impl SkillView {
     fn name(&self) -> &str {
         match self {
-            SkillView::Conjuration { name, .. } => name,
-            SkillView::HeroSkill { name, .. } => name,
+            SkillView::Conjuration { skill, .. } => skill.name(),
+            SkillView::HeroSkill { skill, .. } => skill.name,
         }
     }
 
     fn description(&self) -> &str {
         match self {
-            SkillView::Conjuration { description, .. } => description,
-            SkillView::HeroSkill { description, .. } => description,
+            SkillView::Conjuration { skill, .. } => skill.description(),
+            SkillView::HeroSkill { skill, .. } => skill.description,
         }
     }
 }

@@ -1,3 +1,5 @@
+
+#[derive(Clone)]
 pub struct Conjuration {
     name: &'static str,
     description: &'static str,
