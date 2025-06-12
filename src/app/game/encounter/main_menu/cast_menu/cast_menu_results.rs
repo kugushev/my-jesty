@@ -4,6 +4,8 @@ use crate::app::common::ui::{UI_MARGIN_X, UI_MARGIN_Y};
 use crate::app::common::v_screen::SCREEN_HEIGHT_I32;
 use crate::app::game::core::skills::hero_skill::HeroSkillActionResult;
 use crate::app::game::encounter::main_menu::cast_menu::CAST_MENU_WIDTH;
+use alloc::format;
+use alloc::string::ToString;
 use pd::graphics::api::Cache;
 use pd::graphics::Graphics;
 
@@ -14,18 +16,22 @@ pub(super) struct CastMenuResults {
 impl CastMenuResults {
     pub(crate) fn new(result: Option<&HeroSkillActionResult>) -> Self {
         let text = match result {
-            None => "Skill failed. Nothing happened.",
-            Some(r) => r.caption,
+            None => "Skill failed. Nothing happened.".to_string(),
+            Some(r) => {
+                let mut txt = format!("{}\n", r.caption);
+                for effect in &r.effects {
+                    // todo: make it more effective
+                    txt = format!("{txt}\n{effect}");
+                }
+                txt
+            }
         };
-        let tb_description = TextBox::new(CAST_MENU_WIDTH, text);
+        let tb_description = TextBox::new(CAST_MENU_WIDTH, &text);
 
         Self { tb_description }
     }
 
-    pub(crate) fn update(
-        &mut self,
-        app_ctx: &mut AppContext,
-    ) -> bool {
+    pub(crate) fn update(&mut self, app_ctx: &mut AppContext) -> bool {
         self.tb_description.update(app_ctx);
 
         app_ctx.buttons_tracker().a().pressed_this_frame()

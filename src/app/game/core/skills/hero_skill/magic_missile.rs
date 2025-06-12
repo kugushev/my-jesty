@@ -36,7 +36,7 @@ pub fn magic_missile() -> HeroSkill {
                     effects: vec![
                         HeroSkillActionResultEffect {
                             value: MediumDamage,
-                            impact: AOE(SkillEffectImpactTarget::Any, HalfWidth)
+                            impact: AOE(SkillEffectImpactTarget::Any, Small)
                         }],
                 },
                 failure: HeroSkillActionResult {
@@ -97,7 +97,7 @@ pub fn magic_missile() -> HeroSkill {
                         },
                         HeroSkillActionResultEffect {
                             value: SmallHeal,
-                            impact: AOE(SkillEffectImpactTarget::Any, HalfWidth),
+                            impact: AOE(SkillEffectImpactTarget::Any, Small),
                         },
                     ],
                 },

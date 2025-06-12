@@ -6,9 +6,16 @@ use crate::app::game::core::skills::skill_target::SkillTarget;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::utils::SimpleRand;
 use alloc::vec::Vec;
+use core::fmt::Display;
 use crate::app::game::core::skills::skill_effect_impact::SkillEffectImpact;
 
 pub mod magic_missile;
+pub mod fireball;
+pub mod ice_spike;
+pub mod lightning_bolt;
+pub mod healing_touch;
+pub mod shadow_strike;
+pub mod whirlwind;
 
 #[derive(Clone)]
 pub struct HeroSkill {
@@ -67,4 +74,10 @@ pub struct HeroSkillActionResult {
 pub struct HeroSkillActionResultEffect {
     pub value: SkillEffectValue,
     pub impact: SkillEffectImpact,
+}
+
+impl Display for HeroSkillActionResultEffect {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "{} -> {}", self.value, self.impact)
+    }
 }
