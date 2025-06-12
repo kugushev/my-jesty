@@ -1,12 +1,12 @@
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::core::skills::skill_distance::SkillDistance;
-use crate::app::game::core::skills::skill_effect::SkillEffect;
-use crate::app::game::core::skills::skill_radius::SkillRadius;
+use crate::app::game::core::skills::skill_effect_value::SkillEffectValue;
 use crate::app::game::core::skills::skill_target::SkillTarget;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::utils::SimpleRand;
 use alloc::vec::Vec;
+use crate::app::game::core::skills::skill_effect_impact::SkillEffectImpact;
 
 pub mod magic_missile;
 
@@ -14,6 +14,8 @@ pub mod magic_missile;
 pub struct HeroSkill {
     pub name: &'static str,
     pub description: &'static str,
+    pub target: SkillTarget,
+    pub distance: SkillDistance,
     pub actions: Vec<HeroSkillAction>,
 }
 
@@ -26,7 +28,6 @@ impl HeroSkill {
 #[derive(Clone)]
 pub struct HeroSkillAction {
     pub caption: &'static str,
-    pub distance: SkillDistance,
     pub attribute_check: CharacterAttribute,
     pub success: HeroSkillActionResult,
     pub partial_success: HeroSkillActionResult,
@@ -64,7 +65,6 @@ pub struct HeroSkillActionResult {
 
 #[derive(Clone)]
 pub struct HeroSkillActionResultEffect {
-    pub effect: SkillEffect,
-    pub target: SkillTarget,
-    pub radius: SkillRadius,
+    pub value: SkillEffectValue,
+    pub impact: SkillEffectImpact,
 }

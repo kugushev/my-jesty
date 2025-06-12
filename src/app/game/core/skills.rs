@@ -5,10 +5,10 @@ use alloc::vec::Vec;
 pub mod conjuration;
 pub mod hero_skill;
 pub mod skill_distance;
-pub mod skill_effect;
+pub mod skill_effect_value;
 pub mod skill_id;
-pub mod skill_radius;
 pub mod skill_target;
+pub mod skill_effect_impact;
 
 pub struct Skills {
     conjurations: Vec<Conjuration>,

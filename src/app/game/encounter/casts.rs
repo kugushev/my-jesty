@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::position::Position;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::attack::attacker::Attackable;
 use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
@@ -8,8 +9,10 @@ use crate::app::game::core::skills::conjuration::Conjuration;
 use crate::app::game::core::skills::hero_skill::{
     HeroSkillActionResult, HeroSkillActionResultEffect,
 };
-use crate::app::game::core::skills::skill_effect::SkillEffect;
-use crate::app::game::core::skills::skill_target::SkillTarget;
+use crate::app::game::core::skills::skill_effect_impact::{
+    SkillEffectImpact, SkillEffectImpactTarget,
+};
+use crate::app::game::core::skills::skill_effect_value::SkillEffectValue;
 use crate::app::game::encounter::casts::skill_to_cast::SkillToCast;
 use crate::app::game::encounter::constants::{UI_HEROES_FOOTER_HEIGHT, UI_MAGIC_FOOTER_HEIGHT};
 use crate::app::game::encounter::cursor::PlayerCursor;
@@ -24,6 +27,7 @@ use alloc::rc::Rc;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 use alloc::{format, vec};
+use alloc::boxed::Box;
 use core::cell::RefCell;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
@@ -114,7 +118,7 @@ impl Casts {
         for result_effect in skill_result.effects {
             let targets = find_targets(cursor, heroes, enemies, app_ctx, sender_id, &result_effect);
             println!("Found targets {}", targets.len());
-            apply_effect(&result_effect.effect, targets, sender_stats, enc_ctx);
+            apply_effect(&result_effect.value, targets, sender_stats, enc_ctx);
         }
     }
 
@@ -193,22 +197,32 @@ impl Casts {
 }
 
 fn apply_effect(
-    effect: &SkillEffect,
+    effect: &SkillEffectValue,
     targets: Vec<&mut Character>,
     sender_stats: CharacterStatsSnapshot,
     enc_ctx: &mut EncounterContext,
 ) {
     for target in targets {
         match effect {
-            SkillEffect::SmallDamage => {
+            SkillEffectValue::SmallDamage => {
                 let damage = sender_stats.level.value() * 5;
                 target.state_mut().apply_direct_damage(damage as i32);
                 enc_ctx.log(format!("Cast damages {}: {}", target.class(), damage));
             }
-            SkillEffect::MediumDamage => {
+            SkillEffectValue::MediumDamage => {
                 let damage = sender_stats.level.value() * 20;
                 target.state_mut().apply_direct_damage(damage as i32);
                 enc_ctx.log(format!("Cast damages {}: {}", target.class(), damage));
+            }
+            SkillEffectValue::CriticalDamage => {
+                let damage = sender_stats.level.value() * 100;
+                target.state_mut().apply_direct_damage(damage as i32);
+                enc_ctx.log(format!("Cast damages {}: {}", target.class(), damage));
+            }
+            SkillEffectValue::SmallHeal => {
+                let heal = sender_stats.level.value() * 5;
+                target.state_mut().heal(heal as i32);
+                enc_ctx.log(format!("Cast heals {}: {}", target.class(), heal));
             }
         }
     }
@@ -224,121 +238,76 @@ fn find_targets<'a>(
 ) -> Vec<&'a mut Character> {
     let mut targets = vec![];
 
-    match result_effect.target {
-        SkillTarget::SenderHimself => {
+    match result_effect.impact {
+        SkillEffectImpact::SenderHimself => {
             if let Some(sender) = heroes.find_mut(sender_id) {
                 targets.push(sender.character_mut());
             }
         }
-        SkillTarget::UnderCursorFirstEnemy => {
-            let mut first = None;
-            let mut lowest_distance = f32::MAX;
-            for enemy in enemies.enemies_mut() {
-                let distance = enemy
-                    .character()
-                    .position()
-                    .best_distance(cursor.position());
-                if distance < lowest_distance {
-                    lowest_distance = distance;
-                    first = Some(enemy)
-                }
-            }
-
-            if let Some(first) = first {
-                targets.push(first.character());
+        SkillEffectImpact::First(target) => {
+            let characters = get_characters(target, heroes, enemies);
+            let first = find_nearest(cursor.position(), characters);
+            if let Some(character) = first {
+                targets.push(character);
             }
         }
-        SkillTarget::UnderCursorAllEnemies => {
-            let expected_distance = result_effect.radius.distance();
-
-            for enemy in enemies.enemies_mut() {
-                let distance = enemy
-                    .character()
-                    .position()
-                    .best_distance(cursor.position());
-                if distance <= expected_distance {
-                    targets.push(enemy.character());
-                }
-            }
-        }
-        SkillTarget::AroundHeroFirstEnemy => {
-            if let Some(sender) = heroes.find_mut(sender_id) {
-                let sender_position = sender.position();
-                let expected_distance = result_effect.radius.distance();
-
-                let mut first = None;
-                let mut lowest_distance = f32::MAX;
-                for enemy in enemies.enemies_mut() {
-                    let distance = enemy.character().position().best_distance(sender_position);
-
-                    if distance > expected_distance {
-                        continue;
-                    }
-
-                    if distance < lowest_distance {
-                        lowest_distance = distance;
-                        first = Some(enemy)
-                    }
-                }
-
-                if let Some(first) = first {
-                    targets.push(first.character());
-                }
-            }
-        }
-        SkillTarget::AroundHeroRandomAlly => {
-            if let Some(sender) = heroes.find_mut(sender_id) {
-                let sender_position = sender.position();
-                let expected_distance = result_effect.radius.distance();
-
-                for hero in heroes.heroes_mut() {
-                    if hero.id() == sender_id {
-                        continue;
-                    }
-
-                    if hero.position().best_distance(sender_position) > expected_distance {
-                        continue;
-                    }
-
-                    if app_ctx.random().toss_coin() {
-                        targets.push(hero.character_mut());
-                        break;
-                    }
-                }
-            }
-        }
-        SkillTarget::AroundHeroAllEnemies => {
-            if let Some(sender) = heroes.find_mut(sender_id) {
-                let sender_position = sender.position();
-                let expected_distance = result_effect.radius.distance();
-
-                for enemy in enemies.enemies_mut() {
-                    let distance = enemy.character().position().best_distance(sender_position);
-                    if distance <= expected_distance {
-                        targets.push(enemy.character());
-                    }
-                }
-            }
-        }
-        SkillTarget::AroundHeroAllAllies => {
-            if let Some(sender) = heroes.find_mut(sender_id) {
-                let sender_position = sender.position();
-                let expected_distance = result_effect.radius.distance();
-
-                for hero in heroes.heroes_mut() {
-                    if hero.id() == sender_id {
-                        continue;
-                    }
-
-                    if hero.position().best_distance(sender_position) > expected_distance {
-                        continue;
-                    }
-
-                    targets.push(hero.character_mut());
-                }
+        SkillEffectImpact::AOE(target, radius) => {
+            let characters = get_characters(target, heroes, enemies);
+            let found = find_all(cursor.position(), radius.distance(), characters);
+            for character in found {
+                targets.push(character);
             }
         }
     }
 
     targets
+}
+
+fn get_characters<'a>(
+    target: SkillEffectImpactTarget,
+    heroes: &'a mut Heroes,
+    enemies: &'a mut Enemies,
+) -> Vec<&'a mut Character> {
+    match target {
+        SkillEffectImpactTarget::Enemy => enemies.enemies_mut().map(|e| e.character()).collect(),
+        SkillEffectImpactTarget::Ally => heroes.heroes_mut().iter_mut().map(|e| e.character_mut()).collect(),
+        SkillEffectImpactTarget::Any => {
+            let enemies = enemies.enemies_mut().map(|e| e.character());
+            let heroes = heroes.heroes_mut().iter_mut().map(|e| e.character_mut());
+            heroes.chain(enemies).collect()
+        }
+    }
+}
+
+fn find_nearest(
+    position: Position,
+    characters: Vec<&mut Character>
+) -> Option<&mut Character> {
+    let mut first = None;
+    let mut lowest_distance = f32::MAX;
+    for character in characters {
+        let distance = character.position().best_distance(position);
+        if distance < lowest_distance {
+            lowest_distance = distance;
+            first = Some(character)
+        }
+    }
+
+    first
+}
+
+fn find_all(
+    position: Position,
+    radius: f32,
+    characters: Vec<&mut Character>
+) -> Vec<&mut Character> {
+    let mut result = vec![];
+    for character in characters {
+        let distance = character.position().best_distance(position);
+        if distance <= radius {
+            result.push(character);
+        }
+    }
+
+    result
 }
