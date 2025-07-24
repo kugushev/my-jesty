@@ -7,6 +7,16 @@ use crate::app::game::core::skills::hero_skill::magic_missile::magic_missile;
 use crate::app::game::core::skills::hero_skill::shadow_strike::shadow_strike;
 use crate::app::game::core::skills::hero_skill::whirlwind::whirlwind;
 use crate::app::game::core::skills::hero_skill::HeroSkill;
+
+// New skills
+use crate::app::game::core::skills::hero_skill::arcane_blast::arcane_blast;
+use crate::app::game::core::skills::hero_skill::frost_nova::frost_nova;
+use crate::app::game::core::skills::hero_skill::healing_aura::healing_aura;
+use crate::app::game::core::skills::hero_skill::mighty_cleave::mighty_cleave;
+use crate::app::game::core::skills::hero_skill::mind_spike::mind_spike;
+use crate::app::game::core::skills::hero_skill::rallying_cry::rallying_cry;
+use crate::app::game::core::skills::hero_skill::thunderous_smash::thunderous_smash;
+use crate::app::game::core::skills::hero_skill::venomous_strike::venomous_strike;
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -19,18 +29,47 @@ impl CharacterFeats {
     pub(super) fn new(class: CharacterClass) -> Self {
         let mut feats = Self { skills: vec![] };
         match class {
-            CharacterClass::Rogue => {}
-            CharacterClass::Warrior => {}
+            CharacterClass::Rogue => {
+                // Rogue-specific skills
+                feats.skills.push(venomous_strike());
+                feats.skills.push(shadow_strike());
+
+                // Some general skills that fit rogue theme
+                feats.skills.push(magic_missile());
+                feats.skills.push(mind_spike());
+            }
+            CharacterClass::Warrior => {
+                // Warrior-specific skills
+                feats.skills.push(mighty_cleave());
+                feats.skills.push(thunderous_smash());
+                feats.skills.push(rallying_cry());
+                feats.skills.push(whirlwind());
+
+                // Some general skills that fit warrior theme
+                feats.skills.push(healing_touch());
+                feats.skills.push(venomous_strike());
+            }
             CharacterClass::Mage => {
+                // Original mage skills
                 feats.skills.push(magic_missile());
                 feats.skills.push(fireball());
                 feats.skills.push(ice_spike());
                 feats.skills.push(lightning_bolt());
                 feats.skills.push(healing_touch());
-                feats.skills.push(shadow_strike());
-                feats.skills.push(whirlwind());
+
+                // New mage skills
+                feats.skills.push(arcane_blast());
+                feats.skills.push(mind_spike());
+                feats.skills.push(frost_nova());
             }
-            CharacterClass::Militia => {}
+            CharacterClass::Militia => {
+                // Militia gets a mix of basic skills from other classes
+                feats.skills.push(healing_aura());
+                feats.skills.push(rallying_cry());
+                feats.skills.push(magic_missile());
+                feats.skills.push(mighty_cleave());
+                feats.skills.push(thunderous_smash());
+            }
             CharacterClass::Orc => {}
             CharacterClass::Goblin => {}
             CharacterClass::DarkKnight => {}

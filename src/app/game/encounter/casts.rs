@@ -9,10 +9,12 @@ use crate::app::game::core::skills::conjuration::Conjuration;
 use crate::app::game::core::skills::hero_skill::{
     HeroSkillActionResult, HeroSkillActionResultEffect,
 };
+use crate::app::game::core::skills::skill_distance::SkillDistance;
 use crate::app::game::core::skills::skill_effect_impact::{
     SkillEffectImpact, SkillEffectImpactTarget,
 };
 use crate::app::game::core::skills::skill_effect_value::SkillEffectValue;
+use crate::app::game::core::skills::skill_target::SkillTarget;
 use crate::app::game::encounter::casts::skill_to_cast::SkillToCast;
 use crate::app::game::encounter::constants::{UI_HEROES_FOOTER_HEIGHT, UI_MAGIC_FOOTER_HEIGHT};
 use crate::app::game::encounter::cursor::PlayerCursor;
@@ -27,11 +29,11 @@ use alloc::rc::Rc;
 use alloc::string::ToString;
 use alloc::vec::Vec;
 use alloc::{format, vec};
-use alloc::boxed::Box;
 use core::cell::RefCell;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
+use CastError::*;
 
 pub mod skill_to_cast;
 
@@ -40,6 +42,7 @@ pub struct Casts {
     mana: f32,
     footer_bitmap: Rc<Bitmap<bitmap::api::Cache>>,
     deferred_skill: Option<DeferredSkill>,
+    error_message: Option<CastErrorImpl>,
 }
 
 struct DeferredSkill(HeroSkillActionResult, HeroID);
@@ -57,6 +60,7 @@ impl Default for Casts {
             mana: 0.0,
             footer_bitmap: Rc::new(footer),
             deferred_skill: None,
+            error_message: None,
         }
     }
 }
@@ -84,7 +88,8 @@ impl Casts {
     ) {
         self.handle_deferred(player_cursor, heroes, enemies, map, app_ctx, enc_ctx);
         self.handle_income(app_ctx);
-        self.handle_b(player_cursor, heroes, map, app_ctx, enc_ctx);
+        self.clear_error_message(app_ctx);
+        self.handle_b(player_cursor, heroes, enemies, map, app_ctx, enc_ctx);
         self.draw_ui(app_ctx);
     }
 
@@ -93,7 +98,7 @@ impl Casts {
         cursor: &PlayerCursor,
         heroes: &mut Heroes,
         enemies: &mut Enemies,
-        map: &mut Map,
+        _map: &mut Map,
         app_ctx: &mut AppContext,
         enc_ctx: &mut EncounterContext,
     ) {
@@ -127,10 +132,20 @@ impl Casts {
         self.mana += app_ctx.delta_time() * INCOME;
     }
 
+    fn clear_error_message(&mut self, app_ctx: &mut AppContext) {
+        if let Some(error_message) = &mut self.error_message {
+            error_message.1 -= app_ctx.delta_time();
+            if error_message.1 <= 0.0 {
+                self.error_message = None;
+            }
+        }
+    }
+
     fn handle_b(
         &mut self,
         player_cursor: &PlayerCursor,
         heroes: &Heroes,
+        enemies: &mut Enemies,
         map: &mut Map,
         app_ctx: &mut AppContext,
         enc_ctx: &mut EncounterContext,
@@ -147,16 +162,38 @@ impl Casts {
                     map.mana_drops_mut().drop(player_cursor.position())
                 }
                 SkillToCast::HeroSkill(skill, hero_id) => {
-                    // todo: check distance before casting: is casting viable?
-                    // and show tip: the same if hero dead - temporary instead of skill text
-
-                    if let Some(hero) = heroes.find(*hero_id) {
+                    // check if the hero is alive
+                    let hero = if let Some(hero) = heroes.find(*hero_id) {
                         if hero.character().state().is_dying() {
-                            enc_ctx.log("Unable to cast: Hero is dead!".to_string());
+                            self.error_message = Some(CastErrorImpl::new(DeadHero(*hero_id)));
                             return;
                         }
+                        hero
                     } else {
                         println!("Error: Unable to find hero with id {:?}", hero_id);
+                        return;
+                    };
+
+                    // check if the target under cursor is valid
+                    let hit_test_success = match skill.target {
+                        SkillTarget::Hero => true,
+                        SkillTarget::Enemy => player_cursor.hit_test_enemies(enemies).is_some(),
+                        SkillTarget::Ally => player_cursor.hit_test_heroes(heroes).is_some(),
+                        SkillTarget::Point => true,
+                    };
+                    if !hit_test_success {
+                        self.error_message = Some(CastErrorImpl::new(WrongTarget(skill.target)));
+                        return;
+                    }
+
+                    // distance check
+                    let distance = hero
+                        .character()
+                        .position()
+                        .best_distance(player_cursor.position());
+                    if distance > skill.distance.as_f32() {
+                        self.error_message =
+                            Some(CastErrorImpl::new(TargetIsOutOfRange(skill.distance)));
                         return;
                     }
 
@@ -171,6 +208,7 @@ impl Casts {
         let progress = self.mana - casts as f32;
         let footer = self.footer_bitmap.clone();
         let current_skill = self.current_skill.clone();
+        let error_message = self.error_message.clone();
         app_ctx.gfx().defer(move |gfx| {
             const WIDTH: i32 = SCREEN_WIDTH_I32;
             const HEIGHT: i32 = UI_MAGIC_FOOTER_HEIGHT;
@@ -190,7 +228,23 @@ impl Casts {
                 Color::BLACK.into(),
             );
 
-            let mana_ui = format!("Ⓑ: Cast '{}' [{}]", current_skill.borrow().name(), casts);
+            let current_skill = current_skill.borrow();
+
+            let mana_ui = if let Some(error_message) = error_message {
+                match error_message.0 {
+                    DeadHero(hero) => {
+                        format!("Unable to cast, hero {} is dead!", hero.name())
+                    }
+                    WrongTarget(target) => {
+                        format!("Wrong target, expected: {:?}", target)
+                    }
+                    TargetIsOutOfRange(distance) => {
+                        format!("Too far from caster, expected: {}", distance)
+                    }
+                }
+            } else {
+                format!("Ⓑ: Cast '{}' [{}]", current_skill.name(), casts)
+            };
             gfx.draw_text(mana_ui, 64, Y + 20).fine();
         });
     }
@@ -232,7 +286,7 @@ fn find_targets<'a>(
     cursor: &PlayerCursor,
     heroes: &'a mut Heroes,
     enemies: &'a mut Enemies,
-    app_ctx: &mut AppContext,
+    _app_ctx: &mut AppContext,
     sender_id: HeroID,
     result_effect: &HeroSkillActionResultEffect,
 ) -> Vec<&'a mut Character> {
@@ -270,7 +324,11 @@ fn get_characters<'a>(
 ) -> Vec<&'a mut Character> {
     match target {
         SkillEffectImpactTarget::Enemy => enemies.enemies_mut().map(|e| e.character()).collect(),
-        SkillEffectImpactTarget::Ally => heroes.heroes_mut().iter_mut().map(|e| e.character_mut()).collect(),
+        SkillEffectImpactTarget::Ally => heroes
+            .heroes_mut()
+            .iter_mut()
+            .map(|e| e.character_mut())
+            .collect(),
         SkillEffectImpactTarget::Any => {
             let enemies = enemies.enemies_mut().map(|e| e.character());
             let heroes = heroes.heroes_mut().iter_mut().map(|e| e.character_mut());
@@ -279,10 +337,7 @@ fn get_characters<'a>(
     }
 }
 
-fn find_nearest(
-    position: Position,
-    characters: Vec<&mut Character>
-) -> Option<&mut Character> {
+fn find_nearest(position: Position, characters: Vec<&mut Character>) -> Option<&mut Character> {
     let mut first = None;
     let mut lowest_distance = f32::MAX;
     for character in characters {
@@ -299,7 +354,7 @@ fn find_nearest(
 fn find_all(
     position: Position,
     radius: f32,
-    characters: Vec<&mut Character>
+    characters: Vec<&mut Character>,
 ) -> Vec<&mut Character> {
     let mut result = vec![];
     for character in characters {
@@ -310,4 +365,21 @@ fn find_all(
     }
 
     result
+}
+
+#[derive(Clone)]
+enum CastError {
+    DeadHero(HeroID),
+    WrongTarget(SkillTarget),
+    TargetIsOutOfRange(SkillDistance),
+}
+
+#[derive(Clone)]
+struct CastErrorImpl(CastError, f32);
+
+impl CastErrorImpl {
+    pub fn new(error: CastError) -> Self {
+        const APPEAR_COOLDOWN: f32 = 3.0;
+        Self(error, APPEAR_COOLDOWN)
+    }
 }

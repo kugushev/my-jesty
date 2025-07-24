@@ -8,13 +8,13 @@ use crate::app::game::encounter::constants::{
     UI_HEROES_FOOTER_HEIGHT, UI_MAGIC_FOOTER_HEIGHT, UI_MAGIC_HEADER_HEIGHT,
 };
 use crate::app::game::encounter::encounter_context::EncounterContext;
+use crate::app::game::encounter::enemies::enemy::Enemy;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::EventsView;
+use crate::app::game::encounter::heroes::hero::Hero;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
-use crate::app::game::encounter::map::Map;
-use crate::app::game::encounter::player::Player;
 use crate::app::game::game_context::GameContext;
 use alloc::rc::Rc;
 use micromath::vector::Vector;
@@ -110,25 +110,21 @@ impl PlayerCursor {
                 }
             }
 
-            for hero in heroes.heroes() {
-                if self.hit_test(hero.position()) {
-                    enc_ctx.open_menu(MainMenuIntent::HeroInfo(
-                        hero.id(),
-                        hero.character().state().snapshot(),
-                        hero.character().stats_snapshot(),
-                    ));
-                    return;
-                }
+            if let Some(hero) = self.hit_test_heroes(heroes) {
+                enc_ctx.open_menu(MainMenuIntent::HeroInfo(
+                    hero.id(),
+                    hero.character().state().snapshot(),
+                    hero.character().stats_snapshot(),
+                ));
+                return;
             }
 
-            for enemy in enemies.enemies() {
-                if self.hit_test(enemy.position()) {
-                    enc_ctx.open_menu(MainMenuIntent::EnemyInfo(
-                        enemy.character().state().snapshot(),
-                        enemy.character().stats_snapshot(),
-                    ));
-                    return;
-                }
+            if let Some(enemy) = self.hit_test_enemies(enemies) {
+                enc_ctx.open_menu(MainMenuIntent::EnemyInfo(
+                    enemy.character().state().snapshot(),
+                    enemy.character().stats_snapshot(),
+                ));
+                return;
             }
 
             // open zone info
@@ -143,6 +139,24 @@ impl PlayerCursor {
                 println!("Unable to find location for zone {:?}", zone_id)
             }
         }
+    }
+
+    pub fn hit_test_heroes<'a>(&self, heroes: &'a Heroes) -> Option<&'a Hero> {
+        for hero in heroes.heroes() {
+            if self.hit_test(hero.position()) {
+                return Some(hero);
+            }
+        }
+        None
+    }
+
+    pub fn hit_test_enemies<'a>(&self, enemies: &'a Enemies) -> Option<&'a Enemy> {
+        for enemy in enemies.enemies() {
+            if self.hit_test(enemy.position()) {
+                return Some(enemy);
+            }
+        }
+        None
     }
 
     fn hit_test(&self, position: Position) -> bool {

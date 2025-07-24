@@ -13,7 +13,7 @@ pub struct MapSpec {
     start_level: Level
 }
 
-const ZONE_HEIGHT: f32 = SCREEN_HEIGHT;
+pub const ZONE_HEIGHT: f32 = SCREEN_HEIGHT;
 
 impl MapSpec {
     pub fn new(zones: i32, level: Level) -> MapSpec {

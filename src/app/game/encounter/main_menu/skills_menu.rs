@@ -1,7 +1,9 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::ui::buttons_list::{ButtonsAction, ButtonsList};
 use crate::app::common::ui::text_box::TextBox;
-use crate::app::common::ui::{draw_navigation_tips, UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y};
+use crate::app::common::ui::{
+    draw_navigation_tips, LineGen, UI_LINE_HEIGHT, UI_MARGIN_X, UI_MARGIN_Y,
+};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::skills::conjuration::Conjuration;
@@ -131,18 +133,19 @@ impl SkillsMenu {
             const SEPARATOR: i32 = 200;
             const LEFT_X: i32 = SEPARATOR + UI_MARGIN_X;
 
-            const DESCRIPTION_Y: i32 = UI_MARGIN_Y + 5 * UI_LINE_HEIGHT;
             const BORDER_HEIGHT_BOTTOM: i32 = 10;
-            description.borrow_mut().draw_and_clean_topdown(
-                LEFT_X,
-                DESCRIPTION_Y,
-                SCREEN_HEIGHT_I32 - DESCRIPTION_Y - BORDER_HEIGHT_BOTTOM,
-                gfx,
-            );
 
             if let Some(skill) = skills.get(selected_skill) {
                 match skill {
                     SkillView::Conjuration { skill, .. } => {
+                        const DESCRIPTION_Y: i32 = UI_MARGIN_Y + 3 * UI_LINE_HEIGHT;
+                        description.borrow_mut().draw_and_clean_topdown(
+                            LEFT_X,
+                            DESCRIPTION_Y,
+                            SCREEN_HEIGHT_I32 - DESCRIPTION_Y - BORDER_HEIGHT_BOTTOM,
+                            gfx,
+                        );
+
                         gfx.draw_text("Conjuration", LEFT_X, UI_MARGIN_Y).fine();
                         gfx.draw_text(skill.name(), LEFT_X, UI_MARGIN_Y + UI_LINE_HEIGHT)
                             .fine();
@@ -153,17 +156,38 @@ impl SkillsMenu {
                         is_available,
                         ..
                     } => {
-                        gfx.draw_text("Hero Skill", LEFT_X, UI_MARGIN_Y).fine();
-                        gfx.draw_text(skill.name, LEFT_X, UI_MARGIN_Y + UI_LINE_HEIGHT)
+                        let mut line_gen = LineGen::new(UI_MARGIN_Y);
+                        let caption_y = line_gen.next();
+                        let name_y = line_gen.next();
+                        let target_y = line_gen.next();
+                        let distance_y = line_gen.next();
+                        let hero_y = line_gen.next();
+                        // make a gap
+                        line_gen.next();
+                        let description_y = line_gen.next();
+
+                        description.borrow_mut().draw_and_clean_topdown(
+                            LEFT_X,
+                            description_y,
+                            SCREEN_HEIGHT_I32 - description_y - BORDER_HEIGHT_BOTTOM,
+                            gfx,
+                        );
+
+
+                        gfx.draw_text("Hero Skill", LEFT_X, caption_y).fine();
+                        gfx.draw_text(skill.name, LEFT_X, name_y).fine();
+                        gfx.draw_text(format!("Target: {:?}", skill.target), LEFT_X, target_y)
                             .fine();
-                        let by = format!("By '{}'", hero_id.name());
-                        gfx.draw_text(&by, LEFT_X, UI_MARGIN_Y + 2 * UI_LINE_HEIGHT)
+                        gfx.draw_text(format!("Distance: {}", skill.distance), LEFT_X, distance_y)
                             .fine();
 
-                        if !is_available {
-                            gfx.draw_text("Unavailable!", LEFT_X, UI_MARGIN_Y + 3 * UI_LINE_HEIGHT)
-                                .fine();
-                        }
+                        let availability = if *is_available {
+                            ""
+                        } else {
+                            "(Dead)"
+                        };
+                        let by = format!("By '{}' {}", hero_id.name(), availability);
+                        gfx.draw_text(&by, LEFT_X, hero_y).fine();
                     }
                 }
             }

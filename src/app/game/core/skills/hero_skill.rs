@@ -16,6 +16,14 @@ pub mod lightning_bolt;
 pub mod healing_touch;
 pub mod shadow_strike;
 pub mod whirlwind;
+pub mod arcane_blast;
+pub mod frost_nova;
+pub mod healing_aura;
+pub mod mighty_cleave;
+pub mod mind_spike;
+pub mod rallying_cry;
+pub mod thunderous_smash;
+pub mod venomous_strike;
 
 #[derive(Clone)]
 pub struct HeroSkill {
