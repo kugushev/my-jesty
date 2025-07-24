@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::cooldown::Cooldown;
 use crate::app::common::ui::buttons_list::{ButtonsAction, ButtonsList};
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{
@@ -16,7 +17,7 @@ use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::rc::Rc;
-use alloc::string::ToString;
+use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use alloc::{format, vec};
 use core::cell::RefCell;
@@ -54,6 +55,7 @@ impl SkillsMenu {
                     skill: skill.clone(),
                     hero_id: hero.id(),
                     is_available: !hero.character().state().is_dying(),
+                    cooldown: hero.skills_cooldown().clone(),
                 };
                 skills.push(view);
             }
@@ -154,7 +156,7 @@ impl SkillsMenu {
                         skill,
                         hero_id,
                         is_available,
-                        ..
+                        cooldown,
                     } => {
                         let mut line_gen = LineGen::new(UI_MARGIN_Y);
                         let caption_y = line_gen.next();
@@ -162,7 +164,6 @@ impl SkillsMenu {
                         let target_y = line_gen.next();
                         let distance_y = line_gen.next();
                         let hero_y = line_gen.next();
-                        // make a gap
                         line_gen.next();
                         let description_y = line_gen.next();
 
@@ -173,7 +174,6 @@ impl SkillsMenu {
                             gfx,
                         );
 
-
                         gfx.draw_text("Hero Skill", LEFT_X, caption_y).fine();
                         gfx.draw_text(skill.name, LEFT_X, name_y).fine();
                         gfx.draw_text(format!("Target: {:?}", skill.target), LEFT_X, target_y)
@@ -181,12 +181,14 @@ impl SkillsMenu {
                         gfx.draw_text(format!("Distance: {}", skill.distance), LEFT_X, distance_y)
                             .fine();
 
-                        let availability = if *is_available {
-                            ""
+                        let availability = if *is_available { "" } else { " (Dead)" };
+                        let cooldown = if cooldown.is_over() {
+                            String::new()
                         } else {
-                            "(Dead)"
+                            format!(" CD:{}s", cooldown.left() as i32)
                         };
-                        let by = format!("By '{}' {}", hero_id.name(), availability);
+                        let by = format!("By '{}'{availability}{cooldown}", hero_id.name());
+
                         gfx.draw_text(&by, LEFT_X, hero_y).fine();
                     }
                 }
@@ -216,6 +218,7 @@ enum SkillView {
         skill: HeroSkill,
         hero_id: HeroID,
         is_available: bool,
+        cooldown: Cooldown,
     },
 }
 

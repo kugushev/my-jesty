@@ -83,6 +83,7 @@ impl Heroes {
             let hp_left = state.hp().min(state.max_hp()) as f32 / state.max_hp() as f32;
             let level = hero.character().stats().borrow().level();
             let hp_potions = hero.items().hp_potions();
+            let skills_on_cd = !hero.skills_cooldown().is_over();
 
             app_ctx.gfx().defer(move |gfx| {
                 gfx.fill_rect(x, Y, WIDTH, HEIGHT, Color::WHITE.into());
@@ -104,7 +105,8 @@ impl Heroes {
 
                 gfx.draw_text(id.name(), x + TEXT_PADDING_X, Y + TEXT_PADDING_Y)
                     .fine();
-                let info = format!("🌐{} lvl{}", hp_potions, level.value());
+                let cd = if skills_on_cd { "CD" } else { "" };
+                let info = format!("🌐{hp_potions} lvl{} {cd}", level.value());
                 gfx.draw_text(info, x + TEXT_PADDING_X, Y + TEXT_PADDING_Y + LINE_HEIGHT)
                     .fine();
             });

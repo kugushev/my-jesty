@@ -7,6 +7,7 @@ pub mod v_sprite;
 pub mod math_ex;
 pub mod ui;
 pub mod io;
+pub mod cooldown;
 
 use core::ffi::c_float;
 use micromath::F32Ext;

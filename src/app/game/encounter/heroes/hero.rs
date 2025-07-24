@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::cooldown::Cooldown;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::attack::attack;
@@ -32,6 +33,7 @@ pub struct Hero {
     mood: HeroMood,
     exp: HeroExp,
     items: HeroItems,
+    skills_cooldown: Cooldown,
 }
 
 const HEAL_DISTANCE: f32 = 10.0;
@@ -46,6 +48,7 @@ impl Hero {
             mood: HeroMood::Normal,
             exp: HeroExp::default(),
             items: Default::default(),
+            skills_cooldown: Cooldown::over(30.0),
         }
     }
 
@@ -67,6 +70,14 @@ impl Hero {
 
     pub fn items(&self) -> &HeroItems {
         &self.items
+    }
+
+    pub fn skills_cooldown(&self) -> &Cooldown {
+        &self.skills_cooldown
+    }
+
+    pub fn skills_cooldown_mut(&mut self) -> &mut Cooldown {
+        &mut self.skills_cooldown
     }
 
     pub fn items_mut(&mut self) -> &mut HeroItems {
@@ -118,6 +129,7 @@ impl Hero {
             }
         };
 
+        self.skills_cooldown.update(app_ctx);
         self.handle_dead_status(app_ctx, others);
         self.character.update(v_screen, app_ctx, game_ctx);
         self.draw_mood(v_screen, app_ctx);
@@ -175,7 +187,8 @@ impl Hero {
         // consider getting downed as getting experience
         if self.character.state().is_dead() {
             let stats = self.character.stats();
-            self.exp.gain_exp(stats.borrow_mut(), app_ctx.random(), self.id, enc_ctx);
+            self.exp
+                .gain_exp(stats.borrow_mut(), app_ctx.random(), self.id, enc_ctx);
             self.exp.freeze();
         }
     }

@@ -1,4 +1,5 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::cooldown::Cooldown;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::attack::attacker::Attackable;
@@ -113,12 +114,15 @@ impl Casts {
         let DeferredSkill(skill_result, sender_id) =
             self.deferred_skill.take().expect("deferredSkill");
 
-        let sender_stats = if let Some(sender) = heroes.find(sender_id) {
-            sender.character().stats_snapshot()
+        let sender = if let Some(sender) = heroes.find_mut(sender_id) {
+            sender
         } else {
             println!("Unable for find sender {sender_id:?}");
             return;
         };
+
+        let sender_stats = sender.character().stats_snapshot();
+        sender.skills_cooldown_mut().reset();
 
         for result_effect in skill_result.effects {
             let targets = find_targets(cursor, heroes, enemies, app_ctx, sender_id, &result_effect);
@@ -134,8 +138,9 @@ impl Casts {
 
     fn clear_error_message(&mut self, app_ctx: &mut AppContext) {
         if let Some(error_message) = &mut self.error_message {
-            error_message.1 -= app_ctx.delta_time();
-            if error_message.1 <= 0.0 {
+            let cooldown = &mut error_message.1;
+            cooldown.update(app_ctx);
+            if cooldown.is_over() {
                 self.error_message = None;
             }
         }
@@ -173,6 +178,12 @@ impl Casts {
                         println!("Error: Unable to find hero with id {:?}", hero_id);
                         return;
                     };
+
+                    let cd = hero.skills_cooldown();
+                    if !cd.is_over() {
+                        self.error_message = Some(CastErrorImpl::new(SkillOnCd(cd.left())));
+                        return;
+                    }
 
                     // check if the target under cursor is valid
                     let hit_test_success = match skill.target {
@@ -236,10 +247,13 @@ impl Casts {
                         format!("Unable to cast, hero {} is dead!", hero.name())
                     }
                     WrongTarget(target) => {
-                        format!("Wrong target, expected: {:?}", target)
+                        format!("Wrong target, expected: {target:?}")
                     }
                     TargetIsOutOfRange(distance) => {
-                        format!("Too far from caster, expected: {}", distance)
+                        format!("Too far from caster, expected: {distance}")
+                    }
+                    SkillOnCd(left) => {
+                        format!("Skill on cooldown, {}s left", left as i32)
                     }
                 }
             } else {
@@ -372,14 +386,14 @@ enum CastError {
     DeadHero(HeroID),
     WrongTarget(SkillTarget),
     TargetIsOutOfRange(SkillDistance),
+    SkillOnCd(f32),
 }
 
 #[derive(Clone)]
-struct CastErrorImpl(CastError, f32);
+struct CastErrorImpl(CastError, Cooldown);
 
 impl CastErrorImpl {
     pub fn new(error: CastError) -> Self {
-        const APPEAR_COOLDOWN: f32 = 3.0;
-        Self(error, APPEAR_COOLDOWN)
+        Self(error, Cooldown::not_over(3.0))
     }
 }
