@@ -10,6 +10,7 @@ use crate::app::game::encounter::main_menu::cast_menu::cast_menu_select_action::
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use pd::graphics::api::Cache;
 use pd::graphics::Graphics;
+use crate::utils::SimpleRand;
 
 pub(super) enum CastMenuState {
     SelectAction(CastMenuSelectAction),
@@ -17,8 +18,8 @@ pub(super) enum CastMenuState {
 }
 
 impl CastMenuState {
-    pub fn select_action(skill: &HeroSkill, hero: &Hero) -> CastMenuState {
-        CastMenuState::SelectAction(CastMenuSelectAction::new(skill, hero))
+    pub fn select_action(skill: &HeroSkill, hero: &Hero, random: &mut SimpleRand) -> CastMenuState {
+        CastMenuState::SelectAction(CastMenuSelectAction::new(skill, hero, random))
     }
 
     pub fn results(result: Option<&HeroSkillActionResult>) -> CastMenuState {

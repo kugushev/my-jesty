@@ -8,7 +8,8 @@ use crate::app::game::encounter::heroes::hero::Hero;
 use crate::app::game::encounter::main_menu::cast_menu::{
     CAST_MENU_DESCRIPTION_HEIGHT, CAST_MENU_WIDTH,
 };
-use alloc::format;
+use crate::utils::SimpleRand;
+use alloc::{format, vec};
 use pd::graphics::api::Cache;
 use pd::graphics::Graphics;
 
@@ -18,7 +19,7 @@ pub(super) struct CastMenuSelectAction {
 }
 
 impl CastMenuSelectAction {
-    pub(super) fn new(skill: &HeroSkill, hero: &Hero) -> Self {
+    pub(super) fn new(skill: &HeroSkill, hero: &Hero, random: &mut SimpleRand) -> Self {
         let text = format!(
             "Cast: {}\nComplexity: {}\n{}",
             skill.name,
@@ -29,9 +30,21 @@ impl CastMenuSelectAction {
 
         let buttons_list = {
             let stats = hero.character().stats_snapshot();
-            let items = skill
-                .actions
+
+            // take random actions
+            const ACTIONS_COUNT: usize = 3;
+            let skill_actions_count = skill.actions.len();
+            let mut indexes = vec![];
+            while indexes.len() < ACTIONS_COUNT {
+                let idx = random.next() as usize % skill_actions_count;
+                if !indexes.contains(&idx) {
+                    indexes.push(idx);
+                }
+            }
+
+            let items = indexes
                 .iter()
+                .map(|i| skill.actions.get(*i).unwrap())
                 .map(|a| {
                     let attribute = a.attribute_check.get_value(stats);
                     format!("{} {}:{}", a.caption, a.attribute_check, attribute)

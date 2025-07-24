@@ -40,6 +40,7 @@ impl MainMenu {
     pub(crate) fn switch(
         &mut self,
         intent: MainMenuIntent,
+        app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
         enc_ctx: &EncounterContext,
         heroes: &Heroes,
@@ -65,7 +66,7 @@ impl MainMenu {
                 *self = MainMenu::SkillsMenu(Box::new(SkillsMenu::new(game_ctx, heroes)))
             }
             MainMenuIntent::Cast(skill, hero) => {
-                *self = MainMenu::CastMenu(Box::new(CastMenu::new(skill, hero, heroes)))
+                *self = MainMenu::CastMenu(Box::new(CastMenu::new(skill, hero, heroes, app_ctx.random())))
             }
         }
     }

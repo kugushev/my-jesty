@@ -12,7 +12,7 @@ use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::cast_menu::cast_menu_state::CastMenuState;
 use crate::app::game::game_context::GameContext;
-use crate::utils::ThatIsFine;
+use crate::utils::{SimpleRand, ThatIsFine};
 use alloc::rc::Rc;
 use core::cell::RefCell;
 use pd::graphics::bitmap::Bitmap;
@@ -30,13 +30,13 @@ const CAST_MENU_DESCRIPTION_HEIGHT: i32 = SCREEN_HEIGHT_I32 - UI_MARGIN_Y * 2 - 
 const CAST_MENU_WIDTH: i32 = SCREEN_WIDTH_I32 - UI_MARGIN_X * 2;
 
 impl CastMenu {
-    pub(super) fn new(skill: HeroSkill, hero_id: HeroID, heroes: &Heroes) -> Self {
+    pub(super) fn new(skill: HeroSkill, hero_id: HeroID, heroes: &Heroes, random: &mut SimpleRand) -> Self {
         let background =
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperHorizontal1")
                 .expect("papyrusPaper");
 
         let state = if let Some(hero) = heroes.find(hero_id) {
-            CastMenuState::select_action(&skill, hero)
+            CastMenuState::select_action(&skill, hero, random)
         } else {
             println!("Unable to find hero. Fallback first partial_success action");
             CastMenuState::results(None)
