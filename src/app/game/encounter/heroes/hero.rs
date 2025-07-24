@@ -121,7 +121,7 @@ impl Hero {
         self.handle_dead_status(app_ctx, others);
         self.character.update(v_screen, app_ctx, game_ctx);
         self.draw_mood(v_screen, app_ctx);
-        self.handle_exp(app_ctx);
+        self.handle_exp(app_ctx, enc_ctx);
     }
 
     fn handle_dead_status(&mut self, app_ctx: &mut AppContext, others: Vec<&Hero>) {
@@ -171,11 +171,11 @@ impl Hero {
         }
     }
 
-    fn handle_exp(&mut self, app_ctx: &mut AppContext) {
+    fn handle_exp(&mut self, app_ctx: &mut AppContext, enc_ctx: &mut EncounterContext) {
         // consider getting downed as getting experience
         if self.character.state().is_dead() {
             let stats = self.character.stats();
-            self.exp.gain_exp(stats.borrow_mut(), app_ctx.random());
+            self.exp.gain_exp(stats.borrow_mut(), app_ctx.random(), self.id, enc_ctx);
             self.exp.freeze();
         }
     }

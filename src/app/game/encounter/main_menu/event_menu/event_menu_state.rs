@@ -63,7 +63,7 @@ impl EventMenuState {
             }
             EventMenuState::SelectHero(obj) => obj.handle_selected(event, event_zone, player_squad, selected, app_ctx),
             EventMenuState::Results(obj) => {
-                obj.apply_results(player_squad, app_ctx);
+                obj.apply_results(player_squad, app_ctx, enc_ctx);
 
                 events.complete_event(event_zone);
                 enc_ctx.open_menu(MainMenuIntent::BackToGame);

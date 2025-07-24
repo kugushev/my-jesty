@@ -7,6 +7,7 @@ use crate::app::game::encounter::main_menu::event_menu::event_menu_page::EventMe
 use alloc::string::ToString;
 use alloc::vec::Vec;
 use alloc::{format, vec};
+use crate::app::game::encounter::encounter_context::EncounterContext;
 
 pub(super) struct EventMenuResults {
     hero_id: HeroID,
@@ -35,12 +36,12 @@ impl EventMenuResults {
         }
     }
 
-    pub(super) fn apply_results(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext) {
-        self.apply_to_hero(player_squad, app_ctx);
-        self.apply_to_all(player_squad, app_ctx);
+    pub(super) fn apply_results(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext, enc_ctx: &mut EncounterContext) {
+        self.apply_to_hero(player_squad, app_ctx, enc_ctx);
+        self.apply_to_all(player_squad, app_ctx, enc_ctx);
     }
 
-    fn apply_to_hero(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext) {
+    fn apply_to_hero(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext, enc_ctx: &mut EncounterContext) {
         let hero = player_squad.find_mut(self.hero_id);
         let hero = match hero {
             None => {
@@ -54,14 +55,14 @@ impl EventMenuResults {
         };
 
         for consequence in &self.consequences {
-            consequence.apply_to_hero(hero, app_ctx);
+            consequence.apply_to_hero(hero, app_ctx, enc_ctx);
         }
     }
 
-    fn apply_to_all(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext) {
+    fn apply_to_all(&self, player_squad: &mut Heroes, app_ctx: &mut AppContext, enc_ctx: &mut EncounterContext) {
         let heroes = player_squad.heroes_mut();
         for consequence in &self.consequences {
-            consequence.apply_to_all(heroes, app_ctx);
+            consequence.apply_to_all(heroes, app_ctx, enc_ctx);
         }
     }
 }

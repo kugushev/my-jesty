@@ -15,7 +15,7 @@ use SkillTarget::*;
 pub fn venomous_strike() -> HeroSkill {
     HeroSkill {
         name: "Venomous Strike",
-        description: "Attack with poison-coated weapons that cause initial damage and continue to harm enemies over time.",
+        description: "Attack with poison-coated weapons.",
         target: Enemy,
         distance: Melee,
         actions: vec![
@@ -24,23 +24,23 @@ pub fn venomous_strike() -> HeroSkill {
                 caption: "Poisoned blade",
                 attribute_check: AGL,
                 success: HeroSkillActionResult {
-                    caption: "Strike with a poisoned blade, causing immediate and lingering damage",
+                    caption: "Strike with a poisoned blade, causing immediate damage",
                     effects: vec![
                         HeroSkillActionResultEffect {
-                            value: SmallDamage, // Initial strike
+                            value: MediumDamage,
                             impact: First(SkillEffectImpactTarget::Enemy),
                         },
                         HeroSkillActionResultEffect {
-                            value: SmallDamage, // Poison effect
+                            value: MediumDamage,
                             impact: First(SkillEffectImpactTarget::Enemy),
                         }
                     ],
                 },
                 partial_success: HeroSkillActionResult {
-                    caption: "The blade grazes the enemy, applying some poison",
+                    caption: "The blade grazes the enemy",
                     effects: vec![
                         HeroSkillActionResultEffect {
-                            value: SmallDamage, // Just the poison effect
+                            value: SmallDamage,
                             impact: First(SkillEffectImpactTarget::Enemy)
                         },
                     ],

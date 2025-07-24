@@ -2,6 +2,7 @@ use crate::app::app_context::AppContext;
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_attribute::CharacterAttribute::*;
 use crate::app::game::core::character::Character;
+use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::utils::SimpleRand;
 use core::fmt::{Display, Formatter};
@@ -127,7 +128,12 @@ impl Consequence {
         }
     }
 
-    pub fn apply_to_hero(&self, hero: &mut Hero, app_ctx: &mut AppContext) {
+    pub fn apply_to_hero(
+        &self,
+        hero: &mut Hero,
+        app_ctx: &mut AppContext,
+        _enc_ctx: &mut EncounterContext,
+    ) {
         let character = hero.character_mut();
         match self {
             HealHero => {
@@ -171,7 +177,7 @@ impl Consequence {
         }
     }
 
-    pub fn apply_to_all<'a>(&self, heroes: &mut [Hero], app_ctx: &mut AppContext) {
+    pub fn apply_to_all<'a>(&self, heroes: &mut [Hero], app_ctx: &mut AppContext, _enc_ctx: &mut EncounterContext) {
         for hero in heroes {
             let character = hero.character_mut();
             match self {

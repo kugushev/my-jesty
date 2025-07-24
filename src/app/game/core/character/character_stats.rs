@@ -40,7 +40,7 @@ impl CharacterStats {
     ) -> CharacterStats {
         let mut stats = CharacterStats {
             class,
-            feats: CharacterFeats::new(class),
+            feats: CharacterFeats::new(class, random),
             level: Level::first(),
             str: 0,
             agl: 0,
@@ -82,8 +82,14 @@ impl CharacterStats {
         stats
     }
 
+    pub fn class(&self) -> CharacterClass { self.class }
+
     pub fn feats(&self) -> &CharacterFeats {
         &self.feats
+    }
+
+    pub fn feats_mut(&mut self) -> &mut CharacterFeats {
+        &mut self.feats
     }
 
     pub fn level(&self) -> Level {
