@@ -1,16 +1,16 @@
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::{MAP_PADDING, SCREEN_HEIGHT, SCREEN_WIDTH};
+use crate::app::game::core::level::Level;
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::utils::SimpleRand;
 use micromath::F32Ext;
-use crate::app::game::core::level::Level;
 
 #[derive(Copy, Clone, Debug)]
 pub struct MapSpec {
     zones: i32,
     height: i32,
     end: f32,
-    start_level: Level
+    start_level: Level,
 }
 
 pub const ZONE_HEIGHT: f32 = SCREEN_HEIGHT;
@@ -21,7 +21,7 @@ impl MapSpec {
             zones,
             height: zones * (ZONE_HEIGHT as i32),
             end: zones as f32 * ZONE_HEIGHT,
-            start_level: level
+            start_level: level,
         }
     }
 
@@ -42,15 +42,16 @@ impl MapSpec {
             return self.start_level;
         }
 
+        let start_level_value = self.start_level.value() as f32;
+
         let mid = self.zones / 2;
         let value = if idx <= mid {
-            self.start_level.value() + idx as u32
-        }
-        else {
-            self.start_level.value() + (self.zones - idx) as u32
+            start_level_value + (idx as f32 / 2.0)
+        } else {
+            start_level_value + ((self.zones - idx) as f32 / 2.0)
         };
 
-        Level::new(value)
+        Level::new(value.floor() as u32)
     }
 
     pub fn height(&self) -> i32 {

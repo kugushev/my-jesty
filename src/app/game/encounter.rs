@@ -68,7 +68,7 @@ impl Encounter {
             pause: PauseScreen::default(),
             tracker: Tracker::default(),
             events,
-            casts: Casts::default(),
+            casts: Casts::new(level),
         }
     }
 

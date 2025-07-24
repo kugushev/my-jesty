@@ -1,5 +1,4 @@
 pub mod zone_id;
-pub mod zone_level;
 
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::position::Position;

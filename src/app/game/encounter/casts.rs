@@ -35,6 +35,7 @@ use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 use CastError::*;
+use crate::app::game::core::level::Level;
 
 pub mod skill_to_cast;
 
@@ -48,8 +49,10 @@ pub struct Casts {
 
 struct DeferredSkill(HeroSkillActionResult, HeroID);
 
-impl Default for Casts {
-    fn default() -> Self {
+const CAST_COST: f32 = 1.0;
+
+impl Casts {
+    pub fn new(level: Level) -> Self {
         let footer =
             Bitmap::<bitmap::api::Cache>::load("assets/img/background/papyrusPaperClipped")
                 .expect("papyrusPaperClipped");
@@ -58,17 +61,13 @@ impl Default for Casts {
             current_skill: Rc::new(RefCell::new(SkillToCast::Conjuration(
                 Conjuration::hp_potion(),
             ))),
-            mana: 0.0,
+            mana: level.value() as f32,
             footer_bitmap: Rc::new(footer),
             deferred_skill: None,
             error_message: None,
         }
     }
-}
 
-const CAST_COST: f32 = 1.0;
-
-impl Casts {
     pub fn set_current_skill(&mut self, skill: SkillToCast) {
         self.current_skill.replace(skill);
     }
