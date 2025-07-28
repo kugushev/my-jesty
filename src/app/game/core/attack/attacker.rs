@@ -27,13 +27,21 @@ impl<T: CharacterAggregator> Attacker for T {
         kind: AttackKind,
         random: &mut SimpleRand,
     ) -> Option<Damage> {
-        let damage = self
-            .character_mut()
+        let character = self.character_mut();
+        
+        // precision check
+        let precision = character.stats().borrow().precision_percent();
+        let roll = random.next() % 100;
+        if roll > precision { 
+            // miss
+            return None;
+        }
+        
+        let damage = character
             .state_mut()
             .issue_attack(kind, random)?;
-
         let attack_task = CharacterTask::attack(damage.kind(), target_position);
-        self.character_mut().set_task(attack_task);
+        character.set_task(attack_task);
 
         Some(damage)
     }

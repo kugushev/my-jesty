@@ -18,6 +18,7 @@ pub struct CharacterStats {
     int: i32,
     sta: i32,
     lck: i32,
+    precision: i32,
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -38,6 +39,12 @@ impl CharacterStats {
         random: &mut SimpleRand,
         level: Level,
     ) -> CharacterStats {
+        let precision = if class.is_hero() {
+            50
+        } else {
+            random.next_range(20, 80)
+        };
+
         let mut stats = CharacterStats {
             class,
             feats: CharacterFeats::new(class, random),
@@ -47,6 +54,7 @@ impl CharacterStats {
             int: 0,
             sta: 0,
             lck: 0,
+            precision,
         };
         match class {
             Warrior => {
@@ -67,11 +75,11 @@ impl CharacterStats {
 
             // enemies
             Goblin => {
-                stats.agl = 1;
-                stats.lck = 1;
+                stats.agl = 2;
             }
             Orc => {
-                stats.str = 2;
+                stats.str = 1;
+                stats.sta = 1;
             }
             DarkKnight => {
                 stats.str = 1;
@@ -83,7 +91,9 @@ impl CharacterStats {
         stats
     }
 
-    pub fn class(&self) -> CharacterClass { self.class }
+    pub fn class(&self) -> CharacterClass {
+        self.class
+    }
 
     pub fn feats(&self) -> &CharacterFeats {
         &self.feats
@@ -95,6 +105,10 @@ impl CharacterStats {
 
     pub fn level(&self) -> Level {
         self.level
+    }
+
+    pub fn precision_percent(&self) -> i32 {
+        self.precision
     }
 
     pub fn max_hp(&self) -> i32 {
@@ -168,8 +182,7 @@ impl CharacterStats {
                     self.sta += 1;
                 }
                 Goblin => {
-                    self.agl += 1;
-                    self.lck += 1;
+                    self.agl += 2;
                 }
                 DarkKnight => {
                     if current % 2 == 1 {

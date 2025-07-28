@@ -29,6 +29,7 @@ pub fn attack(
 
         Some(damage.kind())
     } else {
+        enc_ctx.log(format!("{from} missed to {to}"));
         None
     }
 }
