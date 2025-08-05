@@ -60,7 +60,7 @@ impl Action {
     pub fn execute(
         &self,
         character: CharacterStatsSnapshot,
-        complexity: Level,
+        difficulty: Level,
         rand: &mut SimpleRand,
     ) -> ActionResult {
         if self.attribute_check.is_empty() {
@@ -73,7 +73,7 @@ impl Action {
             rolls += attribute.roll(character, rand);
         }
 
-        let expected_success_rolls = complexity;
+        let expected_success_rolls = difficulty;
         if rolls >= expected_success_rolls.value() as i32 {
             println!(
                 "Executed Success: {} >= {:?}",

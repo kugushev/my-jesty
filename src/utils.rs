@@ -46,6 +46,14 @@ impl SimpleRand {
         Some(&vec[rand_idx as usize])
     }
 
+    pub fn next_item_mut<'a, T>(&mut self, vec: &'a mut Vec<T>) -> Option<&'a mut T> {
+        if vec.is_empty() {
+            return None;
+        }
+        let rand_idx = self.next_range(0, vec.len() as i32);
+        Some(&mut vec[rand_idx as usize])
+    }
+
     pub fn toss_coin(&mut self) -> bool {
         let value = self.next_range(0, 2);
         match value {

@@ -27,7 +27,7 @@ MissionInfo {
       id: 3,
       name: "Goblin Redemption",
       briefing: "Having stumbled badly, it's time for redemption. Goblins, emboldened by your previous failure, have returned in number, more obnoxious and confident. Prove your worth by wiping out these monstrous nuisances once and for all—or forever become Moruvia’s favorite joke.",
-      debriefing_success: "Redemption achieved! The Goblins lie defeated, your honor slightly less tarnished. The townspeople mutter something not-too-insulting about your skills, cautiously hopeful this isn't a fluke.",
+      debriefing_success: "Redemption achieved! The Goblins lie defeated, your honor slightly less tarnished. The townspeople mutter something not-too-insulting about your magic, cautiously hopeful this isn't a fluke.",
       debriefing_failure: "Oh dear. Failing twice against mere Goblins is simply too embarrassing. Your courage lasted less time than the Public Executioner’s popularity. Unfortunately, Moruvia can tolerate incompetence once, not repeatedly. You've become a permanent laughingstock.",
       next_mission_success: 2,
       next_mission_failure: -1

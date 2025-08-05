@@ -2,26 +2,37 @@ use crate::app::campaign::location::Location;
 use crate::app::campaign::locations::Locations;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::map::zone::Zone;
+use crate::app::game::encounter::spells::spells_state::SpellsState;
 use alloc::collections::VecDeque;
 use alloc::string::String;
 
 pub struct EncounterContext {
     locations: Locations,
+    spells: SpellsState,
     main_menu_intent: Option<MainMenuIntent>,
-    log: VecDeque<String>
+    log: VecDeque<String>,
 }
 
 impl EncounterContext {
-    pub fn new(locations: Locations) -> Self {
+    pub fn new(locations: Locations, spells: SpellsState) -> Self {
         Self {
             locations,
+            spells,
             main_menu_intent: None,
-            log: VecDeque::new()
+            log: VecDeque::new(),
         }
     }
 
     pub fn locations(&self) -> &Locations {
         &self.locations
+    }
+
+    pub fn spells(&self) -> &SpellsState {
+        &self.spells
+    }
+
+    pub fn spells_mut(&mut self) -> &mut SpellsState {
+        &mut self.spells
     }
 
     pub fn get_location(&self, zone: Zone) -> Option<&Location> {

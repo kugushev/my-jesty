@@ -3,11 +3,12 @@ use crate::app::common::ui::buttons_list::{ButtonsAction, ButtonsList};
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{UI_MARGIN_X, UI_MARGIN_Y, UI_PADDING_Y};
 use crate::app::common::v_screen::SCREEN_HEIGHT_I32;
-use crate::app::game::core::skills::hero_skill::{HeroSkill, HeroSkillActionResult};
-use crate::app::game::encounter::heroes::hero::Hero;
-use crate::app::game::encounter::main_menu::cast_menu::{
+use crate::app::game::core::magic::narrative_spell::{NarrativeSpell, SpellActionResult};
+use crate::app::game::encounter::main_menu::narrative_cast_menu::{
     CAST_MENU_DESCRIPTION_HEIGHT, CAST_MENU_WIDTH,
 };
+use crate::app::game::encounter::spells::spell_state_ref::SpellStateRef;
+use crate::app::game::game_context::GameContext;
 use crate::utils::SimpleRand;
 use alloc::{format, vec};
 use pd::graphics::api::Cache;
@@ -19,18 +20,11 @@ pub(super) struct CastMenuSelectAction {
 }
 
 impl CastMenuSelectAction {
-    pub(super) fn new(skill: &HeroSkill, hero: &Hero, random: &mut SimpleRand) -> Self {
-        let text = format!(
-            "Cast: {}\nComplexity: {}\n{}",
-            skill.name,
-            HeroSkill::skill_complexity(hero),
-            skill.description
-        );
+    pub(super) fn new(skill: &NarrativeSpell, random: &mut SimpleRand) -> Self {
+        let text = format!("Cast: {}\n{}", skill.name, skill.description);
         let tb_description = TextBox::new(CAST_MENU_WIDTH, &text);
 
         let buttons_list = {
-            let stats = hero.character().stats_snapshot();
-
             // take random actions
             const ACTIONS_COUNT: usize = 3;
             let skill_actions_count = skill.actions.len();
@@ -46,8 +40,8 @@ impl CastMenuSelectAction {
                 .iter()
                 .map(|i| skill.actions.get(*i).unwrap())
                 .map(|a| {
-                    let attribute = a.attribute_check.get_value(stats);
-                    format!("{} {}:{}", a.caption, a.attribute_check, attribute)
+                    let difficulty = &a.difficulty;
+                    format!("{} Difficulty:{difficulty}", a.caption)
                 })
                 .collect();
 
@@ -70,18 +64,24 @@ impl CastMenuSelectAction {
 
     pub(super) fn update(
         &mut self,
-        skill: &HeroSkill,
-        hero: &Hero,
+        spell_ref: &SpellStateRef,
         app_ctx: &mut AppContext,
-    ) -> Option<HeroSkillActionResult> {
+        game_ctx: &mut GameContext,
+    ) -> Option<SpellActionResult> {
         self.tb_description.update(app_ctx);
         let buttons_action = self.buttons_list.update(app_ctx);
         if matches!(buttons_action, ButtonsAction::Clicked) {
             let index = self.buttons_list.index();
 
-            if let Some(selected_action) = skill.actions.get(index) {
-                let result =
-                    selected_action.execute(hero.character().stats_snapshot(), app_ctx.random());
+            let borrowed = spell_ref
+                .borrow_mut();
+            let spell = borrowed
+                .spell()
+                .as_narrative_spell()
+                .expect("It has to be narrative spell");
+
+            if let Some(selected_action) = spell.actions.get(index) {
+                let result = selected_action.execute(app_ctx.random(), game_ctx.magic());
 
                 Some(result.clone())
             } else {

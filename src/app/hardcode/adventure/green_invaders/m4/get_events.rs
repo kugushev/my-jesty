@@ -103,7 +103,7 @@ pub fn get_events() -> Events {
             INT,
             LCK
           ],
-          success: "Your skills soothe and mend the beast, gaining you a powerful new ally.",
+          success: "Your magic soothe and mend the beast, gaining you a powerful new ally.",
           partial_success: "You patch its wounds cautiously; it rises and limps away, leaving a token of its allegiance behind.",
           failure: "Startled, the horse kicks wildly, hurting you badly."
         },

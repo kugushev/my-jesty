@@ -3,7 +3,6 @@ mod events_per_zone;
 mod events_zone_status;
 
 use crate::app::app_context::AppContext;
-use crate::app::campaign::mission::Mission;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::encounter::enemies::Enemies;
@@ -13,8 +12,8 @@ use crate::app::game::encounter::map::zone::Zone;
 use crate::app::game::encounter::map::Map;
 use alloc::vec;
 use alloc::vec::Vec;
-use pd::graphics::bitmap::Bitmap;
 use pd::graphics::bitmap;
+use pd::graphics::bitmap::Bitmap;
 
 pub struct EventsView {
     question: Bitmap<bitmap::api::Cache>,
@@ -23,15 +22,15 @@ pub struct EventsView {
 }
 
 impl EventsView {
-    pub(super) fn new(map: &Map, current_mission: &Mission) -> Self {
+    pub(super) fn new(map: &Map, has_events: bool) -> Self {
         let question =
             Bitmap::<bitmap::api::Cache>::load("assets/img/icons/events/question_dotles")
                 .expect("question_dotles");
         let dot = Bitmap::<bitmap::api::Cache>::load("assets/img/icons/events/dot").expect("dot");
 
         let mut zones = vec![];
-        for zone in map.enemies_zones() {
-            if current_mission.has_events() {
+        if has_events {
+            for zone in map.enemies_zones() {
                 zones.push(EventsPerZone::new(*zone))
             }
         }

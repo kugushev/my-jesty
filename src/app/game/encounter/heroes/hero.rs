@@ -48,7 +48,7 @@ impl Hero {
             mood: HeroMood::Normal,
             exp: HeroExp::default(),
             items: Default::default(),
-            skills_cooldown: Cooldown::over(30.0),
+            skills_cooldown: Cooldown::ready(30.0),
         }
     }
 

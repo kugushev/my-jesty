@@ -5,7 +5,7 @@ pub mod next_mission;
 use crate::app::campaign::Campaign;
 use crate::app::game::core::character::character_view::character_view_registry::CharacterViewRegistry;
 use crate::app::game::core::heroes_info::HeroesInfo;
-use crate::app::game::core::skills::Skills;
+use crate::app::game::core::magic::Magic;
 use crate::app::game::game_context::missions_tracker::MissionsTracker;
 use crate::app::game::game_context::missions_tracker_ref_bundle::MissionsTrackerRefBundle;
 use crate::app::game::game_state::GameStateIntent;
@@ -16,7 +16,7 @@ pub struct GameContext {
     missions_tracker: MissionsTracker,
     next_game_state: Option<GameStateIntent>,
     heroes: HeroesInfo,
-    skills: Skills,
+    magic: Magic,
 }
 
 impl GameContext {
@@ -27,7 +27,7 @@ impl GameContext {
             character_view_registry: Default::default(),
             missions_tracker: MissionsTracker::new(first_mission),
             next_game_state: None,
-            skills: Skills::default(),
+            magic: Magic::default(),
             heroes,
         }
     }
@@ -61,7 +61,7 @@ impl GameContext {
         &self.heroes
     }
 
-    pub(super) fn skills(&self) -> &Skills {
-        &self.skills
+    pub(super) fn magic(&self) -> &Magic {
+        &self.magic
     }
 }

@@ -7,21 +7,21 @@ pub struct Cooldown {
 }
 
 impl Cooldown {
-    pub fn over(timeout: f32) -> Cooldown {
+    pub fn ready(timeout: f32) -> Cooldown {
         Self {
             value: 0.0,
             timeout,
         }
     }
 
-    pub fn not_over(timeout: f32) -> Cooldown {
+    pub fn waiting(timeout: f32) -> Cooldown {
         Self {
             value: timeout,
             timeout,
         }
     }
 
-    pub fn is_over(&self) -> bool {
+    pub fn is_ready(&self) -> bool {
         self.value <= 0.0
     }
 
@@ -34,7 +34,7 @@ impl Cooldown {
     }
 
     pub fn update(&mut self, app_ctx: &mut AppContext) {
-        if self.is_over() {
+        if self.is_ready() {
             return;
         }
 

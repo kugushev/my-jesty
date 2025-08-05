@@ -2,8 +2,8 @@ use crate::app::app_context::AppContext;
 use crate::app::common::ui::text_box::TextBox;
 use crate::app::common::ui::{UI_MARGIN_X, UI_MARGIN_Y};
 use crate::app::common::v_screen::SCREEN_HEIGHT_I32;
-use crate::app::game::core::skills::hero_skill::HeroSkillActionResult;
-use crate::app::game::encounter::main_menu::cast_menu::CAST_MENU_WIDTH;
+use crate::app::game::core::magic::narrative_spell::SpellActionResult;
+use crate::app::game::encounter::main_menu::narrative_cast_menu::CAST_MENU_WIDTH;
 use alloc::format;
 use alloc::string::ToString;
 use pd::graphics::api::Cache;
@@ -14,7 +14,7 @@ pub(super) struct CastMenuResults {
 }
 
 impl CastMenuResults {
-    pub(crate) fn new(result: Option<&HeroSkillActionResult>) -> Self {
+    pub(crate) fn new(result: Option<&SpellActionResult>) -> Self {
         let text = match result {
             None => "Skill failed. Nothing happened.".to_string(),
             Some(r) => {

@@ -3,23 +3,31 @@ use core::fmt::{Display, Formatter};
 
 #[derive(Copy, Clone)]
 pub enum SkillEffectImpact {
-    SenderHimself,
     First(SkillEffectImpactTarget),
+    Random(SkillEffectImpactTarget, SkillEffectImpactAoeRadius),
     AOE(SkillEffectImpactTarget, SkillEffectImpactAoeRadius),
 }
 
 impl Display for SkillEffectImpact {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self {
-            SkillEffectImpact::SenderHimself => write!(f, "Hero himself/herself"),
             SkillEffectImpact::First(target) => match target {
                 SkillEffectImpactTarget::Enemy => write!(f, "An Enemy"),
-                SkillEffectImpactTarget::Ally => write!(f, "An Ally"),
+                SkillEffectImpactTarget::Hero => write!(f, "A Hero"),
                 SkillEffectImpactTarget::Any => write!(f, "Any"),
+            },
+            SkillEffectImpact::Random(target, radius) => match target {
+                SkillEffectImpactTarget::Enemy => {
+                    write!(f, "A Random Enemy in the {radius:?} radius")
+                }
+                SkillEffectImpactTarget::Hero => {
+                    write!(f, "A Random Hero in the {radius:?} radius")
+                }
+                SkillEffectImpactTarget::Any => write!(f, "A Random in the {radius:?} radius"),
             },
             SkillEffectImpact::AOE(target, radius) => match target {
                 SkillEffectImpactTarget::Enemy => write!(f, "All Enemies in the {radius:?} radius"),
-                SkillEffectImpactTarget::Ally => write!(f, "All Allies in the {radius:?} radius"),
+                SkillEffectImpactTarget::Hero => write!(f, "All Heroes in the {radius:?} radius"),
                 SkillEffectImpactTarget::Any => write!(f, "Anyone in the {radius:?} radius"),
             },
         }
@@ -29,7 +37,7 @@ impl Display for SkillEffectImpact {
 #[derive(Copy, Clone, Debug)]
 pub enum SkillEffectImpactTarget {
     Enemy,
-    Ally,
+    Hero,
     Any,
 }
 

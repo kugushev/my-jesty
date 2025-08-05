@@ -83,7 +83,7 @@ impl Heroes {
             let hp_left = state.hp().min(state.max_hp()) as f32 / state.max_hp() as f32;
             let level = hero.character().stats().borrow().level();
             let hp_potions = hero.items().hp_potions();
-            let skills_on_cd = !hero.skills_cooldown().is_over();
+            let skills_on_cd = !hero.skills_cooldown().is_ready();
 
             app_ctx.gfx().defer(move |gfx| {
                 gfx.fill_rect(x, Y, WIDTH, HEIGHT, Color::WHITE.into());

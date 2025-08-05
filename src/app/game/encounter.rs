@@ -1,4 +1,3 @@
-mod casts;
 pub mod constants;
 mod cursor;
 pub mod encounter_context;
@@ -11,13 +10,13 @@ pub mod map;
 mod npc;
 pub mod pause_screen;
 mod player;
+mod spells;
 mod tracker;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::level::Level;
-use crate::app::game::encounter::casts::Casts;
 use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
@@ -27,6 +26,8 @@ use crate::app::game::encounter::main_menu::MainMenu;
 use crate::app::game::encounter::map::Map;
 use crate::app::game::encounter::pause_screen::PauseScreen;
 use crate::app::game::encounter::player::Player;
+use crate::app::game::encounter::spells::spells_state::SpellsState;
+use crate::app::game::encounter::spells::Spells;
 use crate::app::game::encounter::tracker::Tracker;
 use crate::app::game::game_context::GameContext;
 use pd::system::prelude::{SystemEvent, SystemEventExt};
@@ -43,18 +44,21 @@ pub struct Encounter {
     pause: PauseScreen,
     tracker: Tracker,
     events: EventsView,
-    casts: Casts,
+    spells: Spells,
 }
 
 impl Encounter {
     pub(super) fn new(level: Level, app_ctx: &mut AppContext, game_ctx: &mut GameContext) -> Self {
         let current_mission = game_ctx.missions_tracker().current();
-        let locations = current_mission.locations();
-        let context = EncounterContext::new(locations.clone());
+        let locations = current_mission.locations().clone();
+        let has_events = current_mission.has_events();
+        let spells = SpellsState::new(level, game_ctx);
+        let initial_spells = spells.get_initial_spells();
+        let context = EncounterContext::new(locations, spells);
         let map_spec = MapSpec::new(context.locations().len() as i32, level);
         let map = Map::new(&context, map_spec, app_ctx);
+        let events = EventsView::new(&map, has_events);
         let enemies = Enemies::new(&map, app_ctx, &context);
-        let events = EventsView::new(&map, current_mission);
         let player_squad = Heroes::new(game_ctx.heroes(), &map, app_ctx);
         Self {
             context,
@@ -68,7 +72,7 @@ impl Encounter {
             pause: PauseScreen::default(),
             tracker: Tracker::default(),
             events,
-            casts: Casts::new(level),
+            spells: Spells::new(initial_spells),
         }
     }
 
@@ -83,7 +87,7 @@ impl Encounter {
     pub(super) fn update(&mut self, app_ctx: &mut AppContext, game_ctx: &mut GameContext) {
         if let Some(menu) = self.context.take_main_menu_intent() {
             self.main_menu
-                .switch(menu, app_ctx, game_ctx, &self.context, &self.heroes);
+                .switch(menu, app_ctx, game_ctx, &self.context);
         }
 
         if matches!(self.main_menu, MainMenu::None) {
@@ -133,21 +137,22 @@ impl Encounter {
                 &mut self.context,
             );
 
-            self.casts.update(
+            self.spells.update(
                 &self.player_cursor,
                 &mut self.heroes,
                 &mut self.enemies,
                 &mut self.map,
+                &self.events,
                 app_ctx,
                 game_ctx,
-                &mut self.context
+                &mut self.context,
             );
         } else {
             self.main_menu.update(
                 &self.v_screen,
                 &mut self.heroes,
                 &mut self.events,
-                &mut self.casts,
+                &mut self.spells,
                 app_ctx,
                 game_ctx,
                 &mut self.context,

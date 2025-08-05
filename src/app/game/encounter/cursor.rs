@@ -13,7 +13,6 @@ use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::app::game::encounter::heroes::Heroes;
-use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::app::game::game_context::GameContext;
 use alloc::rc::Rc;
@@ -56,19 +55,17 @@ impl PlayerCursor {
     pub(super) fn update(
         &mut self,
         v_screen: &VScreen,
-        heroes: &Heroes,
-        enemies: &Enemies,
-        events: &mut EventsView,
+        _heroes: &Heroes,
+        _enemies: &Enemies,
+        _events: &mut EventsView,
         app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
-        enc_ctx: &mut EncounterContext,
+        _game_ctx: &mut GameContext,
+        _enc_ctx: &mut EncounterContext,
     ) {
         self.handle_arrows_input(app_ctx);
         self.clip();
         self.update_position(v_screen);
         self.draw(app_ctx);
-
-        self.handle_a(heroes, enemies, enc_ctx, events, app_ctx, game_ctx);
     }
 
     fn handle_arrows_input(&mut self, app_ctx: &mut AppContext) {
@@ -84,60 +81,6 @@ impl PlayerCursor {
         }
         if buttons.left().pressed_this_frame() {
             self.x -= CURSOR_SIZE;
-        }
-    }
-
-    fn handle_a(
-        &mut self,
-        heroes: &Heroes,
-        enemies: &Enemies,
-        enc_ctx: &mut EncounterContext,
-        events: &mut EventsView,
-        app_ctx: &mut AppContext,
-        game_ctx: &mut GameContext,
-    ) {
-        if app_ctx.buttons_tracker().a().pressed_this_frame() {
-            for (position, zone) in events.visible_events() {
-                if self.hit_test(position) {
-                    let event = game_ctx
-                        .missions_tracker()
-                        .current()
-                        .get_random_event(app_ctx.random());
-                    if let Some(event) = event {
-                        enc_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
-                        return;
-                    }
-                }
-            }
-
-            if let Some(hero) = self.hit_test_heroes(heroes) {
-                enc_ctx.open_menu(MainMenuIntent::HeroInfo(
-                    hero.id(),
-                    hero.character().state().snapshot(),
-                    hero.character().stats_snapshot(),
-                ));
-                return;
-            }
-
-            if let Some(enemy) = self.hit_test_enemies(enemies) {
-                enc_ctx.open_menu(MainMenuIntent::EnemyInfo(
-                    enemy.character().state().snapshot(),
-                    enemy.character().stats_snapshot(),
-                ));
-                return;
-            }
-
-            // open zone info
-            let zone_id = self.zone_under();
-            let location_name = enc_ctx
-                .locations()
-                .locations
-                .get(zone_id.location_idx() as usize);
-            if let Some(location) = location_name {
-                enc_ctx.open_menu(MainMenuIntent::ZoneInfo(zone_id, location.clone()));
-            } else {
-                println!("Unable to find location for zone {:?}", zone_id)
-            }
         }
     }
 
@@ -159,7 +102,7 @@ impl PlayerCursor {
         None
     }
 
-    fn hit_test(&self, position: Position) -> bool {
+    pub fn hit_test(&self, position: Position) -> bool {
         let distance = position.vec().distance(self.position.vec());
         distance <= CURSOR_SIZE_F32
     }

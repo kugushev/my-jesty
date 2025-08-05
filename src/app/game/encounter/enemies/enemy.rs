@@ -43,7 +43,11 @@ impl Enemy {
         }
     }
 
-    pub fn character(&mut self) -> &mut Character {
+    pub fn character(&self) -> &Character {
+        &self.character
+    }
+
+    pub fn character_mut(&mut self) -> &mut Character {
         &mut self.character
     }
 

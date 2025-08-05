@@ -37,6 +37,7 @@ impl GameState {
         let briefing = Briefing::new(level, game_ctx);
         Self::Briefing(Box::new(briefing))
     }
+    
     pub(super) fn encounter(
         level: Level,
         app_ctx: &mut AppContext,
@@ -48,6 +49,7 @@ impl GameState {
             game_ctx,
         )))
     }
+    
     pub(super) fn debriefing(
         success: bool,
         game_ctx: &mut GameContext,
