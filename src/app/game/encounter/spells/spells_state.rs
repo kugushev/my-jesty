@@ -33,7 +33,7 @@ impl SpellsState {
     pub fn get_initial_spells(&self) -> (SpellStateRef, SpellStateRef) {
         if self.spells.len() < 2 {
             println!("No spells found");
-            let default_level = Level::new(1);
+            let default_level = Level::new(0);
             let default: Box<dyn Spell> = Box::new(Conjuration::hp_potion());
             let default_state = SpellStateRef::new(SpellState::new(&default, default_level));
             return (default_state.clone(), default_state);

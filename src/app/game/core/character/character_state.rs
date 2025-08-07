@@ -46,11 +46,11 @@ impl CharacterState {
         self.hp as i32
     }
 
-    pub fn max_hp(&self) -> i32 {
+    pub fn max_hp(&self) -> u32 {
         self.stats.borrow().max_hp()
     }
 
-    pub fn heal(&mut self, amount: i32) {
+    pub fn heal(&mut self, amount: u32) {
         self.hp = min(self.hp + amount as f32, self.max_hp() as f32);
         if self.is_dying() && self.hp > 0.0 {
             self.dead_counter = None;

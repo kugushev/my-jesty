@@ -1,7 +1,7 @@
 mod character_feats;
 
 use crate::app::game::core::attack::attack_kind::AttackKind;
-use crate::app::game::core::attack::damage::Damage;
+use crate::app::game::core::attack::damage::{Damage, DamageKind};
 use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::character_class::CharacterClass;
 use crate::app::game::core::character::character_stats::character_feats::CharacterFeats;
@@ -30,7 +30,7 @@ pub struct CharacterStatsSnapshot {
     pub int: i32,
     pub sta: i32,
     pub lck: i32,
-    pub max_hp: i32,
+    pub max_hp: u32,
 }
 
 impl CharacterStats {
@@ -111,13 +111,21 @@ impl CharacterStats {
         self.precision
     }
 
-    pub fn max_hp(&self) -> i32 {
-        const BASE_HP: i32 = 10;
-        const STA_HP: i32 = 20;
-        (BASE_HP + self.sta * STA_HP).max(BASE_HP)
+    pub fn max_hp(&self) -> u32 {
+        const BASE_HP: u32 = 10;
+        let mut hp = BASE_HP + BASE_HP * self.level().value();
+
+        if self.sta > 0 {
+            hp *= (self.sta + 1) as u32
+        } else if self.sta < 0 {
+            let sta_positive = (-self.sta) as u32;
+            hp /= sta_positive + 1;
+        }
+
+        hp
     }
 
-    pub fn get_damage(&self, attack_kind: AttackKind, random: &mut SimpleRand) -> (i32, bool) {
+    pub fn get_damage(&self, attack_kind: AttackKind, random: &mut SimpleRand) -> (i32, DamageKind) {
         let weapon_damage = self.weapon_damage(random);
         let stats_damage = match attack_kind {
             AttackKind::Swing => self.str,
@@ -127,16 +135,25 @@ impl CharacterStats {
 
         let mut total = stats_damage + weapon_damage;
 
-        let roll = random.next_range(0, 5);
-        let crit = (1 + self.lck - roll).max(1);
-        total *= crit;
-        let is_crit = crit > 1;
 
-        (total, is_crit)
+        let damage_kind = if self.lck > 0 {
+            let roll = random.next_range(0, self.lck + 2).min(1);
+            total *= roll;
+            if roll > 1 { DamageKind::Critical } else { DamageKind::Regular }
+        } else if self.lck < 0 {
+            let positive = -self.lck;
+            let roll = random.next_range(0, positive + 2).min(1);
+            total /= roll;
+            if roll > 1 { DamageKind::Unluck } else { DamageKind::Regular }
+        } else {
+            DamageKind::Regular
+        };
+
+        (total, damage_kind)
     }
 
     pub fn reduce_damage(&self, damage: Damage) -> i32 {
-        let reduction = match damage.kind() {
+        let reduction = match damage.attack_kind() {
             AttackKind::Swing => self.str,
             AttackKind::Stab => self.agl,
             AttackKind::Spell => self.int,

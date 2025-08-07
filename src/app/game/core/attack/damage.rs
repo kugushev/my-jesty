@@ -2,27 +2,34 @@ use crate::app::game::core::attack::attack_kind::AttackKind;
 
 #[derive(Copy, Clone)]
 pub struct Damage {
-    kind: AttackKind,
+    attack_kind: AttackKind,
     amount: i32,
-    is_crit: bool,
+    damage_kind: DamageKind,
+}
+
+#[derive(Copy, Clone)]
+pub enum DamageKind {
+    Regular,
+    Critical,
+    Unluck
 }
 
 impl Damage {
-    pub fn new(kind: AttackKind, amount: i32, is_crit: bool) -> Self {
+    pub fn new(attack_kind: AttackKind, amount: i32, damage_kind: DamageKind) -> Self {
         Self {
-            kind,
+            attack_kind,
             amount,
-            is_crit,
+            damage_kind,
         }
     }
 
-    pub fn kind(&self) -> AttackKind {
-        self.kind
+    pub fn attack_kind(&self) -> AttackKind {
+        self.attack_kind
     }
     pub fn amount(&self) -> i32 {
         self.amount
     }
-    pub fn is_crit(&self) -> bool {
-        self.is_crit
+    pub fn damage_kind(&self) -> DamageKind {
+        self.damage_kind
     }
 }

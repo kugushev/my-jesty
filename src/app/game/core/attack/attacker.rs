@@ -40,7 +40,7 @@ impl<T: CharacterAggregator> Attacker for T {
         let damage = character
             .state_mut()
             .issue_attack(kind, random)?;
-        let attack_task = CharacterTask::attack(damage.kind(), target_position);
+        let attack_task = CharacterTask::attack(damage.attack_kind(), target_position);
         character.set_task(attack_task);
 
         Some(damage)

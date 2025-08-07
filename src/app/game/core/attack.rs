@@ -21,13 +21,13 @@ pub fn attack(
     if let Some(damage) = damage {
         let applied_damage = to.suffer(damage);
 
-        let crit_msg = if damage.is_crit() { "CRITICAL" } else { "" };
+        let crit_msg = if damage.damage_kind() { "CRITICAL" } else { "" };
         enc_ctx.log(format!(
             "{from} does {kind} to {to}. {} {crit_msg} damage, reduced to {applied_damage}",
             damage.amount()
         ));
 
-        Some(damage.kind())
+        Some(damage.attack_kind())
     } else {
         enc_ctx.log(format!("{from} missed to {to}"));
         None

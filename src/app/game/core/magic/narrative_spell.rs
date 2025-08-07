@@ -4,7 +4,6 @@ use crate::app::game::core::magic::spell::{Spell, SpellKind};
 use crate::app::game::core::magic::spell_difficulty::SpellDifficulty;
 use crate::app::game::core::magic::spell_target::SpellTarget;
 use crate::app::game::core::magic::Magic;
-use crate::app::game::encounter::heroes::hero::Hero;
 use crate::utils::SimpleRand;
 use alloc::boxed::Box;
 use alloc::vec::Vec;
@@ -19,12 +18,6 @@ pub struct NarrativeSpell {
     pub mana_cost: f32,
     pub target: SpellTarget,
     pub actions: Vec<SpellAction>,
-}
-
-impl NarrativeSpell {
-    pub fn skill_complexity(hero: &Hero) -> u32 {
-        hero.character().stats().borrow().level().value()
-    }
 }
 
 impl Spell for NarrativeSpell {

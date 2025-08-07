@@ -37,10 +37,17 @@ impl CharacterAttribute {
     pub fn roll(self, snapshot: CharacterStatsSnapshot, rand: &mut SimpleRand) -> i32 {
         let mut result = 0;
         let rolls = self.get_value(snapshot);
-        for _ in 0..rolls {
+        let is_negative = rolls < 0;
+
+        for _ in 0..rolls.abs() {
             let roll = rand.toss_coin();
-            println!("Roll {}: {}", self, roll);
-            result += if roll { 1 } else { 0 };
+            println!("Roll {}: {} is_negative={is_negative}", self, roll);
+            let roll_value = if roll { 1 } else { 0 };
+            if is_negative {
+                result -= roll_value;
+            } else {
+                result += roll_value;
+            }
         }
 
         result
