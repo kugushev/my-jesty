@@ -28,8 +28,8 @@ impl Default for Magic {
     fn default() -> Self {
         Magic {
             book: vec![
-                Box::new(TrueSight::default()),
                 Box::new(Conjuration::hp_potion()),
+                Box::new(TrueSight::default()),
                 Box::new(magic_missile()),
             ],
             power: MagicPower::default(),

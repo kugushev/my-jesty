@@ -21,17 +21,20 @@ pub(super) fn draw_hp(
 pub(super) fn draw_stats(
     gfx: &mut Graphics<Cache>,
     line: &mut LineGen,
+    x: i32,
     stats: CharacterStatsSnapshot,
 ) {
-    draw_stat(gfx, line, stats.str, "STR");
-    draw_stat(gfx, line, stats.agl, "AGL");
-    draw_stat(gfx, line, stats.int, "INT");
-    draw_stat(gfx, line, stats.sta, "STA");
-    draw_stat(gfx, line, stats.lck, "LCK");
+    draw_stat(gfx, line, x, stats.str, "STR");
+    draw_stat(gfx, line, x, stats.agl, "AGL");
+    draw_stat(gfx, line, x, stats.int, "INT");
+    draw_stat(gfx, line, x, stats.sta, "STA");
+    draw_stat(gfx, line, x, stats.lck, "LCK");
+    draw_stat(gfx, line, x, stats.acc, "ACC");
+    draw_stat(gfx, line, x, stats.evs, "EVS");
 
-    fn draw_stat(gfx: &mut Graphics<Cache>, line: &mut LineGen, stat: i32, name: &'static str) {
+    fn draw_stat(gfx: &mut Graphics<Cache>, line: &mut LineGen, x: i32, stat: i32, name: &'static str) {
         let text = format!("{}: {}", name, stat);
-        gfx.draw_text(text, UI_MARGIN_X, line.next()).fine();
+        gfx.draw_text(text, x, line.next()).fine();
     }
 }
 

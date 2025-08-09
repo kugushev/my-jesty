@@ -62,7 +62,7 @@ pub struct SpellAction {
 impl SpellAction {
     pub(crate) fn execute(&self, rand: &mut SimpleRand, magic: &Magic) -> &SpellActionResult {
         // success
-        let success = magic.power.roll(&self.difficulty, rand);
+        let success = magic.power().roll(&self.difficulty, rand);
         if success {
             return &self.success;
         }

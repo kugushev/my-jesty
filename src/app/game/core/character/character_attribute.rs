@@ -9,6 +9,8 @@ pub enum CharacterAttribute {
     INT,
     STA,
     LCK,
+    ACC,
+    EVS,
 }
 
 impl Display for CharacterAttribute {
@@ -19,6 +21,8 @@ impl Display for CharacterAttribute {
             CharacterAttribute::INT => write!(f, "INT"),
             CharacterAttribute::STA => write!(f, "STA"),
             CharacterAttribute::LCK => write!(f, "LCK"),
+            CharacterAttribute::ACC => write!(f, "ACC"),
+            CharacterAttribute::EVS => write!(f, "EVS"),
         }
     }
 }
@@ -31,6 +35,8 @@ impl CharacterAttribute {
             CharacterAttribute::INT => snapshot.int,
             CharacterAttribute::STA => snapshot.sta,
             CharacterAttribute::LCK => snapshot.lck,
+            CharacterAttribute::ACC => snapshot.acc,
+            CharacterAttribute::EVS => snapshot.evs,
         }
     }
 

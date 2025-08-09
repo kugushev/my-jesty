@@ -80,7 +80,7 @@ impl Heroes {
         for hero in self.heroes.iter() {
             let id = hero.id();
             let state = hero.character().state();
-            let hp_left = state.hp().min(state.max_hp()) as f32 / state.max_hp() as f32;
+            let hp_left = state.hp().min(state.max_hp() as i32) as f32 / state.max_hp() as f32;
             let level = hero.character().stats().borrow().level();
             let hp_potions = hero.items().hp_potions();
             let skills_on_cd = !hero.skills_cooldown().is_ready();

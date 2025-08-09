@@ -18,7 +18,8 @@ pub struct CharacterStats {
     int: i32,
     sta: i32,
     lck: i32,
-    precision: i32,
+    acc: i32,
+    evs: i32,
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -30,6 +31,8 @@ pub struct CharacterStatsSnapshot {
     pub int: i32,
     pub sta: i32,
     pub lck: i32,
+    pub acc: i32,
+    pub evs: i32,
     pub max_hp: u32,
 }
 
@@ -39,12 +42,6 @@ impl CharacterStats {
         random: &mut SimpleRand,
         level: Level,
     ) -> CharacterStats {
-        let precision = if class.is_hero() {
-            50
-        } else {
-            random.next_range(20, 80)
-        };
-
         let mut stats = CharacterStats {
             class,
             feats: CharacterFeats::new(class, random),
@@ -54,7 +51,8 @@ impl CharacterStats {
             int: 0,
             sta: 0,
             lck: 0,
-            precision,
+            acc: 0,
+            evs: 0,
         };
         match class {
             Warrior => {
@@ -107,10 +105,6 @@ impl CharacterStats {
         self.level
     }
 
-    pub fn precision_percent(&self) -> i32 {
-        self.precision
-    }
-
     pub fn max_hp(&self) -> u32 {
         const BASE_HP: u32 = 10;
         let mut hp = BASE_HP + BASE_HP * self.level().value();
@@ -125,7 +119,11 @@ impl CharacterStats {
         hp
     }
 
-    pub fn get_damage(&self, attack_kind: AttackKind, random: &mut SimpleRand) -> (i32, DamageKind) {
+    pub fn get_damage(
+        &self,
+        attack_kind: AttackKind,
+        random: &mut SimpleRand,
+    ) -> (i32, DamageKind) {
         let weapon_damage = self.weapon_damage(random);
         let stats_damage = match attack_kind {
             AttackKind::Swing => self.str,
@@ -135,16 +133,23 @@ impl CharacterStats {
 
         let mut total = stats_damage + weapon_damage;
 
-
         let damage_kind = if self.lck > 0 {
             let roll = random.next_range(0, self.lck + 2).min(1);
             total *= roll;
-            if roll > 1 { DamageKind::Critical } else { DamageKind::Regular }
+            if roll > 1 {
+                DamageKind::Critical
+            } else {
+                DamageKind::Regular
+            }
         } else if self.lck < 0 {
             let positive = -self.lck;
             let roll = random.next_range(0, positive + 2).min(1);
             total /= roll;
-            if roll > 1 { DamageKind::Unluck } else { DamageKind::Regular }
+            if roll > 1 {
+                DamageKind::Unluck
+            } else {
+                DamageKind::Regular
+            }
         } else {
             DamageKind::Regular
         };
@@ -171,6 +176,8 @@ impl CharacterStats {
             int: self.int,
             sta: self.sta,
             lck: self.lck,
+            acc: self.acc,
+            evs: self.evs,
             max_hp: self.max_hp(),
         }
     }
@@ -213,12 +220,14 @@ impl CharacterStats {
 
             if self.class.is_hero() {
                 // up a random stat
-                match random.next_range(0, 5) {
+                match random.next_range(0, 7) {
                     0 => self.str += 1,
                     1 => self.agl += 1,
                     2 => self.int += 1,
                     3 => self.sta += 1,
                     4 => self.lck += 1,
+                    5 => self.acc += 1,
+                    6 => self.evs += 1,
                     unexpected => {
                         println!("Unexpected {}", unexpected);
                     }
@@ -236,6 +245,20 @@ impl CharacterStats {
             CharacterAttribute::INT => self.int += value,
             CharacterAttribute::STA => self.sta += value,
             CharacterAttribute::LCK => self.lck += value,
+            CharacterAttribute::ACC => self.acc += value,
+            CharacterAttribute::EVS => self.evs += value,
+        }
+    }
+
+    pub fn get_attribute(&self, attribute: CharacterAttribute) -> i32 {
+        match attribute {
+            CharacterAttribute::STR => self.str,
+            CharacterAttribute::AGL => self.agl,
+            CharacterAttribute::INT => self.int,
+            CharacterAttribute::STA => self.sta,
+            CharacterAttribute::LCK => self.lck,
+            CharacterAttribute::ACC => self.acc,
+            CharacterAttribute::EVS => self.evs,
         }
     }
 

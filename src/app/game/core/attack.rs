@@ -1,5 +1,6 @@
 use crate::app::game::core::attack::attack_kind::AttackKind;
 use crate::app::game::core::attack::attacker::{Attackable, Attacker};
+use crate::app::game::core::attack::damage::DamageKind;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::utils::SimpleRand;
 use alloc::format;
@@ -21,7 +22,11 @@ pub fn attack(
     if let Some(damage) = damage {
         let applied_damage = to.suffer(damage);
 
-        let crit_msg = if damage.damage_kind() { "CRITICAL" } else { "" };
+        let crit_msg = match damage.damage_kind() {
+            DamageKind::Regular => "",
+            DamageKind::Critical => "CRITICAL",
+            DamageKind::Unluck => "UNLUCK",
+        };
         enc_ctx.log(format!(
             "{from} does {kind} to {to}. {} {crit_msg} damage, reduced to {applied_damage}",
             damage.amount()

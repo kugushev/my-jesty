@@ -1,5 +1,6 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::ui::{LineGen, UI_MARGIN_X};
+use crate::app::common::v_screen::SCREEN_WIDTH_I32;
 use crate::app::game::core::character::character_state::CharacterStateSnapshot;
 use crate::app::game::core::character::character_stats::CharacterStatsSnapshot;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
@@ -30,7 +31,7 @@ impl HeroInfoMenu {
             hero_id,
             state,
             stats,
-            background: load_background()
+            background: load_background(),
         }
     }
 
@@ -60,7 +61,7 @@ impl HeroInfoMenu {
             )
             .fine();
             draw_hp(gfx, &mut line, state, stats);
-            draw_stats(gfx, &mut line, stats);
+            draw_stats(gfx, &mut LineGen::default(), SCREEN_WIDTH_I32 / 2, stats);
         });
     }
 }
