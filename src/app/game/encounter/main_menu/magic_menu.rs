@@ -1,9 +1,7 @@
 use crate::app::app_context::AppContext;
 use crate::app::common::ui::buttons_list::{ButtonsAction, ButtonsList};
 use crate::app::common::ui::text_box::TextBox;
-use crate::app::common::ui::{
-    draw_navigation_tips, LineGen, UI_MARGIN_X, UI_MARGIN_Y,
-};
+use crate::app::common::ui::{draw_navigation_tips, LineGen, UI_MARGIN_X, UI_MARGIN_Y};
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH_I32};
 use crate::app::game::core::magic::spell::Spell;
 use crate::app::game::encounter::constants::UI_MAGIC_FOOTER_HEIGHT;
@@ -13,6 +11,7 @@ use crate::app::game::encounter::spells::spells_state::SpellsState;
 use crate::app::game::encounter::spells::{CastsHand, Spells};
 use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
+use alloc::format;
 use alloc::rc::Rc;
 use alloc::string::ToString;
 use alloc::vec::Vec;
@@ -47,7 +46,7 @@ impl MagicMenu {
             UI_MARGIN_X,
             UI_MARGIN_Y,
             PAGE_WIDTH,
-            SCREEN_HEIGHT_I32 - 2 * UI_MARGIN_Y,
+            SCREEN_HEIGHT_I32 - 2 * UI_MARGIN_Y - UI_MAGIC_FOOTER_HEIGHT,
         );
 
         let description = get_description_view(&selector, enc_ctx.spells().spells())
@@ -64,7 +63,7 @@ impl MagicMenu {
         &mut self,
         casts: &mut Spells,
         app_ctx: &mut AppContext,
-        _game_ctx: &mut GameContext,
+        game_ctx: &mut GameContext,
         enc_ctx: &mut EncounterContext,
     ) {
         let selected = self.update_selector(app_ctx, enc_ctx.spells());
@@ -83,6 +82,7 @@ impl MagicMenu {
         let selector = self.selector.clone();
         let description = self.description.clone();
         let selected_name = selected.borrow_mut().spell().name();
+        let player_power = game_ctx.magic().power().get();
 
         app_ctx.gfx().defer(move |gfx| {
             gfx.clear(Color::WHITE.into());
@@ -97,6 +97,8 @@ impl MagicMenu {
             const BORDER_HEIGHT_BOTTOM: i32 = 10;
 
             let mut line_gen = LineGen::new(UI_MARGIN_Y);
+            let player_power_y = line_gen.next();
+            let separator_y = line_gen.next();
             let name_y = line_gen.next();
             line_gen.next();
             let description_y = line_gen.next();
@@ -108,7 +110,23 @@ impl MagicMenu {
                 gfx,
             );
 
-            gfx.draw_text(selected_name, LEFT_X, name_y).fine();
+            gfx.draw_text(
+                format!("Magic Power: {player_power}"),
+                LEFT_X,
+                player_power_y,
+            )
+            .fine();
+            gfx.draw_line(
+                LEFT_X,
+                separator_y,
+                SCREEN_WIDTH_I32 - UI_MARGIN_X,
+                separator_y,
+                1,
+                Color::BLACK.into(),
+            );
+
+            gfx.draw_text(format!("> {selected_name}"), LEFT_X, name_y)
+                .fine();
 
             // draw background
             let previous = gfx.set_draw_mode(BitmapDrawMode::WhiteTransparent);
