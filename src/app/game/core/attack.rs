@@ -32,6 +32,8 @@ pub fn attack(
             damage.amount()
         ));
 
+        enc_ctx.request_popup(format!("{}", damage.amount()), target_position);
+
         Some(damage.attack_kind())
     } else {
         enc_ctx.log(format!("{from} missed to {to}"));

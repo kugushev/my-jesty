@@ -1,5 +1,6 @@
 use crate::app::app_context::AppContext;
 use crate::app::game::encounter::cursor::PlayerCursor;
+use crate::app::game::encounter::drops::Drops;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::EventsView;
@@ -7,11 +8,12 @@ use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::game_context::GameContext;
 
-pub(super) fn execute_true_sight(
+pub(super) fn execute_presence(
     cursor: &PlayerCursor,
     heroes: &Heroes,
     enemies: &Enemies,
     events: &EventsView,
+    drops: &mut Drops,
     app_ctx: &mut AppContext,
     game_ctx: &mut GameContext,
     enc_ctx: &mut EncounterContext,
@@ -27,6 +29,10 @@ pub(super) fn execute_true_sight(
                 return;
             }
         }
+    }
+
+    if (drops.try_loot(cursor, app_ctx, game_ctx, enc_ctx)) {
+        return;
     }
 
     if let Some(hero) = cursor.hit_test_heroes(heroes) {

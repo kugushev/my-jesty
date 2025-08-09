@@ -6,6 +6,7 @@ use crate::app::game::encounter::constants::{
 use core::ffi::{c_float, c_int};
 use pd::controls;
 
+#[derive(Clone)]
 pub struct VScreen {
     view_offset: f32,
     map_spec: MapSpec,

@@ -1,4 +1,4 @@
-mod execute_true_sight;
+mod execute_presence;
 mod spell_state;
 pub mod spell_state_ref;
 pub mod spells_state;
@@ -29,7 +29,7 @@ use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::map::Map;
-use crate::app::game::encounter::spells::execute_true_sight::execute_true_sight;
+use crate::app::game::encounter::spells::execute_presence::execute_presence;
 use crate::app::game::game_context::GameContext;
 use crate::utils::ThatIsFine;
 use alloc::ffi::NulError;
@@ -46,6 +46,7 @@ use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt, Graphics};
 use spell_state_ref::SpellStateRef;
 use CastError::*;
 use SkillEffectValue::{CriticalDamage, MediumDamage, SmallDamage, SmallHeal};
+use crate::app::game::encounter::drops::Drops;
 
 pub struct Spells {
     spell_b: SpellStateRef,
@@ -104,9 +105,10 @@ impl Spells {
         enemies: &mut Enemies,
         map: &mut Map,
         events: &EventsView,
+        drops: &mut Drops,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
-        enc_ctx: &mut EncounterContext,
+        enc_ctx: &mut EncounterContext
     ) {
         self.handle_deferred(player_cursor, heroes, enemies, map, app_ctx, enc_ctx);
         self.handle_income(app_ctx, enc_ctx);
@@ -117,9 +119,10 @@ impl Spells {
             enemies,
             map,
             events,
+            drops,
             app_ctx,
             game_ctx,
-            enc_ctx,
+            enc_ctx
         );
         const Y: i32 = SCREEN_HEIGHT_I32 - UI_MAGIC_FOOTER_HEIGHT - UI_HEROES_FOOTER_HEIGHT;
         self.defer_draw_footer_ui(Y, false, app_ctx);
@@ -180,6 +183,7 @@ impl Spells {
         enemies: &mut Enemies,
         map: &mut Map,
         events: &EventsView,
+        drops: &mut Drops,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
         enc_ctx: &mut EncounterContext,
@@ -219,15 +223,21 @@ impl Spells {
                 map.mana_drops_mut().drop(player_cursor.position());
                 spell.on_cast();
             }
-            SpellKind::TrueSight => execute_true_sight(
-                player_cursor,
-                heroes,
-                enemies,
-                events,
-                app_ctx,
-                game_ctx,
-                enc_ctx,
-            ),
+            SpellKind::Presence => {
+                // drop explicitly because later we have to borrow this spell to replenish mana
+                drop(spell);
+                
+                execute_presence(
+                    player_cursor,
+                    heroes,
+                    enemies,
+                    events,
+                    drops,
+                    app_ctx,
+                    game_ctx,
+                    enc_ctx,
+                )
+            },
             SpellKind::NarrativeSpell => {
                 enc_ctx.open_menu(MainMenuIntent::Cast(spell_ref.clone(), cast_hand));
             }

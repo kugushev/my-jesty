@@ -17,6 +17,6 @@ pub trait Spell {
 #[derive(Copy, Clone)]
 pub enum SpellKind {
     Conjuration,
-    TrueSight,
+    Presence,
     NarrativeSpell,
 }

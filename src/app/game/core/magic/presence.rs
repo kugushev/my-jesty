@@ -3,21 +3,21 @@ use crate::app::game::core::magic::spell_target::SpellTarget;
 use alloc::boxed::Box;
 
 #[derive(Clone)]
-pub struct TrueSight {
+pub struct Presence {
     name: &'static str,
     description: &'static str,
 }
 
-impl Default for TrueSight {
+impl Default for Presence {
     fn default() -> Self {
         Self {
-            name: "True Sight",
-            description: "Retrieve the detailed information from hero, enemy, location, etc. Also, allows you to interact with events (? mark)",
+            name: "Presence",
+            description: "Interact with anything. Retrieve the detailed information from hero, enemy, location, etc. Also, allows you to interact with events (? mark) or collect dropped loot",
         }
     }
 }
 
-impl Spell for TrueSight {
+impl Spell for Presence {
     fn name(&self) -> &'static str {
         self.name
     }
@@ -35,7 +35,7 @@ impl Spell for TrueSight {
     }
 
     fn kind(&self) -> SpellKind {
-        SpellKind::TrueSight
+        SpellKind::Presence
     }
 
     fn clone_box(&self) -> Box<dyn Spell> {

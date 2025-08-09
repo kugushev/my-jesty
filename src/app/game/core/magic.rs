@@ -2,7 +2,7 @@ use crate::app::game::core::magic::conjuration::Conjuration;
 use crate::app::game::core::magic::magic_power::MagicPower;
 use crate::app::game::core::magic::narrative_spell::magic_missile::magic_missile;
 use crate::app::game::core::magic::spell::Spell;
-use crate::app::game::core::magic::true_sight::TrueSight;
+use crate::app::game::core::magic::presence::Presence;
 use alloc::boxed::Box;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -17,7 +17,7 @@ pub mod skill_id;
 pub mod spell;
 pub mod spell_difficulty;
 pub mod spell_target;
-pub mod true_sight;
+pub mod presence;
 
 pub struct Magic {
     book: Vec<Box<dyn Spell>>,
@@ -29,7 +29,7 @@ impl Default for Magic {
         Magic {
             book: vec![
                 Box::new(Conjuration::hp_potion()),
-                Box::new(TrueSight::default()),
+                Box::new(Presence::default()),
                 Box::new(magic_missile()),
             ],
             power: MagicPower::default(),
@@ -44,5 +44,9 @@ impl Magic {
 
     pub fn power(&self) -> &MagicPower {
         &self.power
+    }
+
+    pub fn power_mut(&mut self) -> &mut MagicPower {
+        &mut self.power
     }
 }

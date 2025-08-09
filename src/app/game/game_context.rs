@@ -64,4 +64,8 @@ impl GameContext {
     pub(super) fn magic(&self) -> &Magic {
         &self.magic
     }
+
+    pub(super) fn magic_mut(&mut self) -> &mut Magic {
+        &mut self.magic
+    }
 }

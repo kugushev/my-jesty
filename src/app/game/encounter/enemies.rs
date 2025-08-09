@@ -64,6 +64,7 @@ impl Enemies {
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
         enc_ctx: &mut EncounterContext,
+        drops: &mut crate::app::game::encounter::drops::Drops,
     ) {
         for enemies_per_zone in &mut self.enemies_per_zones {
             let mut i = 0;
@@ -71,6 +72,9 @@ impl Enemies {
             for enemy in enemies_per_zone.iter_mut() {
                 enemy.update(v_screen, heroes, app_ctx, game_ctx, enc_ctx);
                 if enemy.character().state().is_dead() {
+                    // spawn drop at enemy position with some chance
+                    let pos = enemy.character().position();
+                    drops.spawn_random_at(pos, app_ctx.random());
                     dead.push(i)
                 }
                 i += 1;

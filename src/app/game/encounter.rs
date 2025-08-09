@@ -1,5 +1,6 @@
 pub mod constants;
 mod cursor;
+mod drops;
 pub mod encounter_context;
 mod enemies;
 pub mod events_view;
@@ -10,6 +11,7 @@ pub mod map;
 mod npc;
 pub mod pause_screen;
 mod player;
+mod popups;
 mod spells;
 mod tracker;
 
@@ -18,6 +20,7 @@ use crate::app::common::map_spec::MapSpec;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::level::Level;
 use crate::app::game::encounter::cursor::PlayerCursor;
+use crate::app::game::encounter::drops::Drops;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::EventsView;
@@ -26,6 +29,7 @@ use crate::app::game::encounter::main_menu::MainMenu;
 use crate::app::game::encounter::map::Map;
 use crate::app::game::encounter::pause_screen::PauseScreen;
 use crate::app::game::encounter::player::Player;
+use crate::app::game::encounter::popups::Popups;
 use crate::app::game::encounter::spells::spells_state::SpellsState;
 use crate::app::game::encounter::spells::Spells;
 use crate::app::game::encounter::tracker::Tracker;
@@ -45,6 +49,8 @@ pub struct Encounter {
     tracker: Tracker,
     events: EventsView,
     spells: Spells,
+    drops: Drops,
+    popups: Popups,
 }
 
 impl Encounter {
@@ -73,6 +79,8 @@ impl Encounter {
             tracker: Tracker::default(),
             events,
             spells: Spells::new(initial_spells),
+            drops: Drops::default(),
+            popups: Popups::default(),
         }
     }
 
@@ -107,6 +115,7 @@ impl Encounter {
                 game_ctx,
                 &self.context,
             );
+            self.drops.update(&self.v_screen, app_ctx, game_ctx);
             self.heroes.update(
                 &self.v_screen,
                 &mut self.enemies,
@@ -121,6 +130,7 @@ impl Encounter {
                 app_ctx,
                 game_ctx,
                 &mut self.context,
+                &mut self.drops,
             );
             self.pause.update(&mut self.context);
             self.tracker
@@ -143,10 +153,14 @@ impl Encounter {
                 &mut self.enemies,
                 &mut self.map,
                 &self.events,
+                &mut self.drops,
                 app_ctx,
                 game_ctx,
-                &mut self.context,
+                &mut self.context
             );
+
+            self.popups
+                .update(&self.v_screen, app_ctx, &mut self.context);
         } else {
             self.main_menu.update(
                 &self.v_screen,
