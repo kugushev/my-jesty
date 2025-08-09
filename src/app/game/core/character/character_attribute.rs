@@ -11,6 +11,7 @@ pub enum CharacterAttribute {
     LCK,
     ACC,
     EVS,
+    WIS
 }
 
 impl Display for CharacterAttribute {
@@ -23,6 +24,7 @@ impl Display for CharacterAttribute {
             CharacterAttribute::LCK => write!(f, "LCK"),
             CharacterAttribute::ACC => write!(f, "ACC"),
             CharacterAttribute::EVS => write!(f, "EVS"),
+            CharacterAttribute::WIS => write!(f, "WIS"),
         }
     }
 }
@@ -37,6 +39,7 @@ impl CharacterAttribute {
             CharacterAttribute::LCK => snapshot.lck,
             CharacterAttribute::ACC => snapshot.acc,
             CharacterAttribute::EVS => snapshot.evs,
+            CharacterAttribute::WIS => snapshot.wis
         }
     }
 

@@ -31,6 +31,7 @@ pub(super) fn draw_stats(
     draw_stat(gfx, line, x, stats.lck, "LCK");
     draw_stat(gfx, line, x, stats.acc, "ACC");
     draw_stat(gfx, line, x, stats.evs, "EVS");
+    draw_stat(gfx, line, x, stats.wis, "WIS");
 
     fn draw_stat(gfx: &mut Graphics<Cache>, line: &mut LineGen, x: i32, stat: i32, name: &'static str) {
         let text = format!("{}: {}", name, stat);

@@ -24,6 +24,7 @@ pub enum Consequence {
     BonusToHeroLCK,
     BonusToHeroACC,
     BonusToHeroEVS,
+    BonusToHeroWIS,
     DoubleBonusToHeroSTR,
     DoubleBonusToHeroAGL,
     DoubleBonusToHeroINT,
@@ -31,6 +32,7 @@ pub enum Consequence {
     DoubleBonusToHeroLCK,
     DoubleBonusToHeroACC,
     DoubleBonusToHeroEVS,
+    DoubleBonusToHeroWIS,
     BonusToAllSTR,
     BonusToAllAGL,
     BonusToAllINT,
@@ -38,6 +40,7 @@ pub enum Consequence {
     BonusToAllLCK,
     BonusToAllACC,
     BonusToAllEVS,
+    BonusToAllWIS,
     SmallDamageToHero,
     MediumDamageToHero,
     CriticalDamageToHero,
@@ -50,6 +53,7 @@ pub enum Consequence {
     TraumaToHeroLCK,
     TraumaToHeroACC,
     TraumaToHeroEVS,
+    TraumaToHeroWIS,
     TraumaToAllSTR,
     TraumaToAllAGL,
     TraumaToAllINT,
@@ -57,6 +61,7 @@ pub enum Consequence {
     TraumaToAllLCK,
     TraumaToAllACC,
     TraumaToAllEVS,
+    TraumaToAllWIS,
 }
 
 impl Consequence {
@@ -169,6 +174,7 @@ impl Consequence {
             BonusToHeroLCK => apply_to_attribute(character, LCK, 1),
             BonusToHeroACC => apply_to_attribute(character, ACC, 1),
             BonusToHeroEVS => apply_to_attribute(character, EVS, 1),
+            BonusToHeroWIS => apply_to_attribute(character, WIS, 1),
             DoubleBonusToHeroSTR => apply_to_attribute(character, STR, 2),
             DoubleBonusToHeroAGL => apply_to_attribute(character, AGL, 2),
             DoubleBonusToHeroINT => apply_to_attribute(character, INT, 2),
@@ -176,6 +182,7 @@ impl Consequence {
             DoubleBonusToHeroLCK => apply_to_attribute(character, LCK, 2),
             DoubleBonusToHeroACC => apply_to_attribute(character, ACC, 2),
             DoubleBonusToHeroEVS => apply_to_attribute(character, EVS, 2),
+            DoubleBonusToHeroWIS => apply_to_attribute(character, WIS, 2),
             SmallDamageToHero => character.state_mut().apply_direct_damage(3),
             MediumDamageToHero => character.state_mut().apply_direct_damage(8),
             CriticalDamageToHero => character.state_mut().apply_direct_damage(15),
@@ -186,10 +193,12 @@ impl Consequence {
             TraumaToHeroLCK => apply_to_attribute(character, LCK, -1),
             TraumaToHeroACC => apply_to_attribute(character, ACC, -1),
             TraumaToHeroEVS => apply_to_attribute(character, EVS, -1),
+            TraumaToHeroWIS => apply_to_attribute(character, WIS, -1),
             HealAll | OnePotionToAll | LvlUpAll | BonusToAllSTR | BonusToAllAGL | BonusToAllINT
-            | BonusToAllSTA | BonusToAllLCK | BonusToAllACC | BonusToAllEVS | SmallDamageToAll
-            | MediumDamageToAll | TraumaToAllSTR | TraumaToAllAGL | TraumaToAllINT
-            | TraumaToAllSTA | TraumaToAllLCK | TraumaToAllACC | TraumaToAllEVS => {}
+            | BonusToAllSTA | BonusToAllLCK | BonusToAllACC | BonusToAllEVS | BonusToAllWIS
+            | SmallDamageToAll | MediumDamageToAll | TraumaToAllSTR | TraumaToAllAGL
+            | TraumaToAllINT | TraumaToAllSTA | TraumaToAllLCK | TraumaToAllACC
+            | TraumaToAllEVS | TraumaToAllWIS => {}
         }
     }
 
@@ -222,6 +231,7 @@ impl Consequence {
                 BonusToAllLCK => apply_to_attribute(character, LCK, 1),
                 BonusToAllACC => apply_to_attribute(character, ACC, 1),
                 BonusToAllEVS => apply_to_attribute(character, EVS, 1),
+                BonusToAllWIS => apply_to_attribute(character, WIS, 1),
                 SmallDamageToAll => character.state_mut().apply_direct_damage(3),
                 MediumDamageToAll => character.state_mut().apply_direct_damage(8),
                 TraumaToAllSTR => apply_to_attribute(character, STR, -1),
@@ -231,6 +241,7 @@ impl Consequence {
                 TraumaToAllLCK => apply_to_attribute(character, LCK, -1),
                 TraumaToAllACC => apply_to_attribute(character, ACC, -1),
                 TraumaToAllEVS => apply_to_attribute(character, EVS, -1),
+                TraumaToAllWIS => apply_to_attribute(character, WIS, -1),
                 HealHero
                 | OnePotionToHero
                 | CoupleOfPotionsToHero
@@ -242,6 +253,7 @@ impl Consequence {
                 | BonusToHeroLCK
                 | BonusToHeroACC
                 | BonusToHeroEVS
+                | BonusToHeroWIS
                 | DoubleBonusToHeroSTR
                 | DoubleBonusToHeroAGL
                 | DoubleBonusToHeroINT
@@ -249,6 +261,7 @@ impl Consequence {
                 | DoubleBonusToHeroLCK
                 | DoubleBonusToHeroACC
                 | DoubleBonusToHeroEVS
+                | DoubleBonusToHeroWIS
                 | SmallDamageToHero
                 | MediumDamageToHero
                 | CriticalDamageToHero
@@ -258,7 +271,8 @@ impl Consequence {
                 | TraumaToHeroSTA
                 | TraumaToHeroLCK
                 | TraumaToHeroACC
-                | TraumaToHeroEVS => {}
+                | TraumaToHeroEVS
+                | TraumaToHeroWIS => {}
             }
         }
     }
@@ -281,6 +295,7 @@ impl Display for Consequence {
             BonusToHeroLCK => write!(f, "Bonus hero LCK"),
             BonusToHeroACC => write!(f, "Bonus hero ACC"),
             BonusToHeroEVS => write!(f, "Bonus hero EVS"),
+            BonusToHeroWIS => write!(f, "Bonus hero WIS"),
             DoubleBonusToHeroSTR => write!(f, "Double bonus to hero STR"),
             DoubleBonusToHeroAGL => write!(f, "Double bonus to hero AGL"),
             DoubleBonusToHeroINT => write!(f, "Double bonus to hero INT"),
@@ -288,6 +303,7 @@ impl Display for Consequence {
             DoubleBonusToHeroLCK => write!(f, "Double bonus to hero LCK"),
             DoubleBonusToHeroACC => write!(f, "Double bonus to hero ACC"),
             DoubleBonusToHeroEVS => write!(f, "Double bonus to hero EVS"),
+            DoubleBonusToHeroWIS => write!(f, "Double bonus to hero WIS"),
             BonusToAllSTR => write!(f, "Bonus all STR"),
             BonusToAllAGL => write!(f, "Bonus all AGL"),
             BonusToAllINT => write!(f, "Bonus all INT"),
@@ -295,6 +311,7 @@ impl Display for Consequence {
             BonusToAllLCK => write!(f, "Bonus all LCK"),
             BonusToAllACC => write!(f, "Bonus all ACC"),
             BonusToAllEVS => write!(f, "Bonus all EVS"),
+            BonusToAllWIS => write!(f, "Bonus all WIS"),
             SmallDamageToHero => write!(f, "Small damage to hero"),
             MediumDamageToHero => write!(f, "Medium damage to hero"),
             CriticalDamageToHero => write!(f, "Critical damage to hero"),
@@ -307,6 +324,7 @@ impl Display for Consequence {
             TraumaToHeroLCK => write!(f, "Trauma to hero LCK"),
             TraumaToHeroACC => write!(f, "Trauma to hero ACC"),
             TraumaToHeroEVS => write!(f, "Trauma to hero EVS"),
+            TraumaToHeroWIS => write!(f, "Trauma to hero WIS"),
             TraumaToAllSTR => write!(f, "Trauma to all STR"),
             TraumaToAllAGL => write!(f, "Trauma to all AGL"),
             TraumaToAllINT => write!(f, "Trauma to all INT"),
@@ -314,6 +332,7 @@ impl Display for Consequence {
             TraumaToAllLCK => write!(f, "Trauma to all LCK"),
             TraumaToAllACC => write!(f, "Trauma to all ACC"),
             TraumaToAllEVS => write!(f, "Trauma to all EVS"),
+            TraumaToAllWIS => write!(f, "Trauma to all WIS"),
         }
     }
 }

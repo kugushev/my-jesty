@@ -20,6 +20,7 @@ pub struct CharacterStats {
     lck: i32,
     acc: i32,
     evs: i32,
+    wis: i32
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -33,6 +34,7 @@ pub struct CharacterStatsSnapshot {
     pub lck: i32,
     pub acc: i32,
     pub evs: i32,
+    pub wis: i32,
     pub max_hp: u32,
 }
 
@@ -53,6 +55,7 @@ impl CharacterStats {
             lck: 0,
             acc: 0,
             evs: 0,
+            wis: 0,
         };
         match class {
             Warrior => {
@@ -73,7 +76,7 @@ impl CharacterStats {
 
             // enemies
             Goblin => {
-                stats.agl = 2;
+                stats.agl = 1;
             }
             Orc => {
                 stats.str = 1;
@@ -178,6 +181,7 @@ impl CharacterStats {
             lck: self.lck,
             acc: self.acc,
             evs: self.evs,
+            wis: self.wis,
             max_hp: self.max_hp(),
         }
     }
@@ -220,7 +224,7 @@ impl CharacterStats {
 
             if self.class.is_hero() {
                 // up a random stat
-                match random.next_range(0, 7) {
+                match random.next_range(0, 8) {
                     0 => self.str += 1,
                     1 => self.agl += 1,
                     2 => self.int += 1,
@@ -228,6 +232,7 @@ impl CharacterStats {
                     4 => self.lck += 1,
                     5 => self.acc += 1,
                     6 => self.evs += 1,
+                    7 => self.wis += 1,
                     unexpected => {
                         println!("Unexpected {}", unexpected);
                     }
@@ -247,6 +252,7 @@ impl CharacterStats {
             CharacterAttribute::LCK => self.lck += value,
             CharacterAttribute::ACC => self.acc += value,
             CharacterAttribute::EVS => self.evs += value,
+            CharacterAttribute::WIS => self.wis += value,
         }
     }
 
@@ -259,6 +265,7 @@ impl CharacterStats {
             CharacterAttribute::LCK => self.lck,
             CharacterAttribute::ACC => self.acc,
             CharacterAttribute::EVS => self.evs,
+            CharacterAttribute::WIS => self.wis,
         }
     }
 

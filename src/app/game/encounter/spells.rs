@@ -8,6 +8,7 @@ use crate::app::common::cooldown::Cooldown;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::{SCREEN_HEIGHT_I32, SCREEN_WIDTH, SCREEN_WIDTH_I32};
 use crate::app::game::core::attack::attacker::Attackable;
+use crate::app::game::core::character::character_attribute::CharacterAttribute;
 use crate::app::game::core::character::Character;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::core::magic::narrative_spell::{
@@ -44,6 +45,7 @@ use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt, Graphics};
 use spell_state_ref::SpellStateRef;
 use CastError::*;
+use SkillEffectValue::{CriticalDamage, MediumDamage, SmallDamage, SmallHeal};
 
 pub struct Spells {
     spell_b: SpellStateRef,
@@ -343,27 +345,82 @@ fn apply_effect(
     // todo: deal with damage
 
     for target in targets {
-        match effect {
-            SkillEffectValue::SmallDamage => {
-                let damage = 10;
-                target.state_mut().apply_direct_damage(damage);
-                enc_ctx.log(format!("Cast damages {}: {}", target.class(), damage));
-            }
-            SkillEffectValue::MediumDamage => {
-                let damage = 30;
-                target.state_mut().apply_direct_damage(damage);
-                enc_ctx.log(format!("Cast damages {}: {}", target.class(), damage));
-            }
-            SkillEffectValue::CriticalDamage => {
-                let damage = 100;
-                target.state_mut().apply_direct_damage(damage);
-                enc_ctx.log(format!("Cast damages {}: {}", target.class(), damage));
-            }
-            SkillEffectValue::SmallHeal => {
-                let heal = 10;
-                target.state_mut().heal(heal);
-                enc_ctx.log(format!("Cast heals {}: {}", target.class(), heal));
-            }
+        let target_wis = target
+            .stats()
+            .borrow()
+            .get_attribute(CharacterAttribute::WIS);
+
+        let is_damage = match effect {
+            SmallDamage | MediumDamage | CriticalDamage => true,
+            SmallHeal => false,
+        };
+
+        if is_damage {
+            let base_damage = match effect {
+                SmallDamage => 10,
+                MediumDamage => 30,
+                CriticalDamage => 100,
+                SmallHeal => {
+                    println!("ERROR: Unexpected non damage on apply damage");
+                    0
+                }
+            };
+
+            let (damage, msg) = match target_wis {
+                0 => (base_damage, format!("{}", base_damage)),
+                1.. => {
+                    let dmg = base_damage / (target_wis + 1);
+                    (
+                        base_damage,
+                        format!(
+                            "{} (reduced from {} due to target WIS {})",
+                            dmg, base_damage, target_wis
+                        ),
+                    )
+                }
+                ..0 => {
+                    let dmg = base_damage * (-target_wis + 1);
+                    (
+                        base_damage,
+                        format!(
+                            "{} (increased from {} due to target WIS {})",
+                            dmg, base_damage, target_wis
+                        ),
+                    )
+                }
+            };
+
+            target.state_mut().apply_direct_damage(damage);
+            enc_ctx.log(format!("Cast damages {}: {}", target.class(), msg));
+        } else {
+            let base_heal = 10;
+
+            let (heal, msg) = match target_wis {
+                0 => (base_heal, format!("{}", base_heal)),
+                1.. => {
+                    let h = base_heal * (target_wis + 1);
+                    (
+                        base_heal,
+                        format!(
+                            "{} (increased from {} due to target WIS {})",
+                            h, base_heal, target_wis
+                        ),
+                    )
+                }
+                ..0 => {
+                    let h = base_heal / (-target_wis + 1);
+                    (
+                        base_heal,
+                        format!(
+                            "{} (reduced from {} due to target WIS {})",
+                            h, base_heal, target_wis
+                        ),
+                    )
+                }
+            };
+
+            target.state_mut().heal(heal as u32);
+            enc_ctx.log(format!("Cast heals {}: {}", target.class(), msg));
         }
     }
 }
