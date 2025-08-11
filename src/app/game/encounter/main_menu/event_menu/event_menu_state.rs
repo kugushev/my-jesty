@@ -4,6 +4,8 @@ use crate::app::event::action::Action;
 use crate::app::event::Event;
 use crate::app::game::core::heroes_info::hero_id::HeroID;
 use crate::app::game::encounter::encounter_context::EncounterContext;
+use crate::app::game::encounter::enemies::Enemies;
+use crate::app::game::encounter::event_qte::EventsQte;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_page::EventMenuPage;
@@ -12,6 +14,7 @@ use crate::app::game::encounter::main_menu::event_menu::event_menu_select_action
 use crate::app::game::encounter::main_menu::event_menu::event_menu_select_hero::EventMenuSelectHero;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::map::zone::Zone;
+use crate::app::hardcode::temp_qte::LUCKY_STRIKE;
 use pd::graphics::api::Cache;
 use pd::graphics::Graphics;
 
@@ -26,25 +29,21 @@ impl EventMenuState {
         EventMenuState::SelectAction(EventMenuSelectAction::new(event))
     }
 
-    pub(super) fn select_hero(
-        player_squad: &Heroes,
-        action: &Action,
-    ) -> EventMenuState {
+    pub(super) fn select_hero(player_squad: &Heroes, action: &Action) -> EventMenuState {
         EventMenuState::SelectHero(EventMenuSelectHero::new(player_squad, action))
     }
 
-    pub(super) fn results(
-        hero_id: HeroID,
-        action_result: ActionResult
-    ) -> EventMenuState {
+    pub(super) fn results(hero_id: HeroID, action_result: ActionResult) -> EventMenuState {
         EventMenuState::Results(EventMenuResults::new(hero_id, action_result))
     }
 
     pub(super) fn update(
         &mut self,
         event: &Event,
-        player_squad: &mut Heroes,
+        heroes: &mut Heroes,
+        enemies: &mut Enemies,
         events: &mut EventsView,
+        qte: &mut EventsQte,
         event_zone: Zone,
         app_ctx: &mut AppContext,
         enc_ctx: &mut EncounterContext,
@@ -59,13 +58,21 @@ impl EventMenuState {
 
         match self {
             EventMenuState::SelectAction(obj) => {
-                obj.handle_selected(event, selected, player_squad, app_ctx)
+                obj.handle_selected(event, selected, heroes, app_ctx)
             }
-            EventMenuState::SelectHero(obj) => obj.handle_selected(event, event_zone, player_squad, selected, app_ctx),
+            EventMenuState::SelectHero(obj) => {
+                obj.handle_selected(event, event_zone, heroes, selected, app_ctx)
+            }
             EventMenuState::Results(obj) => {
-                obj.apply_results(player_squad, app_ctx, enc_ctx);
+                obj.apply_results(heroes, event_zone, enemies, app_ctx, enc_ctx);
 
-                events.complete_event(event_zone);
+                // todo: fix this hack
+                if event.caption == LUCKY_STRIKE {
+                    qte.complete_event(event_zone);
+                } else {
+                    events.complete_event(event_zone);
+                }
+
                 enc_ctx.open_menu(MainMenuIntent::BackToGame);
                 None
             }

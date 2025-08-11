@@ -3,6 +3,7 @@ mod cursor;
 mod drops;
 pub mod encounter_context;
 mod enemies;
+mod event_qte;
 pub mod events_view;
 mod foliages;
 pub mod heroes;
@@ -23,6 +24,7 @@ use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::drops::Drops;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
+use crate::app::game::encounter::event_qte::EventsQte;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::MainMenu;
@@ -48,6 +50,7 @@ pub struct Encounter {
     pause: PauseScreen,
     tracker: Tracker,
     events: EventsView,
+    qte: EventsQte,
     spells: Spells,
     drops: Drops,
     popups: Popups,
@@ -66,6 +69,7 @@ impl Encounter {
         let events = EventsView::new(&map, has_events);
         let enemies = Enemies::new(&map, app_ctx, &context);
         let player_squad = Heroes::new(game_ctx.heroes(), &map, app_ctx);
+        let qte = EventsQte::new(&map);
         Self {
             context,
             player_cursor: PlayerCursor::new(map_spec),
@@ -78,6 +82,7 @@ impl Encounter {
             pause: PauseScreen::default(),
             tracker: Tracker::default(),
             events,
+            qte,
             spells: Spells::new(initial_spells),
             drops: Drops::default(),
             popups: Popups::default(),
@@ -127,15 +132,17 @@ impl Encounter {
             self.enemies.update(
                 &self.v_screen,
                 &mut self.heroes,
+                &mut self.drops,
+                &mut self.qte,
                 app_ctx,
                 game_ctx,
                 &mut self.context,
-                &mut self.drops,
             );
             self.pause.update(&mut self.context);
             self.tracker
                 .update(&mut self.heroes, &mut self.enemies, game_ctx);
             self.events.update(&self.enemies, &self.v_screen, app_ctx);
+            self.qte.update(&self.enemies, &self.v_screen, app_ctx);
 
             self.player_cursor.update(
                 &self.v_screen,
@@ -153,10 +160,11 @@ impl Encounter {
                 &mut self.enemies,
                 &mut self.map,
                 &self.events,
+                &mut self.qte,
                 &mut self.drops,
                 app_ctx,
                 game_ctx,
-                &mut self.context
+                &mut self.context,
             );
 
             self.popups
@@ -165,7 +173,9 @@ impl Encounter {
             self.main_menu.update(
                 &self.v_screen,
                 &mut self.heroes,
+                &mut self.enemies,
                 &mut self.events,
+                &mut self.qte,
                 &mut self.spells,
                 app_ctx,
                 game_ctx,

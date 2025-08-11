@@ -47,6 +47,7 @@ use spell_state_ref::SpellStateRef;
 use CastError::*;
 use SkillEffectValue::{CriticalDamage, MediumDamage, SmallDamage, SmallHeal};
 use crate::app::game::encounter::drops::Drops;
+use crate::app::game::encounter::event_qte::EventsQte;
 
 pub struct Spells {
     spell_b: SpellStateRef,
@@ -105,6 +106,7 @@ impl Spells {
         enemies: &mut Enemies,
         map: &mut Map,
         events: &EventsView,
+        qte: &mut EventsQte,
         drops: &mut Drops,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -119,6 +121,7 @@ impl Spells {
             enemies,
             map,
             events,
+            qte,
             drops,
             app_ctx,
             game_ctx,
@@ -183,6 +186,7 @@ impl Spells {
         enemies: &mut Enemies,
         map: &mut Map,
         events: &EventsView,
+        qte: &mut EventsQte,
         drops: &mut Drops,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -232,10 +236,11 @@ impl Spells {
                     heroes,
                     enemies,
                     events,
+                    qte,
                     drops,
                     app_ctx,
                     game_ctx,
-                    enc_ctx,
+                    enc_ctx
                 )
             },
             SpellKind::NarrativeSpell => {

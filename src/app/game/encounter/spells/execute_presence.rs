@@ -3,16 +3,19 @@ use crate::app::game::encounter::cursor::PlayerCursor;
 use crate::app::game::encounter::drops::Drops;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::Enemies;
+use crate::app::game::encounter::event_qte::EventsQte;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::game_context::GameContext;
+use crate::app::hardcode::temp_qte::{temp_qte, LUCKY_STRIKE};
 
 pub(super) fn execute_presence(
     cursor: &PlayerCursor,
     heroes: &Heroes,
     enemies: &Enemies,
     events: &EventsView,
+    qte: &mut EventsQte,
     drops: &mut Drops,
     app_ctx: &mut AppContext,
     game_ctx: &mut GameContext,
@@ -28,6 +31,14 @@ pub(super) fn execute_presence(
                 enc_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
                 return;
             }
+        }
+    }
+
+    for (position, zone) in qte.visible_events() {
+        if cursor.hit_test(position) {
+            let event = temp_qte();
+            enc_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
+            return;
         }
     }
 

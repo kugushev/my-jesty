@@ -1,4 +1,5 @@
 use crate::app::event::action::consequence::Consequence;
+use crate::app::hardcode::temp_qte::{LUCKY_STRIKE_PS, LUCKY_STRIKE_S};
 use crate::utils::SimpleRand;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -10,7 +11,7 @@ pub struct ActionResult {
 
 impl ActionResult {
     pub fn success(label: &'static str, rand: &mut SimpleRand) -> Self {
-        let consequences = if rand.toss_coin() {
+        let mut consequences = if rand.toss_coin() {
             vec![
                 Consequence::random_positive_tier1(rand),
                 Consequence::random_positive_tier1(rand),
@@ -18,6 +19,10 @@ impl ActionResult {
         } else {
             vec![Consequence::random_positive_tier2(rand)]
         };
+
+        if label == LUCKY_STRIKE_S {
+            consequences = vec![Consequence::random_battle(rand)];
+        }
         Self {
             label,
             consequences,
@@ -25,10 +30,17 @@ impl ActionResult {
     }
 
     pub fn partial_success(label: &'static str, rand: &mut SimpleRand) -> Self {
-        let consequences = vec![
+        let mut consequences = vec![
             Consequence::random_positive_tier1(rand),
             Consequence::random_negative_tier1(rand),
         ];
+
+        if label == LUCKY_STRIKE_PS {
+            consequences = vec![
+                Consequence::random_battle(rand),
+                Consequence::random_negative_tier1(rand),
+            ];
+        }
         Self {
             label,
             consequences,

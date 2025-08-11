@@ -56,10 +56,10 @@ impl Drops {
         }
     }
 
-    pub fn spawn_random_at(&mut self, position: Position, rand: &mut SimpleRand) {
+    pub fn spawn_random_at(&mut self, position: Position, rand: &mut SimpleRand) -> bool {
         // 50% chance to drop
         if !rand.toss_coin() {
-            return;
+            return false;
         }
         let kind = match (rand.toss_coin(), rand.toss_coin()) {
             (true, _) => DropKind::Mana,
@@ -67,6 +67,7 @@ impl Drops {
             (false, false) => DropKind::Spell,
         };
         self.spawn(kind, position);
+        true
     }
 
     pub fn spawn(&mut self, kind: DropKind, position: Position) {

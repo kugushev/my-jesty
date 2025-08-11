@@ -1,27 +1,29 @@
 mod battle_log_menu;
-mod narrative_cast_menu;
 mod common;
 mod enemy_info_menu;
 mod event_menu;
 mod hero_info_menu;
-pub mod main_menu_intent;
 mod magic_menu;
+pub mod main_menu_intent;
+mod narrative_cast_menu;
 pub mod zone_info_menu;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::v_screen::VScreen;
-use crate::app::game::encounter::spells::Spells;
 use crate::app::game::encounter::encounter_context::EncounterContext;
+use crate::app::game::encounter::enemies::Enemies;
+use crate::app::game::encounter::event_qte::EventsQte;
 use crate::app::game::encounter::events_view::EventsView;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::battle_log_menu::BattleLogMenu;
-use crate::app::game::encounter::main_menu::narrative_cast_menu::CastMenu;
 use crate::app::game::encounter::main_menu::enemy_info_menu::EnemyInfoMenu;
 use crate::app::game::encounter::main_menu::event_menu::EventMenu;
 use crate::app::game::encounter::main_menu::hero_info_menu::HeroInfoMenu;
-use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
 use crate::app::game::encounter::main_menu::magic_menu::MagicMenu;
+use crate::app::game::encounter::main_menu::main_menu_intent::MainMenuIntent;
+use crate::app::game::encounter::main_menu::narrative_cast_menu::CastMenu;
 use crate::app::game::encounter::main_menu::zone_info_menu::ZoneInfoMenu;
+use crate::app::game::encounter::spells::Spells;
 use crate::app::game::game_context::GameContext;
 use alloc::boxed::Box;
 
@@ -65,7 +67,11 @@ impl MainMenu {
                 *self = MainMenu::SkillsMenu(Box::new(MagicMenu::new(game_ctx, enc_ctx)))
             }
             MainMenuIntent::Cast(skill_ref, hand) => {
-                *self = MainMenu::CastMenu(Box::new(CastMenu::new(skill_ref.clone(), hand, app_ctx.random())))
+                *self = MainMenu::CastMenu(Box::new(CastMenu::new(
+                    skill_ref.clone(),
+                    hand,
+                    app_ctx.random(),
+                )))
             }
         }
     }
@@ -74,7 +80,9 @@ impl MainMenu {
         &mut self,
         v_screen: &VScreen,
         heroes: &mut Heroes,
+        enemies: &mut Enemies,
         events: &mut EventsView,
+        qte: &mut EventsQte,
         casts: &mut Spells,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
@@ -102,7 +110,7 @@ impl MainMenu {
                 model.update(v_screen, app_ctx, game_ctx, enc_ctx);
             }
             MainMenu::Event(model) => {
-                model.update(heroes, events, app_ctx, game_ctx, enc_ctx);
+                model.update(heroes, enemies, events, qte, app_ctx, game_ctx, enc_ctx);
             }
             MainMenu::BattleLog(model) => model.update(app_ctx),
             MainMenu::SkillsMenu(model) => model.update(casts, app_ctx, game_ctx, enc_ctx),

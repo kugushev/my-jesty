@@ -14,7 +14,7 @@ pub struct EventIcon {
 }
 
 impl EventIcon {
-    pub(super) fn new(position: Position) -> Self {
+    pub fn new(position: Position) -> Self {
         Self {
             position,
             question_sprite: VSprite::new(position),
@@ -28,7 +28,7 @@ impl EventIcon {
         self.position
     }
 
-    pub(super) fn update(
+    pub fn update(
         &mut self,
         question: &Bitmap<bitmap::api::Cache>,
         dot: &Bitmap<bitmap::api::Cache>,

@@ -19,6 +19,8 @@ use core::cell::RefCell;
 use pd::graphics::bitmap::Bitmap;
 use pd::graphics::color::Color;
 use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
+use crate::app::game::encounter::enemies::Enemies;
+use crate::app::game::encounter::event_qte::EventsQte;
 
 pub(super) struct EventMenu {
     event: Rc<Event>,
@@ -48,8 +50,10 @@ impl EventMenu {
 
     pub(super) fn update(
         &mut self,
-        player_squad: &mut Heroes,
+        heroes: &mut Heroes,
+        enemies: &mut Enemies,
         events: &mut EventsView,
+        qte: &mut EventsQte,
         app_ctx: &mut AppContext,
         _game_ctx: &mut GameContext,
         mission_ctx: &mut EncounterContext,
@@ -59,11 +63,13 @@ impl EventMenu {
             let mut state = self.state.borrow_mut();
             let next_state = state.update(
                 &self.event,
-                player_squad,
+                heroes,
+                enemies,
                 events,
+                qte,
                 self.event_zone,
                 app_ctx,
-                mission_ctx,
+                mission_ctx
             );
             if let Some(next_state) = next_state {
                 *state = next_state;

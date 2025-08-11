@@ -62,6 +62,7 @@ pub enum Consequence {
     TraumaToAllACC,
     TraumaToAllEVS,
     TraumaToAllWIS,
+    EnemyKilled,
 }
 
 impl Consequence {
@@ -142,6 +143,10 @@ impl Consequence {
             }
         }
     }
+    
+    pub fn random_battle(random: &mut SimpleRand) -> Consequence {
+        Consequence::EnemyKilled
+    }
 
     pub fn apply_to_hero(
         &self,
@@ -198,7 +203,17 @@ impl Consequence {
             | BonusToAllSTA | BonusToAllLCK | BonusToAllACC | BonusToAllEVS | BonusToAllWIS
             | SmallDamageToAll | MediumDamageToAll | TraumaToAllSTR | TraumaToAllAGL
             | TraumaToAllINT | TraumaToAllSTA | TraumaToAllLCK | TraumaToAllACC
-            | TraumaToAllEVS | TraumaToAllWIS => {}
+            | TraumaToAllEVS | TraumaToAllWIS | EnemyKilled => {}
+        }
+    }
+
+    pub fn apply_to_enemy(&self, target: &mut Character) {
+        match self {
+            EnemyKilled => {
+                let target_hp = target.state_mut().max_hp();
+                target.state_mut().apply_direct_damage(target_hp as i32 * 2);
+            }
+            _ => {}
         }
     }
 
@@ -272,7 +287,8 @@ impl Consequence {
                 | TraumaToHeroLCK
                 | TraumaToHeroACC
                 | TraumaToHeroEVS
-                | TraumaToHeroWIS => {}
+                | TraumaToHeroWIS
+                | EnemyKilled => {}
             }
         }
     }
@@ -333,6 +349,7 @@ impl Display for Consequence {
             TraumaToAllACC => write!(f, "Trauma to all ACC"),
             TraumaToAllEVS => write!(f, "Trauma to all EVS"),
             TraumaToAllWIS => write!(f, "Trauma to all WIS"),
+            EnemyKilled => write!(f, "An enemy killed"),
         }
     }
 }

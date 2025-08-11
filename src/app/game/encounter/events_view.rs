@@ -1,6 +1,6 @@
 pub mod events_icon;
-mod events_per_zone;
-mod events_zone_status;
+pub mod events_per_zone;
+pub mod events_zone_status;
 
 use crate::app::app_context::AppContext;
 use crate::app::common::position::Position;

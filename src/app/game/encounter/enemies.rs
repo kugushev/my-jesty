@@ -5,8 +5,10 @@ use crate::app::campaign::enemy_kind::EnemyKind;
 use crate::app::campaign::location_kind::LocationKind;
 use crate::app::common::v_screen::VScreen;
 use crate::app::game::core::character::character_class::CharacterClass;
+use crate::app::game::encounter::drops::Drops;
 use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::enemies::enemy::Enemy;
+use crate::app::game::encounter::event_qte::EventsQte;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::map::zone::zone_id::ZoneId;
 use crate::app::game::encounter::map::zone::Zone;
@@ -61,10 +63,11 @@ impl Enemies {
         &mut self,
         v_screen: &VScreen,
         heroes: &mut Heroes,
+        drops: &mut Drops,
+        qte: &mut EventsQte,
         app_ctx: &mut AppContext,
         game_ctx: &mut GameContext,
         enc_ctx: &mut EncounterContext,
-        drops: &mut crate::app::game::encounter::drops::Drops,
     ) {
         for enemies_per_zone in &mut self.enemies_per_zones {
             let mut i = 0;
@@ -74,7 +77,11 @@ impl Enemies {
                 if enemy.character().state().is_dead() {
                     // spawn drop at enemy position with some chance
                     let pos = enemy.character().position();
-                    drops.spawn_random_at(pos, app_ctx.random());
+                    let dropped = drops.spawn_random_at(pos, app_ctx.random());
+                    if !dropped {
+                        qte.try_trigger(pos.zone(), pos, app_ctx.random());
+                    }
+                    
                     dead.push(i)
                 }
                 i += 1;
