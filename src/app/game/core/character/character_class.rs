@@ -7,10 +7,14 @@ use CharacterClass::*;
 
 #[derive(Copy, Clone, Debug)]
 pub enum CharacterClass {
+    // heroes
+    Barbarian,
     Rogue,
+    Witch,
     Warrior,
-    Mage,
-    Militia,
+    Priest,
+    Ranger,
+    Monk,
 
     // enemies
     Orc,
@@ -21,11 +25,14 @@ pub enum CharacterClass {
 impl CharacterClass {
     pub fn attacks(&self) -> Vec<AttackKind> {
         match self {
+            // heroes
+            Barbarian => vec![Swing],
             Rogue => vec![Stab],
+            Witch => vec![Spell],
             Warrior => vec![Stab, Swing],
-            Mage => vec![Spell],
-            Militia => vec![Stab],
-
+            Priest => vec![Swing, Spell],
+            Ranger => vec![Stab, Spell],
+            Monk => vec![Stab, Swing, Spell],
             // enemies
             Orc => vec![Swing],
             Goblin => vec![Stab],
@@ -35,7 +42,7 @@ impl CharacterClass {
 
     pub fn is_hero(&self) -> bool {
         match self {
-            Rogue | Warrior | Mage | Militia => true,
+            Barbarian | Rogue | Witch | Warrior | Priest | Ranger | Monk => true,
             Orc | Goblin | DarkKnight => false,
         }
     }
@@ -47,10 +54,15 @@ impl Display for CharacterClass {
             f,
             "{}",
             match self {
+                // heroes
+                Barbarian => "Barbarian",
                 Rogue => "Rogue",
+                Witch => "Witch",
                 Warrior => "Warrior",
-                Mage => "Mage",
-                Militia => "Militia",
+                Priest => "Priest",
+                Ranger => "Ranger",
+                Monk => "Monk",
+                // enemies
                 Orc => "Orc",
                 Goblin => "Goblin",
                 DarkKnight => "Dark Knight",

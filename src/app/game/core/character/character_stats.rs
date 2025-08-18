@@ -20,7 +20,7 @@ pub struct CharacterStats {
     lck: i32,
     acc: i32,
     evs: i32,
-    wis: i32
+    wis: i32,
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -58,20 +58,33 @@ impl CharacterStats {
             wis: 0,
         };
         match class {
-            Warrior => {
+            Barbarian => {
                 stats.str = 1;
-                stats.agl = 1;
+                stats.acc = 1;
             }
             Rogue => {
                 stats.agl = 1;
                 stats.lck = 1;
             }
-            Mage => {
+            Witch => {
                 stats.int = 2;
             }
-            Militia => {
+            Warrior => {
+                stats.str = 1;
                 stats.agl = 1;
-                stats.sta = 1;
+            }
+            Priest => {
+                stats.str = 1;
+                stats.int = 1;
+            }
+            Ranger => {
+                stats.agl = 1;
+                stats.int = 1;
+            }
+            Monk => {
+                stats.str = 1;
+                stats.agl = 1;
+                stats.int = 1;
             }
 
             // enemies
@@ -190,19 +203,31 @@ impl CharacterStats {
         for current in (self.level.value() + 1)..(level.value() + 1) {
             // up a primary stat
             match self.class {
+                Barbarian => {
+                    self.str += 1;
+                }
                 Rogue => {
                     self.agl += 1;
+                }
+                Witch => {
+                    self.int += 1;
                 }
                 Warrior => match random.toss_coin() {
                     true => self.str += 1,
                     false => self.agl += 1,
                 },
-                Mage => {
-                    self.int += 1;
-                }
-                Militia => {
+                Priest => match random.toss_coin() {
+                    true => self.str += 1,
+                    false => self.int += 1,
+                },
+                Ranger => {
                     self.agl += 1;
                 }
+                Monk => match current % 3 {
+                    0 => self.str += 1,
+                    1 => self.agl += 1,
+                    _ => self.int += 1,
+                },
 
                 // level up enemies
                 Orc => {
@@ -270,9 +295,10 @@ impl CharacterStats {
     }
 
     fn weapon_damage(&self, random: &mut SimpleRand) -> i32 {
-        match self.class {
-            Rogue | Warrior | Mage | Militia => random.next_range(0, 2),
-            Orc | Goblin | DarkKnight => 0,
+        if self.class.is_hero() {
+            random.next_range(0, 2)
+        } else {
+            0
         }
     }
 }

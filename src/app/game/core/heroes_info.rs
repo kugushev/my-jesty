@@ -5,8 +5,8 @@ use crate::app::game::core::heroes_info::hero_info::HeroInfo;
 use crate::utils::SimpleRand;
 use alloc::collections::BTreeMap;
 use alloc::ffi::NulError;
-use alloc::string::ToString;
 use alloc::format;
+use alloc::string::ToString;
 use pd::graphics::api::Cache;
 use pd::graphics::Graphics;
 use CharacterClass::*;
@@ -22,10 +22,13 @@ impl HeroesInfo {
     pub fn generate(random: &mut SimpleRand) -> Self {
         let mut heroes = BTreeMap::new();
 
-        generate_hero("Grunty", Warrior, &mut heroes, random);
+        generate_hero("Kokan", Barbarian, &mut heroes, random);
         generate_hero("Knife", Rogue, &mut heroes, random);
-        generate_hero("Spelly", Mage, &mut heroes, random);
-        generate_hero("Pike", Militia, &mut heroes, random);
+        generate_hero("Spelly", Witch, &mut heroes, random);
+        generate_hero("Grunty", Warrior, &mut heroes, random);
+        generate_hero("Vita", Priest, &mut heroes, random);
+        generate_hero("Pike", Ranger, &mut heroes, random);
+        generate_hero("Zo", Monk, &mut heroes, random);
 
         fn generate_hero(
             name: &'static str,

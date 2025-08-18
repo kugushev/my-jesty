@@ -18,7 +18,7 @@ use pd::system::event::SystemEvent;
 use pd::system::prelude::*;
 use pd::system::update::Update;
 
-pub const APP_FPS: i32 = 50;
+pub const APP_FPS: i32 = 30;
 
 pub struct App {
     context: AppContext,

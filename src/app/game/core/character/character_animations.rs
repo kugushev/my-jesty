@@ -65,11 +65,14 @@ pub struct CharacterAnimationsSpritesheets {
 impl CharacterAnimationsSpritesheets {
     pub fn new(class: CharacterClass) -> Self {
         let prefix = match class {
+            // heroes
+            CharacterClass::Barbarian => "barbarian",
             CharacterClass::Rogue => "rogue",
+            CharacterClass::Witch => "witch",
             CharacterClass::Warrior => "warrior",
-            CharacterClass::Mage => "mage",
-            CharacterClass::Militia => "militia",
-
+            CharacterClass::Priest => "priest",
+            CharacterClass::Ranger => "ranger",
+            CharacterClass::Monk => "monk",
             // enemies
             CharacterClass::Orc => "orc",
             CharacterClass::Goblin => "goblin",
