@@ -32,7 +32,7 @@ pub fn get_locations() -> Locations {
       description: "Creaky metal gates swing idly over crumbling gravestones. Dark Knights have set their camp here, reciting horrors of poetic honor to unwilling participants.",
       enemies: vec![
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 2
         }
       ]
@@ -58,7 +58,7 @@ pub fn get_locations() -> Locations {
           count: 6
         },
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 5
         },
         EnemyInLocation {
@@ -77,7 +77,7 @@ pub fn get_locations() -> Locations {
           count: 3
         },
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 2
         }
       ]
@@ -103,7 +103,7 @@ pub fn get_locations() -> Locations {
       description: "A solemn circle of stone columns serving as an arena, where Dark Knights rehearse their grandiose speeches and elegant sword poses, oblivious to the world around them.",
       enemies: vec![
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 2
         }
       ]

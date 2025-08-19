@@ -81,7 +81,7 @@ impl Enemies {
                     if !dropped {
                         qte.try_trigger(pos.zone(), pos, app_ctx.random());
                     }
-                    
+
                     dead.push(i)
                 }
                 i += 1;
@@ -118,7 +118,11 @@ fn spawn_enemies(app_ctx: &mut AppContext, context: &EncounterContext, zone: &Zo
         let class = match enemy_in_location.kind() {
             EnemyKind::Orc => CharacterClass::Orc,
             EnemyKind::Goblin => CharacterClass::Goblin,
-            EnemyKind::DarkKnight => CharacterClass::DarkKnight,
+            EnemyKind::Hag => CharacterClass::Hag,
+            EnemyKind::Blackguard => CharacterClass::Blackguard,
+            EnemyKind::Daemon => CharacterClass::Demon,
+            EnemyKind::Drow => CharacterClass::Drow,
+            EnemyKind::Wrath => CharacterClass::Wrath,
         };
 
         for _ in 0..enemy_in_location.count() {

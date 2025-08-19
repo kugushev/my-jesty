@@ -2,5 +2,9 @@
 pub enum EnemyKind {
     Orc,
     Goblin,
-    DarkKnight,
+    Hag,
+    Blackguard,
+    Daemon,
+    Drow,
+    Wrath
 }

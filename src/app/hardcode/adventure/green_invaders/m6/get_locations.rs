@@ -36,7 +36,7 @@ pub fn get_locations() -> Locations {
       description: "Once lush gardens now trampled into mud pits, Dark Knights patrol proudly rehearsing grandiose speeches about virtue and villainy, eager to prove themselves superior.",
       enemies: vec![
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 2
         }
       ]
@@ -55,7 +55,7 @@ pub fn get_locations() -> Locations {
           count: 3
         },
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 2
         }
       ]
@@ -66,7 +66,7 @@ pub fn get_locations() -> Locations {
       description: "Previously pristine flower beds are now stages for overly loud Dark Knights valiantly rehearsing speeches about impending glorious victory.",
       enemies: vec![
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 2
         },
         EnemyInLocation {

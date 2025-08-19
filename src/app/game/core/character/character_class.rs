@@ -19,7 +19,11 @@ pub enum CharacterClass {
     // enemies
     Orc,
     Goblin,
-    DarkKnight,
+    Hag,
+    Blackguard,
+    Demon,
+    Drow,
+    Wrath,
 }
 
 impl CharacterClass {
@@ -36,14 +40,18 @@ impl CharacterClass {
             // enemies
             Orc => vec![Swing],
             Goblin => vec![Stab],
-            DarkKnight => vec![Stab, Swing],
+            Hag => vec![Spell],
+            Blackguard => vec![Stab, Swing],
+            Demon => vec![Swing, Spell],
+            Drow => vec![Stab, Spell],
+            Wrath => vec![Stab, Swing, Spell],
         }
     }
 
     pub fn is_hero(&self) -> bool {
         match self {
             Barbarian | Rogue | Witch | Warrior | Priest | Ranger | Monk => true,
-            Orc | Goblin | DarkKnight => false,
+            Orc | Goblin | Hag | Blackguard | Demon | Drow | Wrath => false,
         }
     }
 }
@@ -65,7 +73,11 @@ impl Display for CharacterClass {
                 // enemies
                 Orc => "Orc",
                 Goblin => "Goblin",
-                DarkKnight => "Dark Knight",
+                Hag => "Hag",
+                Blackguard => "Dark Knight",
+                Demon => "Demon",
+                Drow => "Drow",
+                Wrath => "Wrath",
             }
         )
     }

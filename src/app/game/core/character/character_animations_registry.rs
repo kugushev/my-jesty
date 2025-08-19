@@ -15,7 +15,11 @@ pub struct CharacterAnimationsRegistry {
     // enemies
     orc: Option<CharacterAnimationsSpritesheets>,
     goblin: Option<CharacterAnimationsSpritesheets>,
-    dark_knight: Option<CharacterAnimationsSpritesheets>,
+    hag: Option<CharacterAnimationsSpritesheets>,
+    blackguard: Option<CharacterAnimationsSpritesheets>,
+    demon: Option<CharacterAnimationsSpritesheets>,
+    drow: Option<CharacterAnimationsSpritesheets>,
+    wrath: Option<CharacterAnimationsSpritesheets>,
 }
 
 impl CharacterAnimationsRegistry {
@@ -35,7 +39,11 @@ impl CharacterAnimationsRegistry {
             // enemies
             CharacterClass::Orc => &mut self.orc,
             CharacterClass::Goblin => &mut self.goblin,
-            CharacterClass::DarkKnight => &mut self.dark_knight,
+            CharacterClass::Hag => &mut self.hag,
+            CharacterClass::Blackguard => &mut self.blackguard,
+            CharacterClass::Demon => &mut self.demon,
+            CharacterClass::Drow => &mut self.drow,
+            CharacterClass::Wrath => &mut self.wrath,
         };
 
         if field.is_none() {

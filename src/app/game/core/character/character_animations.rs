@@ -76,7 +76,11 @@ impl CharacterAnimationsSpritesheets {
             // enemies
             CharacterClass::Orc => "orc",
             CharacterClass::Goblin => "goblin",
-            CharacterClass::DarkKnight => "dark_knight",
+            CharacterClass::Hag => "hag",
+            CharacterClass::Blackguard => "blackguard",
+            CharacterClass::Demon => "demon",
+            CharacterClass::Drow => "drow",
+            CharacterClass::Wrath => "wrath"
         };
 
         create(prefix)

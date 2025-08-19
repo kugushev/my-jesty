@@ -21,7 +21,7 @@ pub fn get_locations() -> Locations {
       description: "Smoky fires flare across fields, illuminating knights debating proper sword poses while ignoring screaming peasants fleeing chaotically.",
       enemies: vec![
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 1
         }
       ]
@@ -32,7 +32,7 @@ pub fn get_locations() -> Locations {
       description: "A hastily erected command tent flying arrogant banners. From here, the Knights’ unbearably righteous leader directs operations—and endless moralistic speeches.",
       enemies: vec![
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 3
         }
       ]
@@ -43,7 +43,7 @@ pub fn get_locations() -> Locations {
       description: "Open grassland now scarred by Dark Knights lecturing captured farmers on proper pitchfork technique, oblivious to the farmers' misery.",
       enemies: vec![
         EnemyInLocation {
-          kind: DarkKnight,
+          kind: Blackguard,
           count: 1
         }
       ]

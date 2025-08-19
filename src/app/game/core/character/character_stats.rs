@@ -90,14 +90,32 @@ impl CharacterStats {
             // enemies
             Goblin => {
                 stats.agl = 1;
+                stats.evs = 1;
             }
             Orc => {
                 stats.str = 1;
                 stats.sta = 1;
             }
-            DarkKnight => {
+            Hag => {
+                stats.int = 1;
+                stats.wis = 1;
+            }
+            Blackguard => {
                 stats.str = 1;
                 stats.agl = 1;
+            }
+            Demon => {
+                stats.str = 1;
+                stats.int = 1;
+            }
+            Drow => {
+                stats.agl = 1;
+                stats.int = 1;
+            }
+            Wrath => {
+                stats.str = 1;
+                stats.agl = 1;
+                stats.int = 1;
             }
         }
 
@@ -235,15 +253,40 @@ impl CharacterStats {
                     self.sta += 1;
                 }
                 Goblin => {
-                    self.agl += 2;
+                    self.agl += 1;
+                    self.evs += 1;
                 }
-                DarkKnight => {
+                Hag => {
+                    self.int += 1;
+                    self.wis += 1;
+                }
+                Blackguard => {
                     if current % 2 == 1 {
                         self.str += 1;
                     } else {
                         self.agl += 1;
                     }
                     self.sta += 1;
+                }
+                Demon => {
+                    if current % 2 == 1 {
+                        self.str += 1;
+                    } else {
+                        self.int += 1;
+                    }
+                    self.acc += 1;
+                }
+                Drow => {
+                    self.agl += 1;
+                    self.int += 1;
+                }
+                Wrath => {
+                    match current % 3 {
+                        0 => self.str += 1,
+                        1 => self.agl += 1,
+                        _ => self.int += 1,
+                    }
+                    self.evs += 1;
                 }
             }
 
