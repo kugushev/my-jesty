@@ -1,13 +1,12 @@
 use crate::app::app_context::AppContext;
+use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
-use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::events_view::events_icon::EventIcon;
 use crate::app::game::encounter::events_view::events_zone_status::EventsZoneStatus;
 use crate::app::game::encounter::map::zone::Zone;
 use crate::utils::SimpleRand;
 use pd::graphics::bitmap::api::Cache;
 use pd::graphics::bitmap::Bitmap;
-use crate::app::common::position::Position;
 
 pub struct QtePerZone {
     zone: Zone,
@@ -36,15 +35,14 @@ impl QtePerZone {
 
     pub(crate) fn update(
         &mut self,
-        question: &Bitmap<Cache>,
-        dot: &Bitmap<Cache>,
+        bitmap: &Bitmap<Cache>,
         v_screen: &VScreen,
         app_ctx: &mut AppContext,
     ) {
         match &mut self.status {
             EventsZoneStatus::Hidden => {}
             EventsZoneStatus::Shown(icon) => {
-                icon.update(question, dot, v_screen, app_ctx);
+                icon.update(bitmap, None, v_screen, app_ctx);
             }
             EventsZoneStatus::Completed => {}
         }

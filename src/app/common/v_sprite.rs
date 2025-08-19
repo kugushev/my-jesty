@@ -2,11 +2,13 @@ use crate::app::common::position::Position;
 use crate::app::common::sprites_cache::SpritesCache;
 use crate::app::common::v_screen::VScreen;
 use crate::app::common::FloatEqEpsilon;
+use core::ffi::c_float;
 use pd::sprite::Sprite;
 
 pub struct VSprite {
     position: Position,
     sprite: Option<Sprite>,
+    explicit_z: Option<i16>,
 }
 
 impl Drop for VSprite {
@@ -22,6 +24,7 @@ impl VSprite {
         Self {
             position,
             sprite: None,
+            explicit_z: None,
         }
     }
 
@@ -31,6 +34,10 @@ impl VSprite {
 
     pub fn move_to(&mut self, position: Position) {
         self.position = position;
+    }
+
+    pub fn set_explicit_z(&mut self, z: Option<i16>) {
+        self.explicit_z = z;
     }
 
     pub fn update(
@@ -50,7 +57,7 @@ impl VSprite {
             (None, Some(s_y)) => {
                 let sprite = cache.get_sprite();
                 sprite.move_to(s_x, s_y);
-                sprite.set_z_index(s_y as i16);
+                set_z(s_y, self.explicit_z, &sprite);
                 self.sprite = Some(sprite);
                 true
             }
@@ -58,11 +65,16 @@ impl VSprite {
                 let (sprite_x, sprite_y) = sprite.position();
                 if !sprite_x.eq_eps(s_x) || !sprite_y.eq_eps(s_y) {
                     sprite.move_to(s_x, s_y);
-                    sprite.set_z_index(s_y as i16);
+                    set_z(s_y, self.explicit_z, &sprite);
                 }
                 false
             }
         };
         (self.sprite.as_mut(), is_new)
     }
+}
+
+fn set_z(s_y: c_float, explicit_z: Option<i16>, sprite: &Sprite) {
+    let z_index = explicit_z.unwrap_or(s_y as i16);
+    sprite.set_z_index(z_index)
 }

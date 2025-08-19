@@ -103,8 +103,12 @@ impl PlayerCursor {
     }
 
     pub fn hit_test(&self, position: Position) -> bool {
+        self.hit_test_ex(position, CURSOR_SIZE_F32)
+    }
+
+    pub fn hit_test_ex(&self, position: Position, size: f32) -> bool {
         let distance = position.vec().distance(self.position.vec());
-        distance <= CURSOR_SIZE_F32
+        distance <= size
     }
 
     fn clip(&mut self) {

@@ -7,18 +7,22 @@ use pd::graphics::{bitmap, BitmapFlip, BitmapFlipExt};
 
 pub struct EventIcon {
     position: Position,
-    question_sprite: VSprite,
-    dot_sprite: VSprite,
+    active_sprite: VSprite,
+    passive_sprite: VSprite,
     animate_down: bool,
     animation: f32,
 }
 
 impl EventIcon {
     pub fn new(position: Position) -> Self {
+        let mut top_sprite = VSprite::new(position);
+        top_sprite.set_explicit_z(Some(i16::MAX));
+        let mut dot_sprite = VSprite::new(position);
+        dot_sprite.set_explicit_z(Some(i16::MAX));
         Self {
             position,
-            question_sprite: VSprite::new(position),
-            dot_sprite: VSprite::new(position),
+            active_sprite: top_sprite,
+            passive_sprite: dot_sprite,
             animate_down: false,
             animation: 0.0,
         }
@@ -30,8 +34,8 @@ impl EventIcon {
 
     pub fn update(
         &mut self,
-        question: &Bitmap<bitmap::api::Cache>,
-        dot: &Bitmap<bitmap::api::Cache>,
+        active: &Bitmap<bitmap::api::Cache>,
+        passive: Option<&Bitmap<bitmap::api::Cache>>,
         v_screen: &VScreen,
         app_ctx: &mut AppContext,
     ) {
@@ -51,21 +55,23 @@ impl EventIcon {
 
         let mut position = self.position;
         position.change(position.x(), position.y() + self.animation);
-        self.question_sprite.move_to(position);
+        self.active_sprite.move_to(position);
 
-        let (sprite, is_new) = self.dot_sprite.update(app_ctx.sprites_cache(), v_screen);
+        let (sprite, is_new) = self
+            .passive_sprite
+            .update(app_ctx.sprites_cache(), v_screen);
         if let Some(sprite) = sprite {
-            if is_new {
-                sprite.set_image(dot, BitmapFlip::Unflipped);
+            if let Some(dot) = passive {
+                if is_new {
+                    sprite.set_image(dot, BitmapFlip::Unflipped);
+                }
             }
         }
 
-        let (sprite, is_new) = self
-            .question_sprite
-            .update(app_ctx.sprites_cache(), v_screen);
+        let (sprite, is_new) = self.active_sprite.update(app_ctx.sprites_cache(), v_screen);
         if let Some(sprite) = sprite {
             if is_new {
-                sprite.set_image(question, BitmapFlip::Unflipped);
+                sprite.set_image(active, BitmapFlip::Unflipped);
             }
         }
     }

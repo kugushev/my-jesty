@@ -45,7 +45,7 @@ impl EventsPerZone {
                 self.check_if_reveal(enemies, app_ctx);
             }
             EventsZoneStatus::Shown(icon) => {
-                icon.update(question, dot, v_screen, app_ctx);
+                icon.update(question, Some(dot), v_screen, app_ctx);
             }
             EventsZoneStatus::Completed => {}
         }

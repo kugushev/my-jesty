@@ -3,7 +3,6 @@ mod qte_per_zone;
 use crate::app::app_context::AppContext;
 use crate::app::common::position::Position;
 use crate::app::common::v_screen::VScreen;
-use crate::app::event::Event;
 use crate::app::game::encounter::enemies::Enemies;
 use crate::app::game::encounter::event_qte::qte_per_zone::QtePerZone;
 use crate::app::game::encounter::events_view::events_zone_status::EventsZoneStatus;
@@ -17,17 +16,14 @@ use pd::graphics::bitmap;
 use pd::graphics::bitmap::Bitmap;
 
 pub struct EventsQte {
-    exclamation: Bitmap<bitmap::api::Cache>,
-    dot: Bitmap<bitmap::api::Cache>,
+    bitmap: Bitmap<bitmap::api::Cache>,
     events: Vec<QtePerZone>,
 }
 
 impl EventsQte {
     pub(super) fn new(map: &Map) -> Self {
-        let exclamation =
-            Bitmap::<bitmap::api::Cache>::load("assets/img/icons/events/exclamation_dotles")
-                .expect("question_dotles");
-        let dot = Bitmap::<bitmap::api::Cache>::load("assets/img/icons/events/dot").expect("dot");
+        let bitmap = Bitmap::<bitmap::api::Cache>::load("assets/img/icons/events/qte")
+            .expect("question_dotles");
 
         let mut zones = vec![];
         for zone in map.enemies_zones() {
@@ -35,8 +31,7 @@ impl EventsQte {
         }
 
         Self {
-            exclamation,
-            dot,
+            bitmap,
             events: zones,
         }
     }
@@ -61,7 +56,7 @@ impl EventsQte {
                 _ => {}
             }
 
-            per_zone.update(&self.exclamation, &self.dot, v_screen, app_ctx);
+            per_zone.update(&self.bitmap, v_screen, app_ctx);
         }
     }
 
