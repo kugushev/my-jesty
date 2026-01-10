@@ -92,7 +92,7 @@ Example:
           "count": 5
         },
         {
-          "type": "DarkKnight",
+          "type": "Blackguard",
           "count": 1
         }
       ],
@@ -115,7 +115,7 @@ Example:
           "count": 8
         },
         {
-          "type": "DarkKnight",
+          "type": "Blackguard",
           "count": 3
         }
       ],
@@ -138,7 +138,7 @@ Example:
           "count": 5
         },
         {
-          "type": "DarkKnight",
+          "type": "Blackguard",
           "count": 2
         }
       ],

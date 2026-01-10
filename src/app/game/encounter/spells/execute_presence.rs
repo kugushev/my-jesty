@@ -24,7 +24,7 @@ pub(super) fn execute_presence(
     for (position, zone) in qte.visible_events() {
         const QTE_ICON_SIZE: f32 = 64.0;
         if cursor.hit_test_ex(position, QTE_ICON_SIZE) {
-            let event = temp_qte();
+            let event = temp_qte(app_ctx.random());
             enc_ctx.open_menu(MainMenuIntent::Event(event.clone(), zone));
             return;
         }

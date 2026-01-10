@@ -1,4 +1,5 @@
 #![no_std]
+// #![feature(const_alloc_layout)]
 
 extern crate alloc;
 #[macro_use]

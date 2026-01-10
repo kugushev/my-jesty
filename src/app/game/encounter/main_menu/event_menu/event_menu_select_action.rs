@@ -1,5 +1,4 @@
 use crate::app::app_context::AppContext;
-use crate::app::event::action::action_result::ActionResult;
 use crate::app::event::Event;
 use crate::app::game::encounter::heroes::Heroes;
 use crate::app::game::encounter::main_menu::event_menu::event_menu_page::EventMenuPage;
@@ -41,7 +40,7 @@ impl EventMenuSelectAction {
                 .next_range(0, player_squad.heroes().len() as i32);
             let rand_hero = &player_squad.heroes()[rand_hero as usize];
 
-            let result = ActionResult::success(selected_action.success(), app_ctx.random());
+            let result = selected_action.success().clone();
             EventMenuState::results(rand_hero.id(), result)
         } else {
             EventMenuState::select_hero(player_squad, selected_action)

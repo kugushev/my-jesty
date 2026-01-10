@@ -14,9 +14,9 @@ use alloc::vec::Vec;
 pub struct Action {
     pub caption: &'static str,
     pub attribute_check: Vec<CharacterAttribute>,
-    pub success: &'static str,
-    pub partial_success: &'static str,
-    pub failure: &'static str,
+    pub success: ActionResult,
+    pub partial_success: ActionResult,
+    pub failure: ActionResult,
 }
 
 impl Action {
@@ -46,14 +46,14 @@ impl Action {
     pub fn attribute_check(&self) -> &[CharacterAttribute] {
         self.attribute_check.as_slice()
     }
-    pub fn success(&self) -> &'static str {
+
+    pub fn success(&self) -> &ActionResult {
         &self.success
     }
-    pub fn partial_success(&self) -> &'static str {
+    pub fn partial_success(&self) -> &ActionResult {
         &self.partial_success
     }
-
-    pub fn failure(&self) -> &'static str {
+    pub fn failure(&self) -> &ActionResult {
         &self.failure
     }
 
@@ -64,7 +64,7 @@ impl Action {
         rand: &mut SimpleRand,
     ) -> ActionResult {
         if self.attribute_check.is_empty() {
-            return ActionResult::success(&self.success, rand);
+            return self.success.clone();
         }
 
         // success check
@@ -79,26 +79,23 @@ impl Action {
                 "Executed Success: {} >= {:?}",
                 rolls, expected_success_rolls
             );
-            return ActionResult::success(&self.success, rand);
+            return self.success.clone();
         }
 
         // partial success check
-        if !self.partial_success.is_empty() {
+        if !self.partial_success.is_none() {
             let partial_success_roll = rand.toss_coin();
             if partial_success_roll {
                 println!("Executed Partial Success");
-                return ActionResult::partial_success(&self.partial_success, rand);
+                return self.partial_success.clone();
             }
         }
 
-        // failure
-        if !self.failure.is_empty() {
-            println!("Executed Failure");
-            return ActionResult::failure(&self.failure, rand);
+        if !self.failure.is_none() {
+            return self.failure.clone();
         }
 
-        // 0_o
-        println!("Executed Success, but it shouldn't happened");
-        ActionResult::success(&self.success, rand)
+        // it shouldn't happen ever
+        self.success.clone()
     }
 }
