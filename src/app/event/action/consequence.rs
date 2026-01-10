@@ -6,64 +6,63 @@ use crate::app::game::encounter::encounter_context::EncounterContext;
 use crate::app::game::encounter::heroes::hero::Hero;
 use crate::utils::SimpleRand;
 use core::fmt::{Display, Formatter};
-use Consequence::*;
 
-#[derive(Copy, Clone)]
-pub enum Consequence {
-    HealHero,
-    HealAll,
-    OnePotionToHero,
-    CoupleOfPotionsToHero,
-    OnePotionToAll,
-    LvlUpHero,
-    LvlUpAll,
-    BonusToHeroSTR,
-    BonusToHeroAGL,
-    BonusToHeroINT,
-    BonusToHeroSTA,
-    BonusToHeroLCK,
-    BonusToHeroACC,
-    BonusToHeroEVS,
-    BonusToHeroWIS,
-    DoubleBonusToHeroSTR,
-    DoubleBonusToHeroAGL,
-    DoubleBonusToHeroINT,
-    DoubleBonusToHeroSTA,
-    DoubleBonusToHeroLCK,
-    DoubleBonusToHeroACC,
-    DoubleBonusToHeroEVS,
-    DoubleBonusToHeroWIS,
-    BonusToAllSTR,
-    BonusToAllAGL,
-    BonusToAllINT,
-    BonusToAllSTA,
-    BonusToAllLCK,
-    BonusToAllACC,
-    BonusToAllEVS,
-    BonusToAllWIS,
-    SmallDamageToHero,
-    MediumDamageToHero,
-    CriticalDamageToHero,
-    SmallDamageToAll,
-    MediumDamageToAll,
-    TraumaToHeroSTR,
-    TraumaToHeroAGL,
-    TraumaToHeroINT,
-    TraumaToHeroSTA,
-    TraumaToHeroLCK,
-    TraumaToHeroACC,
-    TraumaToHeroEVS,
-    TraumaToHeroWIS,
-    TraumaToAllSTR,
-    TraumaToAllAGL,
-    TraumaToAllINT,
-    TraumaToAllSTA,
-    TraumaToAllLCK,
-    TraumaToAllACC,
-    TraumaToAllEVS,
-    TraumaToAllWIS,
-    EnemyKilled,
-}
+#[derive(Copy, Clone, Eq, PartialEq, Debug)]
+pub struct Consequence(pub i8);
+
+pub const HealHero: Consequence = Consequence(0);
+pub const HealAll: Consequence = Consequence(1);
+pub const OnePotionToHero: Consequence = Consequence(2);
+pub const CoupleOfPotionsToHero: Consequence = Consequence(3);
+pub const OnePotionToAll: Consequence = Consequence(4);
+pub const LvlUpHero: Consequence = Consequence(5);
+pub const LvlUpAll: Consequence = Consequence(6);
+pub const BonusToHeroSTR: Consequence = Consequence(7);
+pub const BonusToHeroAGL: Consequence = Consequence(8);
+pub const BonusToHeroINT: Consequence = Consequence(9);
+pub const BonusToHeroSTA: Consequence = Consequence(10);
+pub const BonusToHeroLCK: Consequence = Consequence(11);
+pub const BonusToHeroACC: Consequence = Consequence(12);
+pub const BonusToHeroEVS: Consequence = Consequence(13);
+pub const BonusToHeroWIS: Consequence = Consequence(14);
+pub const DoubleBonusToHeroSTR: Consequence = Consequence(15);
+pub const DoubleBonusToHeroAGL: Consequence = Consequence(16);
+pub const DoubleBonusToHeroINT: Consequence = Consequence(17);
+pub const DoubleBonusToHeroSTA: Consequence = Consequence(18);
+pub const DoubleBonusToHeroLCK: Consequence = Consequence(19);
+pub const DoubleBonusToHeroACC: Consequence = Consequence(20);
+pub const DoubleBonusToHeroEVS: Consequence = Consequence(21);
+pub const DoubleBonusToHeroWIS: Consequence = Consequence(22);
+pub const BonusToAllSTR: Consequence = Consequence(23);
+pub const BonusToAllAGL: Consequence = Consequence(24);
+pub const BonusToAllINT: Consequence = Consequence(25);
+pub const BonusToAllSTA: Consequence = Consequence(26);
+pub const BonusToAllLCK: Consequence = Consequence(27);
+pub const BonusToAllACC: Consequence = Consequence(28);
+pub const BonusToAllEVS: Consequence = Consequence(29);
+pub const BonusToAllWIS: Consequence = Consequence(30);
+pub const SmallDamageToHero: Consequence = Consequence(31);
+pub const MediumDamageToHero: Consequence = Consequence(32);
+pub const CriticalDamageToHero: Consequence = Consequence(33);
+pub const SmallDamageToAll: Consequence = Consequence(34);
+pub const MediumDamageToAll: Consequence = Consequence(35);
+pub const TraumaToHeroSTR: Consequence = Consequence(36);
+pub const TraumaToHeroAGL: Consequence = Consequence(37);
+pub const TraumaToHeroINT: Consequence = Consequence(38);
+pub const TraumaToHeroSTA: Consequence = Consequence(39);
+pub const TraumaToHeroLCK: Consequence = Consequence(40);
+pub const TraumaToHeroACC: Consequence = Consequence(41);
+pub const TraumaToHeroEVS: Consequence = Consequence(42);
+pub const TraumaToHeroWIS: Consequence = Consequence(43);
+pub const TraumaToAllSTR: Consequence = Consequence(44);
+pub const TraumaToAllAGL: Consequence = Consequence(45);
+pub const TraumaToAllINT: Consequence = Consequence(46);
+pub const TraumaToAllSTA: Consequence = Consequence(47);
+pub const TraumaToAllLCK: Consequence = Consequence(48);
+pub const TraumaToAllACC: Consequence = Consequence(49);
+pub const TraumaToAllEVS: Consequence = Consequence(50);
+pub const TraumaToAllWIS: Consequence = Consequence(51);
+pub const EnemyKilled: Consequence = Consequence(52);
 
 impl Consequence {
     pub fn random_positive_tier1(random: &mut SimpleRand) -> Consequence {
@@ -143,9 +142,9 @@ impl Consequence {
             }
         }
     }
-    
+
     pub fn random_battle(random: &mut SimpleRand) -> Consequence {
-        Consequence::EnemyKilled
+        EnemyKilled
     }
 
     pub fn apply_to_hero(
@@ -155,7 +154,7 @@ impl Consequence {
         _enc_ctx: &mut EncounterContext,
     ) {
         let character = hero.character_mut();
-        match self {
+        match *self {
             HealHero => {
                 let amount = character.state().max_hp();
                 character.state_mut().heal(amount)
@@ -199,16 +198,12 @@ impl Consequence {
             TraumaToHeroACC => apply_to_attribute(character, ACC, -1),
             TraumaToHeroEVS => apply_to_attribute(character, EVS, -1),
             TraumaToHeroWIS => apply_to_attribute(character, WIS, -1),
-            HealAll | OnePotionToAll | LvlUpAll | BonusToAllSTR | BonusToAllAGL | BonusToAllINT
-            | BonusToAllSTA | BonusToAllLCK | BonusToAllACC | BonusToAllEVS | BonusToAllWIS
-            | SmallDamageToAll | MediumDamageToAll | TraumaToAllSTR | TraumaToAllAGL
-            | TraumaToAllINT | TraumaToAllSTA | TraumaToAllLCK | TraumaToAllACC
-            | TraumaToAllEVS | TraumaToAllWIS | EnemyKilled => {}
+            _ => {}
         }
     }
 
     pub fn apply_to_enemy(&self, target: &mut Character) {
-        match self {
+        match *self {
             EnemyKilled => {
                 let target_hp = target.state_mut().max_hp();
                 target.state_mut().apply_direct_damage(target_hp as i32 * 2);
@@ -225,7 +220,7 @@ impl Consequence {
     ) {
         for hero in heroes {
             let character = hero.character_mut();
-            match self {
+            match *self {
                 HealAll => {
                     let amount = character.state().max_hp();
                     character.state_mut().heal(amount)
@@ -257,38 +252,7 @@ impl Consequence {
                 TraumaToAllACC => apply_to_attribute(character, ACC, -1),
                 TraumaToAllEVS => apply_to_attribute(character, EVS, -1),
                 TraumaToAllWIS => apply_to_attribute(character, WIS, -1),
-                HealHero
-                | OnePotionToHero
-                | CoupleOfPotionsToHero
-                | LvlUpHero
-                | BonusToHeroSTR
-                | BonusToHeroAGL
-                | BonusToHeroINT
-                | BonusToHeroSTA
-                | BonusToHeroLCK
-                | BonusToHeroACC
-                | BonusToHeroEVS
-                | BonusToHeroWIS
-                | DoubleBonusToHeroSTR
-                | DoubleBonusToHeroAGL
-                | DoubleBonusToHeroINT
-                | DoubleBonusToHeroSTA
-                | DoubleBonusToHeroLCK
-                | DoubleBonusToHeroACC
-                | DoubleBonusToHeroEVS
-                | DoubleBonusToHeroWIS
-                | SmallDamageToHero
-                | MediumDamageToHero
-                | CriticalDamageToHero
-                | TraumaToHeroSTR
-                | TraumaToHeroAGL
-                | TraumaToHeroINT
-                | TraumaToHeroSTA
-                | TraumaToHeroLCK
-                | TraumaToHeroACC
-                | TraumaToHeroEVS
-                | TraumaToHeroWIS
-                | EnemyKilled => {}
+                _ => {}
             }
         }
     }
@@ -296,7 +260,7 @@ impl Consequence {
 
 impl Display for Consequence {
     fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
-        match self {
+        match *self {
             HealHero => write!(f, "Heal hero"),
             HealAll => write!(f, "Heal all"),
             OnePotionToHero => write!(f, "One potion to hero"),
@@ -350,6 +314,7 @@ impl Display for Consequence {
             TraumaToAllEVS => write!(f, "Trauma to all EVS"),
             TraumaToAllWIS => write!(f, "Trauma to all WIS"),
             EnemyKilled => write!(f, "An enemy killed"),
+            _ => Ok(()),
         }
     }
 }

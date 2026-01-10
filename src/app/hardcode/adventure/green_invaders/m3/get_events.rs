@@ -1,5 +1,5 @@
 use crate::app::event::action::action_result::ActionResult;
-use crate::app::event::action::consequence::Consequence::*;
+use crate::app::event::action::consequence::*;
 use crate::app::event::action::Action;
 use crate::app::event::events::Events;
 use crate::app::event::Event;
